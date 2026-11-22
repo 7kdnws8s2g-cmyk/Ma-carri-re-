@@ -9989,12 +9989,16 @@ const Refraction = (() => {
 })();
 
 // =====================================================================
-//  STYLE DE L'APPLI : « Liquid Glass » (par défaut, avec réfraction) ou « Pro » (sobre)
+//  STYLE DE L'APPLI : « Pro » (sobre, comme MyFFF, par défaut) ou « Liquid Glass »
 //  Dans les deux styles, les émojis sont remplacés par des icônes dessinées.
 // =====================================================================
 const StyleAppli = (() => {
-  let choix = "glass";
-  try { choix = localStorage.getItem("style") || "glass"; } catch (e) {}
+  let choix = "pro";
+  try {
+    // retour au style Pro (comme MyFFF) demandé : une seule fois, on repasse en Pro
+    if (!localStorage.getItem("style-retour-pro")) { localStorage.setItem("style-retour-pro", "1"); if (localStorage.getItem("style") === "glass" && !localStorage.getItem("emojisBruts")) localStorage.removeItem("style"); }
+    choix = localStorage.getItem("style") || "pro";
+  } catch (e) {}
   const EMOJI = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}\u{20E3}]/u;
   const EMOJIS = /\s*[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}\u{20E3}]+\s*/gu;
   const CIBLES = "h1, h2, h3, .affiche-titre, .section-titre, .groupe-tete";
@@ -10033,7 +10037,7 @@ const StyleAppli = (() => {
 })();
 function carteStyleAppli() {
   return carte("Style de l'appli", el("div", { class: "chips-choix", role: "radiogroup", "aria-label": "Style" },
-    [["glass", "Liquid Glass"], ["pro", "Pro (sobre)"]].map(([k, l]) => el("button", { class: "chip", type: "button", role: "radio", "aria-checked": String(StyleAppli.choix === k), "aria-pressed": String(StyleAppli.choix === k), onclick: () => { StyleAppli.regler(k); if (vueCourante === "section") rendreSection("reglages"); } }, l))),
+    [["pro", "Pro (sobre)"], ["glass", "Liquid Glass"]].map(([k, l]) => el("button", { class: "chip", type: "button", role: "radio", "aria-checked": String(StyleAppli.choix === k), "aria-pressed": String(StyleAppli.choix === k), onclick: () => { StyleAppli.regler(k); if (vueCourante === "section") rendreSection("reglages"); } }, l))),
     el("p", { class: "aide", style: "margin:0", text: `Liquid Glass : verre, reflets et réfraction (le fond se tord sur les bords${typeof Refraction !== "undefined" && !Refraction.possible ? " — sur iPhone, Safari affiche le verre flouté sans la réfraction" : ""}). Pro : fond uni, cartes nettes, comme une appli officielle.` }));
 }
 
@@ -10078,6 +10082,7 @@ const MoteurVerre = (() => {
   new MutationObserver(appliquerMateriau).observe(R, { attributes: true, attributeFilter: ["data-ambiance"] });
 
   const animOk = () => !MOUV_REDUIT.matches && reglages.mouvement !== "doux";
+  const verre = () => R.dataset.style !== "pro"; // morphing réservé au style Liquid Glass
 
   // ---------- 2. Ressort physique ----------
   // Simule x'' = -k (x - 1) - c x' (masse 1) de 0 à 1 ; renvoie les positions image par image.
@@ -10104,7 +10109,7 @@ const MoteurVerre = (() => {
   }
   function morphOuvrir(f) {
     const d = declencheur; declencheur = null;
-    if (!d || performance.now() - d.t > 900 || !animOk() || NIVEAU_VERRE === 3) return;
+    if (!d || performance.now() - d.t > 900 || !animOk() || !verre() || NIVEAU_VERRE === 3) return;
     const box = f.box, B = box.getBoundingClientRect(), r = d.r;
     if (!B.width || r.width > B.width * .9 && r.height > B.height * .6) return;
     const [t0, d0, b0, g0] = insets(box, r, B);
