@@ -1385,6 +1385,16 @@ h1 { font-size: clamp(1.55rem, 7.2vw, 2.25rem); white-space: nowrap; font-weight
 :root[data-style="pro"] .point-direct .ic, :root[data-style="pro"] .bandeau-direct .ic { color: var(--danger); }
 :root[data-style="pro"] .mini .ic, :root[data-style="pro"] .chip .ic { width: 1.1em; height: 1.1em; }
 :root[data-style="pro"] .mini > .ic:first-child:last-child, :root[data-style="pro"] .rond > .ic:first-child:last-child { width: 1.35em; height: 1.35em; margin: 0; }
+/* ---------- Liquid Glass : réfraction (Chrome / Edge / Android) ---------- */
+:root.refraction:not([data-style="pro"]) :is(.onglets, .carte.lg, .tuile.lg, .btn-total.lg, .menu > button.lg, .saison.lg, .toast.lg, .segment.lg, .hero.lg)[style*="--lg-refract"] {
+  -webkit-backdrop-filter: blur(var(--lg-blur)) var(--lg-refract) saturate(var(--lg-sat)) brightness(calc(var(--lg-bright) * var(--lg-badapt))) !important;
+  backdrop-filter: blur(var(--lg-blur)) var(--lg-refract) saturate(var(--lg-sat)) brightness(calc(var(--lg-bright) * var(--lg-badapt))) !important;
+}
+/* liseré spéculaire : haut lumineux, bas discret (aussi sur iPhone, sans réfraction) */
+:root:not([data-style="pro"]) :is(.carte.lg, .tuile.lg, .onglets) { box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), inset 0 -1px 0 rgb(255 255 255 / .15), 0 1px 3px rgb(0 0 0 / .08), 0 12px 32px rgb(0 0 0 / .14) !important; }
+@media (prefers-reduced-transparency: reduce) {
+  :root:not([data-style="pro"]) .lg { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; --lg-alpha: .9; }
+}
 </style>
 
 <canvas id="fond" aria-hidden="true"></canvas>
@@ -9753,18 +9763,125 @@ function remplacerEmojis(racine) {
 }
 
 // =====================================================================
-//  STYLE DE L'APPLI : « Pro » (sobre, par défaut) ou « Liquid Glass »
-//  En style Pro, les titres n'ont plus d'émojis (plus sérieux, plus lisible).
+//  LIQUID GLASS — RÉFRACTION (technique feDisplacementMap)
+//  Le fond se tord sur les bords du verre, comme à travers une vraie
+//  lentille. Une carte de déformation est dessinée pour chaque taille de
+//  surface (distance au bord d'un rectangle arrondi → vecteur vers
+//  l'intérieur), puis branchée dans backdrop-filter: url(#filtre).
+//  Chrome / Edge / Android : effet complet. Safari et iPhone : le flou seul.
+// =====================================================================
+const Refraction = (() => {
+  const ua = navigator.userAgent;
+  const webkitSeul = /iPhone|iPad|iPod/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|Edg|CriOS/.test(ua)) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const possible = !webkitSeul && /Chrome|Chromium|Edg/.test(ua) && !(window.CSS && CSS.supports && !CSS.supports("backdrop-filter", "blur(1px)"));
+  // surfaces qui réfractent (peu nombreuses : la barre, les cartes, les gros boutons)
+  const CIBLES = ".onglets, .carte.lg, .tuile.lg, .btn-total.lg, .menu > button.lg, .saison.lg, .toast.lg, .segment.lg, .hero.lg";
+  const MAX = 40;
+  let defs = null, actif = false, attente = 0;
+  const cache = new Map();
+  const ro = possible ? new ResizeObserver(() => planifier()) : null;
+  const vus = new WeakSet();
+
+  function svgRacine() {
+    if (defs) return defs;
+    const NSs = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NSs, "svg");
+    svg.setAttribute("width", "0"); svg.setAttribute("height", "0"); svg.setAttribute("aria-hidden", "true");
+    svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
+    defs = document.createElementNS(NSs, "defs"); svg.append(defs); document.body.append(svg);
+    return defs;
+  }
+  // carte de déformation d'un rectangle arrondi (w × h, rayon r), bande biseautée de largeur b
+  function carteDeformation(w, h, r, b) {
+    const k = Math.min(1, 160 / Math.max(w, h)); // dessinée en petit, agrandie par feImage
+    const W = Math.max(8, Math.round(w * k)), H = Math.max(8, Math.round(h * k));
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d"), img = g.createImageData(W, H), d = img.data;
+    const hx = w / 2, hy = h / 2, rr = Math.min(r, hx, hy);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const px = (x + .5) / k - hx, py = (y + .5) / k - hy;
+      const qx = Math.abs(px) - (hx - rr), qy = Math.abs(py) - (hy - rr);
+      const dehors = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rr;
+      const dedans = -dehors; // distance au bord, positive à l'intérieur
+      let nx = 0, ny = 0;
+      if (dedans < b && dedans > -1) {
+        if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = Math.sign(px) * qx / l; ny = Math.sign(py) * qy / l; }
+        else if (qx > qy) nx = Math.sign(px); else ny = Math.sign(py);
+        const t = 1 - Math.max(0, dedans) / b, f = t * t; // plus fort au bord, nul au bout du biseau
+        nx *= f; ny *= f;
+      }
+      const i = (y * W + x) * 4;
+      d[i] = 128 + nx * 127; d[i + 1] = 128 + ny * 127; d[i + 2] = 128; d[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    return c.toDataURL("image/png");
+  }
+  function filtre(w, h, r) {
+    const W = Math.round(w / 6) * 6, H = Math.round(h / 6) * 6, R = Math.round(r);
+    const cle = `${W}x${H}r${R}`;
+    if (cache.has(cle)) return cache.get(cle);
+    if (cache.size > 60) return null;
+    const NSs = "http://www.w3.org/2000/svg", id = "lgr-" + cle;
+    const b = Math.max(6, Math.min(22, R * .9, Math.min(W, H) / 3));
+    const echelle = -Math.max(14, Math.min(38, Math.min(W, H) * .35));
+    const f = document.createElementNS(NSs, "filter");
+    f.setAttribute("id", id); f.setAttribute("color-interpolation-filters", "sRGB");
+    f.setAttribute("x", "0%"); f.setAttribute("y", "0%"); f.setAttribute("width", "100%"); f.setAttribute("height", "100%");
+    const im = document.createElementNS(NSs, "feImage");
+    im.setAttribute("x", "0"); im.setAttribute("y", "0"); im.setAttribute("width", String(W)); im.setAttribute("height", String(H));
+    im.setAttribute("preserveAspectRatio", "none"); im.setAttribute("result", "carte");
+    im.setAttribute("href", carteDeformation(W, H, R, b));
+    const dm = document.createElementNS(NSs, "feDisplacementMap");
+    dm.setAttribute("in", "SourceGraphic"); dm.setAttribute("in2", "carte"); dm.setAttribute("scale", String(echelle));
+    dm.setAttribute("xChannelSelector", "R"); dm.setAttribute("yChannelSelector", "G");
+    f.append(im, dm); svgRacine().append(f);
+    const val = `url(#${id})`;
+    cache.set(cle, val);
+    return val;
+  }
+  function appliquer() {
+    attente = 0;
+    if (!actif) return;
+    const els = [...document.querySelectorAll(CIBLES)].filter(e => e.offsetParent || getComputedStyle(e).position === "fixed").slice(0, MAX);
+    els.forEach(e => {
+      const r = e.getBoundingClientRect();
+      if (r.width < 24 || r.height < 24) return;
+      const rad = parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0;
+      const v = filtre(r.width, r.height, Math.min(rad, r.height / 2));
+      if (v) e.style.setProperty("--lg-refract", v); else e.style.removeProperty("--lg-refract");
+      if (ro && !vus.has(e)) { vus.add(e); ro.observe(e); }
+    });
+  }
+  function planifier() { if (!actif || attente) return; attente = requestAnimationFrame(appliquer); }
+  const obs = possible ? new MutationObserver(planifier) : null;
+  function regler() {
+    const voulu = possible && document.documentElement.dataset.style === "glass" && NIVEAU_VERRE === 1 && !MOUV_REDUIT.matches && !matchMedia("(prefers-reduced-transparency: reduce)").matches;
+    if (voulu === actif) { if (actif) planifier(); return; }
+    actif = voulu;
+    document.documentElement.classList.toggle("refraction", actif);
+    if (actif) { obs.observe(document.body, { childList: true, subtree: true }); planifier(); }
+    else { if (obs) obs.disconnect(); document.querySelectorAll("[style*='--lg-refract']").forEach(e => e.style.removeProperty("--lg-refract")); }
+  }
+  if (possible) {
+    new MutationObserver(regler).observe(document.documentElement, { attributes: true, attributeFilter: ["data-style", "class"] });
+    addEventListener("resize", planifier);
+  }
+  return { get possible() { return possible; }, get actif() { return actif; }, regler };
+})();
+
+// =====================================================================
+//  STYLE DE L'APPLI : « Liquid Glass » (par défaut, avec réfraction) ou « Pro » (sobre)
+//  Dans les deux styles, les émojis sont remplacés par des icônes dessinées.
 // =====================================================================
 const StyleAppli = (() => {
-  let choix = "pro";
-  try { choix = localStorage.getItem("style") || "pro"; } catch (e) {}
+  let choix = "glass";
+  try { choix = localStorage.getItem("style") || "glass"; } catch (e) {}
   const EMOJI = /[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}\u{20E3}]/u;
   const EMOJIS = /\s*[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{FE0F}\u{200D}\u{20E3}]+\s*/gu;
   const CIBLES = "h1, h2, h3, .affiche-titre, .section-titre, .groupe-tete";
   function nettoyer(racine) {
-    if (choix !== "pro") return;
-    // style Pro : émojis remplacés par des icônes dessinées (titres sans icône)
+    try { if (localStorage.getItem("emojisBruts") === "1") return; } catch (e) {} // (tests automatiques)
+    // émojis remplacés par des icônes dessinées (titres sans icône)
     if (typeof remplacerEmojis === "function") { remplacerEmojis(racine); return; }
     (racine.matches && racine.matches(CIBLES) ? [racine] : []).concat([...(racine.querySelectorAll ? racine.querySelectorAll(CIBLES) : [])]).forEach(h => {
       const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
@@ -9780,25 +9897,25 @@ const StyleAppli = (() => {
   }
   let attente = false;
   const obs = new MutationObserver(ms => {
-    if (choix !== "pro" || attente) return;
+    if (attente) return;
     attente = true;
     requestAnimationFrame(() => { attente = false; nettoyer(document.body); });
   });
   function appliquer() {
     document.documentElement.dataset.style = choix;
-    if (choix === "pro") { obs.observe(document.body, { childList: true, subtree: true }); nettoyer(document.body); }
-    else obs.disconnect();
+    obs.observe(document.body, { childList: true, subtree: true }); nettoyer(document.body);
+    if (typeof Refraction !== "undefined") Refraction.regler();
   }
   if (document.body) appliquer(); else addEventListener("DOMContentLoaded", appliquer);
   return {
     get choix() { return choix; },
-    regler(c) { choix = c; try { localStorage.setItem("style", c); } catch (e) {} appliquer(); if (c !== "pro") toutRafraichir(); rafraichirFeuilles(); }
+    regler(c) { choix = c; try { localStorage.setItem("style", c); } catch (e) {} appliquer(); toutRafraichir(); rafraichirFeuilles(); }
   };
 })();
 function carteStyleAppli() {
   return carte("Style de l'appli", el("div", { class: "chips-choix", role: "radiogroup", "aria-label": "Style" },
-    [["pro", "Pro (sobre)"], ["glass", "Liquid Glass"]].map(([k, l]) => el("button", { class: "chip", type: "button", role: "radio", "aria-checked": String(StyleAppli.choix === k), "aria-pressed": String(StyleAppli.choix === k), onclick: () => { StyleAppli.regler(k); if (vueCourante === "section") rendreSection("reglages"); } }, l))),
-    el("p", { class: "aide", style: "margin:0", text: "Pro : fond uni, cartes nettes, comme une appli officielle. Liquid Glass : effets de verre et couleurs." }));
+    [["glass", "Liquid Glass"], ["pro", "Pro (sobre)"]].map(([k, l]) => el("button", { class: "chip", type: "button", role: "radio", "aria-checked": String(StyleAppli.choix === k), "aria-pressed": String(StyleAppli.choix === k), onclick: () => { StyleAppli.regler(k); if (vueCourante === "section") rendreSection("reglages"); } }, l))),
+    el("p", { class: "aide", style: "margin:0", text: `Liquid Glass : verre, reflets et réfraction (le fond se tord sur les bords${typeof Refraction !== "undefined" && !Refraction.possible ? " — sur iPhone, Safari affiche le verre flouté sans la réfraction" : ""}). Pro : fond uni, cartes nettes, comme une appli officielle.` }));
 }
 
 // =====================================================================
