@@ -1396,6 +1396,108 @@ h1 { font-size: clamp(1.55rem, 7.2vw, 2.25rem); white-space: nowrap; font-weight
   :root:not([data-style="pro"]) .lg { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; --lg-alpha: .9; }
 }
 </style>
+<style>
+/* =====================================================================
+   MOTEUR LIQUID GLASS — jetons centraux et composants complétés
+   Tous les verres lisent les mêmes variables (définies dans 1-head) :
+   --lg-blur, --lg-alpha, --lg-reflect, --lg-edge, --lg-radius, --lg-shadow,
+   --lg-depth, multipliées par --lg-k-alpha / --lg-k-edge / --lg-k-shadow
+   (thème + réglages « Matériau du verre »). Mouvement : jetons ci-dessous.
+   ===================================================================== */
+:root {
+  --mv-ressort: cubic-bezier(.2, 1.3, .35, 1);     /* rebond léger, jamais « cartoon » */
+  --mv-doux: cubic-bezier(.25, .1, .25, 1);
+  --mv-sortie: cubic-bezier(.4, 0, 1, 1);
+  --mv-rapide: .18s; --mv-moyen: .35s; --mv-lent: .55s;
+}
+:root.mouvement-doux { --mv-ressort: cubic-bezier(.25, .1, .25, 1); }
+:root.mouvement-doux .goutte { display: none; }
+
+/* ----- Barre d'onglets flottante : plus discrète quand on descend ----- */
+:root:not([data-style="pro"]) .onglets { transition: transform .5s var(--mv-ressort), opacity .3s ease, box-shadow .35s var(--mv-doux); transform-origin: 50% 0; }
+:root:not([data-style="pro"]) .onglets.compacte { transform: scale(.9) translateY(-2px); }
+:root:not([data-style="pro"]) .onglets.compacte button { color: color-mix(in srgb, var(--muted) 85%, transparent); }
+:root:not([data-style="pro"]) .onglets.compacte button[aria-current="page"] { color: var(--fg); }
+
+/* ----- Fenêtres : morphing depuis le bouton, geste pour fermer ----- */
+.feuille-box.morph { animation: none !important; will-change: clip-path; }
+.feuille-box.tire { transition: none !important; user-select: none; }
+.feuille-box .poignee { cursor: grab; touch-action: none; padding: 6px 0; box-sizing: content-box; background-clip: content-box; }
+.feuille-box .feuille-tete { touch-action: pan-x; }
+.feuille[style*="--voile"] { background: rgb(0 0 0 / calc(.45 * var(--voile))) !important; }
+
+/* ----- Interrupteurs en verre (cases à cocher des formulaires) ----- */
+:root:not([data-style="pro"]) label.coche > input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; flex: none; position: relative; cursor: pointer;
+  width: 51px !important; height: 31px !important; margin: 0; border-radius: 999px;
+  background: rgb(120 130 150 / .28);
+  box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .35), inset 0 1px 2px rgb(0 0 0 / .18);
+  transition: background-color var(--mv-moyen) var(--mv-doux), box-shadow var(--mv-moyen) var(--mv-doux);
+}
+:root:not([data-style="pro"]) label.coche > input[type="checkbox"]::before {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 999px;
+  background: radial-gradient(120% 90% at 35% 20%, #fff, rgb(240 244 252) 70%);
+  box-shadow: 0 3px 8px rgb(0 0 0 / .22), 0 1px 1px rgb(0 0 0 / .12), inset 0 0 0 .5px rgb(0 0 0 / .04);
+  transition: transform .45s var(--mv-ressort), width .25s var(--mv-doux);
+}
+:root:not([data-style="pro"]) label.coche > input[type="checkbox"]:checked { background: color-mix(in srgb, var(--plus) 88%, transparent); box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .4); }
+:root:not([data-style="pro"]) label.coche > input[type="checkbox"]:checked::before { transform: translateX(20px); }
+/* le bouton s'étire quand on appuie, comme sur iPhone */
+:root:not([data-style="pro"]) label.coche > input[type="checkbox"]:active::before { width: 33px; }
+:root:not([data-style="pro"]) label.coche > input[type="checkbox"]:checked:active::before { transform: translateX(14px); }
+
+/* ----- Curseurs en verre ----- */
+input[type="range"].verre-curseur, input[type="range"].curseur {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 30px; background: transparent; cursor: pointer; margin: 0;
+}
+input[type="range"].verre-curseur::-webkit-slider-runnable-track, input[type="range"].curseur::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 9px; background: rgb(120 130 150 / .3); box-shadow: inset 0 1px 1px rgb(0 0 0 / .12);
+}
+input[type="range"].verre-curseur::-moz-range-track, input[type="range"].curseur::-moz-range-track { height: 6px; border-radius: 9px; background: rgb(120 130 150 / .3); }
+input[type="range"].verre-curseur::-moz-range-progress { height: 6px; border-radius: 9px; background: var(--accent); }
+input[type="range"].verre-curseur::-webkit-slider-thumb, input[type="range"].curseur::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%;
+  background: radial-gradient(120% 90% at 35% 20%, #fff, rgb(238 242 250) 70%);
+  box-shadow: 0 3px 8px rgb(0 0 0 / .22), inset 0 0 0 .5px rgb(0 0 0 / .05);
+  transition: transform .4s var(--mv-ressort);
+}
+input[type="range"].verre-curseur:active::-webkit-slider-thumb { transform: scale(1.18, 1.1); }
+input[type="range"].verre-curseur::-moz-range-thumb, input[type="range"].curseur::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / .22); }
+.materiau { display: flex; flex-direction: column; gap: 14px; }
+.materiau-ligne { display: flex; flex-direction: column; gap: 4px; }
+.materiau-tete { display: flex; justify-content: space-between; align-items: baseline; }
+.materiau-val { font: 700 .85rem var(--num); color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ----- Thème : fondu quand la révélation circulaire n'existe pas ----- */
+:root.theme-anim, :root.theme-anim * { transition: background-color .45s var(--mv-doux), color .45s var(--mv-doux), box-shadow .45s var(--mv-doux) !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* ----- Typographie : chiffres alignés partout ----- */
+.tuile .t-val, .score, .materiau-val, table td, .anneau-centre .gros { font-variant-numeric: tabular-nums; }
+h1 { letter-spacing: -.025em; }
+h2 { letter-spacing: -.012em; }
+
+/* ----- Ordinateur : pas une interface de téléphone étirée ----- */
+@media (min-width: 900px) and (hover: hover) {
+  .wrap { max-width: 760px; }
+  .feuille { align-items: center; padding: 24px; }
+  .feuille-box { max-width: 640px; max-height: min(86vh, 900px) !important; padding-bottom: 28px !important; }
+  .feuille-box .poignee { display: none; }
+  :root:not([data-style="pro"]) .carte.lg { transition: transform .45s var(--mv-ressort), box-shadow .35s var(--mv-doux); }
+  :root:not([data-style="pro"]) .tuile.lg:hover, :root:not([data-style="pro"]) .btn.lg:hover { transform: translateY(-1px); --lg-depth: 1.15; }
+  .onglets button:hover { color: var(--fg); }
+}
+
+/* ----- Accessibilité ----- */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-style="pro"]) .onglets.compacte { transform: none; }
+  :root:not([data-style="pro"]) label.coche > input[type="checkbox"]::before { transition: none; }
+}
+@media (prefers-contrast: more) {
+  .lg { --lg-k-alpha: 2.2 !important; }
+  .lg::before { opacity: 0; }
+}
+</style>
 
 <canvas id="fond" aria-hidden="true"></canvas>
 <canvas id="confettis" aria-hidden="true"></canvas>
@@ -8458,7 +8560,7 @@ const ACCENTS = [["", "Automatique"], ["#2f8cff", "Bleu"], ["#1fae63", "Vert"], 
 function appliquerAccent() { let a = ""; try { a = localStorage.getItem("accent") || ""; } catch (e) {} if (a) document.documentElement.style.setProperty("--accent", a); else document.documentElement.style.removeProperty("--accent"); }
 appliquerAccent();
 function blocsReglagesPlus(box) {
-  box.append(carteStyleAppli());
+  box.append(carteStyleAppli(), carteMateriauVerre());
   let a = ""; try { a = localStorage.getItem("accent") || ""; } catch (e) {}
   box.append(carte("🎨 Couleur de l'appli", el("div", { class: "chips-choix", role: "radiogroup", "aria-label": "Couleur" }, ACCENTS.map(([c, l]) => el("button", { class: "chip", type: "button", role: "radio", "aria-checked": String(a === c), "aria-pressed": String(a === c), onclick: () => { try { if (c) localStorage.setItem("accent", c); else localStorage.removeItem("accent"); } catch (e) {} appliquerAccent(); rafraichirFeuilles(); if (vueCourante === "section") rendreSection("reglages"); } }, c ? el("i", { class: "pastille", style: `background:${c}` }) : "", l)))));
   box.append(carte("🔔 Notifications",
@@ -9777,7 +9879,8 @@ const Refraction = (() => {
   // surfaces qui réfractent (peu nombreuses : la barre, les cartes, les gros boutons)
   const CIBLES = ".onglets, .carte.lg, .tuile.lg, .btn-total.lg, .menu > button.lg, .saison.lg, .toast.lg, .segment.lg, .hero.lg";
   const MAX = 40;
-  let defs = null, actif = false, attente = 0;
+  let defs = null, actif = false, attente = 0, force = 1;
+  try { force = +(localStorage.getItem("verre-refraction") ?? 1); if (!(force >= 0)) force = 1; } catch (e) {}
   const cache = new Map();
   const ro = possible ? new ResizeObserver(() => planifier()) : null;
   const vus = new WeakSet();
@@ -9816,14 +9919,15 @@ const Refraction = (() => {
     g.putImageData(img, 0, 0);
     return c.toDataURL("image/png");
   }
-  function filtre(w, h, r) {
+  // ca : aberration chromatique (rouge, vert et bleu dévient un peu différemment, comme dans un vrai verre épais)
+  function filtre(w, h, r, ca) {
     const W = Math.round(w / 6) * 6, H = Math.round(h / 6) * 6, R = Math.round(r);
-    const cle = `${W}x${H}r${R}`;
+    const cle = `${W}x${H}r${R}f${Math.round(force * 100)}${ca ? "c" : ""}`;
     if (cache.has(cle)) return cache.get(cle);
     if (cache.size > 60) return null;
     const NSs = "http://www.w3.org/2000/svg", id = "lgr-" + cle;
     const b = Math.max(6, Math.min(22, R * .9, Math.min(W, H) / 3));
-    const echelle = -Math.max(14, Math.min(38, Math.min(W, H) * .35));
+    const echelle = -Math.max(14, Math.min(38, Math.min(W, H) * .35)) * force;
     const f = document.createElementNS(NSs, "filter");
     f.setAttribute("id", id); f.setAttribute("color-interpolation-filters", "sRGB");
     f.setAttribute("x", "0%"); f.setAttribute("y", "0%"); f.setAttribute("width", "100%"); f.setAttribute("height", "100%");
@@ -9831,10 +9935,24 @@ const Refraction = (() => {
     im.setAttribute("x", "0"); im.setAttribute("y", "0"); im.setAttribute("width", String(W)); im.setAttribute("height", String(H));
     im.setAttribute("preserveAspectRatio", "none"); im.setAttribute("result", "carte");
     im.setAttribute("href", carteDeformation(W, H, R, b));
-    const dm = document.createElementNS(NSs, "feDisplacementMap");
-    dm.setAttribute("in", "SourceGraphic"); dm.setAttribute("in2", "carte"); dm.setAttribute("scale", String(echelle));
-    dm.setAttribute("xChannelSelector", "R"); dm.setAttribute("yChannelSelector", "G");
-    f.append(im, dm); svgRacine().append(f);
+    const deplacer = (sc, res) => {
+      const dm = document.createElementNS(NSs, "feDisplacementMap");
+      dm.setAttribute("in", "SourceGraphic"); dm.setAttribute("in2", "carte"); dm.setAttribute("scale", String(sc));
+      dm.setAttribute("xChannelSelector", "R"); dm.setAttribute("yChannelSelector", "G");
+      if (res) dm.setAttribute("result", res);
+      return dm;
+    };
+    f.append(im);
+    if (!ca) f.append(deplacer(echelle));
+    else {
+      const canal = (src, m, res) => { const c = document.createElementNS(NSs, "feColorMatrix"); c.setAttribute("in", src); c.setAttribute("type", "matrix"); c.setAttribute("values", m); c.setAttribute("result", res); return c; };
+      const fusion = (a, b, res) => { const c = document.createElementNS(NSs, "feBlend"); c.setAttribute("in", a); c.setAttribute("in2", b); c.setAttribute("mode", "screen"); if (res) c.setAttribute("result", res); return c; };
+      f.append(deplacer(echelle * 1.07, "dR"), canal("dR", "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0", "r"),
+        deplacer(echelle, "dG"), canal("dG", "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0", "g"),
+        deplacer(echelle * .93, "dB"), canal("dB", "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0", "b"),
+        fusion("r", "g", "rg"), fusion("rg", "b"));
+    }
+    svgRacine().append(f);
     const val = `url(#${id})`;
     cache.set(cle, val);
     return val;
@@ -9847,7 +9965,7 @@ const Refraction = (() => {
       const r = e.getBoundingClientRect();
       if (r.width < 24 || r.height < 24) return;
       const rad = parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0;
-      const v = filtre(r.width, r.height, Math.min(rad, r.height / 2));
+      const v = force > 0 ? filtre(r.width, r.height, Math.min(rad, r.height / 2), e.classList.contains("onglets")) : null;
       if (v) e.style.setProperty("--lg-refract", v); else e.style.removeProperty("--lg-refract");
       if (ro && !vus.has(e)) { vus.add(e); ro.observe(e); }
     });
@@ -9866,7 +9984,8 @@ const Refraction = (() => {
     new MutationObserver(regler).observe(document.documentElement, { attributes: true, attributeFilter: ["data-style", "class"] });
     addEventListener("resize", planifier);
   }
-  return { get possible() { return possible; }, get actif() { return actif; }, regler };
+  function reglerForce(f) { force = Math.max(0, Math.min(1.6, +f || 0)); try { localStorage.setItem("verre-refraction", String(force)); } catch (e) {} planifier(); }
+  return { get possible() { return possible; }, get actif() { return actif; }, get force() { return force; }, regler, reglerForce };
 })();
 
 // =====================================================================
@@ -9916,6 +10035,216 @@ function carteStyleAppli() {
   return carte("Style de l'appli", el("div", { class: "chips-choix", role: "radiogroup", "aria-label": "Style" },
     [["glass", "Liquid Glass"], ["pro", "Pro (sobre)"]].map(([k, l]) => el("button", { class: "chip", type: "button", role: "radio", "aria-checked": String(StyleAppli.choix === k), "aria-pressed": String(StyleAppli.choix === k), onclick: () => { StyleAppli.regler(k); if (vueCourante === "section") rendreSection("reglages"); } }, l))),
     el("p", { class: "aide", style: "margin:0", text: `Liquid Glass : verre, reflets et réfraction (le fond se tord sur les bords${typeof Refraction !== "undefined" && !Refraction.possible ? " — sur iPhone, Safari affiche le verre flouté sans la réfraction" : ""}). Pro : fond uni, cartes nettes, comme une appli officielle.` }));
+}
+
+// =====================================================================
+//  MOTEUR LIQUID GLASS — pièces communes à toute l'appli
+//  (complète 5a-ressort : capsule à ressort, 5b-lg : teinte adaptative,
+//   lumière et appui, 5c-liquide : niveaux de rendu, 32-refraction : lentille)
+//
+//  1. Réglages du matériau centralisés : transparence, reflets, réfraction,
+//     mouvement → un seul endroit (Profil › Réglages › Matériau du verre)
+//  2. Ressort physique partagé (raideur / amortissement / masse → images clés)
+//  3. Morphing : une fenêtre naît du bouton qui l'ouvre et y retourne
+//  4. Geste : tirer une fenêtre vers le bas pour la fermer (poids + inertie)
+//  5. Barre d'onglets qui se fait plus discrète quand on descend dans la page
+//  6. Changement de thème animé (révélation circulaire depuis le doigt)
+// =====================================================================
+const MoteurVerre = (() => {
+  const R = document.documentElement;
+  const lire = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+  const ecrire = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) {} };
+
+  // ---------- 1. Matériau ----------
+  const reglages = {
+    transparence: +lire("verre-transparence", 1),  // < 1 : plus transparent, > 1 : plus dépoli
+    reflets: +lire("verre-reflets", 1),             // intensité des liserés et reflets
+    mouvement: lire("verre-mouvement", "complet")   // complet | doux
+  };
+  function appliquerMateriau() {
+    // les multiplicateurs de base dépendent du thème : on les relit sans nos valeurs
+    R.style.removeProperty("--lg-k-alpha"); R.style.removeProperty("--lg-k-edge");
+    const cs = getComputedStyle(R);
+    const ka = parseFloat(cs.getPropertyValue("--lg-k-alpha")) || 1, ke = parseFloat(cs.getPropertyValue("--lg-k-edge")) || 1;
+    if (reglages.transparence !== 1) R.style.setProperty("--lg-k-alpha", (ka * reglages.transparence).toFixed(3));
+    if (reglages.reflets !== 1) R.style.setProperty("--lg-k-edge", (ke * reglages.reflets).toFixed(3));
+    R.classList.toggle("mouvement-doux", reglages.mouvement === "doux");
+  }
+  function regler(cle, v) {
+    if (cle === "refraction") { if (typeof Refraction !== "undefined") Refraction.reglerForce(v); return; }
+    reglages[cle] = v; ecrire("verre-" + cle, v); appliquerMateriau();
+    if (typeof LG !== "undefined") LG.planifierAdapter(0);
+  }
+  new MutationObserver(appliquerMateriau).observe(R, { attributes: true, attributeFilter: ["data-ambiance"] });
+
+  const animOk = () => !MOUV_REDUIT.matches && reglages.mouvement !== "doux";
+
+  // ---------- 2. Ressort physique ----------
+  // Simule x'' = -k (x - 1) - c x' (masse 1) de 0 à 1 ; renvoie les positions image par image.
+  function ressort({ raideur = 380, amorti = .78, max = 900 } = {}) {
+    const k = raideur, c = 2 * Math.sqrt(k) * amorti, dt = 1 / 60, pts = [];
+    let x = 0, v = 0;
+    for (let t = 0; t < max / 1000; t += dt) {
+      v += (-k * (x - 1) - c * v) * dt; x += v * dt; pts.push(x);
+      if (t > .1 && Math.abs(x - 1) < .002 && Math.abs(v) < .02) break;
+    }
+    pts.push(1);
+    return { pts, duree: Math.round(pts.length * 1000 / 60) };
+  }
+
+  // ---------- 3. Morphing : la fenêtre sort du bouton ----------
+  let declencheur = null;
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("button, [role=button], .tuile, .item, li");
+    if (b && !b.closest(".feuille-tete")) declencheur = { el: b, t: performance.now(), r: b.getBoundingClientRect() };
+  }, true);
+  const lerp = (a, b, p) => a + (b - a) * p;
+  function insets(box, r, B) {
+    return [Math.max(0, r.top - B.top), Math.max(0, B.right - r.right), Math.max(0, B.bottom - r.bottom), Math.max(0, r.left - B.left)];
+  }
+  function morphOuvrir(f) {
+    const d = declencheur; declencheur = null;
+    if (!d || performance.now() - d.t > 900 || !animOk() || NIVEAU_VERRE === 3) return;
+    const box = f.box, B = box.getBoundingClientRect(), r = d.r;
+    if (!B.width || r.width > B.width * .9 && r.height > B.height * .6) return;
+    const [t0, d0, b0, g0] = insets(box, r, B);
+    const r0 = Math.min(r.height / 2, 24), r1 = parseFloat(getComputedStyle(box).borderTopLeftRadius) || 30;
+    const { pts, duree } = ressort({ raideur: 300, amorti: .82 });
+    const images = pts.map(p => {
+      const q = Math.min(1, p);
+      return { clipPath: `inset(${lerp(t0, 0, p).toFixed(1)}px ${lerp(d0, 0, p).toFixed(1)}px ${lerp(b0, 0, p).toFixed(1)}px ${lerp(g0, 0, p).toFixed(1)}px round ${lerp(r0, r1, q).toFixed(1)}px)` };
+    });
+    box.classList.remove("lg-apparition");
+    box.classList.add("morph");
+    box.animate(images, { duration: duree, easing: "linear" }).finished.then(() => box.classList.remove("morph"), () => {});
+    f.corps.animate([{ opacity: 0, transform: "translateY(8px) scale(.985)" }, { opacity: 1, transform: "none" }], { duration: Math.min(420, duree), delay: 60, easing: "cubic-bezier(.2,.9,.3,1)", fill: "backwards" });
+    f.morphDepuis = d.el;
+  }
+  function morphFermer(f) {
+    const box = f.box, src = f.morphDepuis;
+    if (!src || !src.isConnected || !animOk()) return;
+    const r = src.getBoundingClientRect(), B = box.getBoundingClientRect();
+    if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+    const [t0, d0, b0, g0] = insets(box, r, B);
+    box.style.setProperty("animation", "none", "important");
+    box.animate([{ clipPath: `inset(0px 0px 0px 0px round ${getComputedStyle(box).borderTopLeftRadius})`, opacity: 1 },
+      { clipPath: `inset(${t0}px ${d0}px ${b0}px ${g0}px round ${Math.min(r.height / 2, 24)}px)`, opacity: .35 }],
+      { duration: 200, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
+  }
+
+  // ---------- 4. Geste : tirer la fenêtre vers le bas ----------
+  function geste(f) {
+    const box = f.box;
+    if (box.classList.contains("critique")) return;
+    let y0 = 0, dy = 0, tPrec = 0, yPrec = 0, vit = 0, actif = false, id = null;
+    box.addEventListener("pointerdown", e => {
+      if (e.button > 0 || box.scrollTop > 2) return;
+      if (!e.target.closest(".poignee, .feuille-tete") || e.target.closest("button, a, input, select, textarea")) return;
+      actif = true; id = e.pointerId; y0 = yPrec = e.clientY; tPrec = e.timeStamp; dy = 0; vit = 0;
+      box.setPointerCapture(id); box.classList.add("tire");
+    });
+    box.addEventListener("pointermove", e => {
+      if (!actif || e.pointerId !== id) return;
+      const brut = e.clientY - y0;
+      dy = brut > 0 ? brut : -Math.sqrt(-brut) * 2;             // vers le haut : résistance élastique
+      const dt = Math.max(1, e.timeStamp - tPrec); vit = .7 * vit + .3 * ((e.clientY - yPrec) / dt);
+      tPrec = e.timeStamp; yPrec = e.clientY;
+      box.style.transform = `translate3d(0,${dy.toFixed(1)}px,0) scale(${(1 - Math.max(0, dy) / 4000).toFixed(4)})`;
+      f.fond.style.setProperty("--voile", String(Math.max(0, 1 - Math.max(0, dy) / 400)));
+    });
+    const lacher = e => {
+      if (!actif || (e && e.pointerId !== id)) return;
+      actif = false; box.classList.remove("tire");
+      if (dy > 110 || (vit > .55 && dy > 20)) {
+        // lancé : la fenêtre continue avec son élan puis se ferme
+        box.animate([{ transform: box.style.transform }, { transform: `translate3d(0,${Math.round(innerHeight * .6)}px,0)`, opacity: .4 }], { duration: 220, easing: "cubic-bezier(.3,.6,.6,1)", fill: "forwards" });
+        const retour = box.querySelector(".feuille-tete > button"); if (retour) retour.click(); else f.fermer();
+      } else {
+        const depart = dy, { pts, duree } = ressort({ raideur: 520, amorti: .72 });
+        box.style.transform = "";
+        f.fond.style.removeProperty("--voile");
+        if (Math.abs(depart) > 1 && animOk()) box.animate(pts.map(p => ({ transform: `translate3d(0,${(depart * (1 - p)).toFixed(1)}px,0)` })), { duration: duree, easing: "linear" });
+      }
+      dy = 0;
+    };
+    box.addEventListener("pointerup", lacher);
+    box.addEventListener("pointercancel", lacher);
+  }
+
+  // Branchement sur toutes les fenêtres (feuille() est la fonction commune de l'appli)
+  const feuilleBase = feuille;
+  feuille = function (titre, construire, opts = {}) {
+    const f = feuilleBase(titre, construire, opts);
+    try {
+      morphOuvrir(f); geste(f);
+      new MutationObserver((m, o) => { if (f.fond.classList.contains("lg-sortie")) { o.disconnect(); morphFermer(f); } }).observe(f.fond, { attributes: true, attributeFilter: ["class"] });
+    } catch (e) { console.warn("morph", e); }
+    return f;
+  };
+
+  // ---------- 5. Barre d'onglets discrète au défilement ----------
+  let yAvant = scrollY, compacte = false, rafScroll = 0;
+  function surScroll() {
+    rafScroll = 0;
+    const y = scrollY, d = y - yAvant;
+    const nav = document.querySelector(".onglets");
+    if (!nav) return;
+    let veut = compacte;
+    if (y < 60) veut = false;
+    else if (d > 10) veut = true;
+    else if (d < -6) veut = false;
+    if (Math.abs(d) > 6 || y < 60) yAvant = y;
+    if (veut !== compacte) { compacte = veut; nav.classList.toggle("compacte", compacte); }
+  }
+  addEventListener("scroll", () => { if (!rafScroll) rafScroll = requestAnimationFrame(surScroll); }, { passive: true });
+  document.addEventListener("pointerdown", e => { if (compacte && e.target.closest(".onglets")) { compacte = false; e.target.closest(".onglets").classList.remove("compacte"); } }, true);
+
+  // ---------- 6. Thème animé ----------
+  let dernierPoint = { x: innerWidth / 2, y: 0 };
+  document.addEventListener("pointerdown", e => { dernierPoint = { x: e.clientX, y: e.clientY }; }, { passive: true, capture: true });
+  function transitionTheme(changer) {
+    if (!animOk()) { changer(); return; }
+    if (document.startViewTransition) {
+      const { x, y } = dernierPoint, rayon = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const vt = document.startViewTransition(changer);
+      vt.ready.then(() => R.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rayon}px at ${x}px ${y}px)`] }, { duration: 520, easing: "cubic-bezier(.3,.7,.2,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+    } else {
+      R.classList.add("theme-anim"); changer();
+      setTimeout(() => R.classList.remove("theme-anim"), 500);
+    }
+  }
+  if (typeof Theme !== "undefined") { const base = Theme.regler; Theme.regler = c => transitionTheme(() => base.call(Theme, c)); }
+  if (typeof StyleAppli !== "undefined") { const base = StyleAppli.regler; StyleAppli.regler = c => transitionTheme(() => base.call(StyleAppli, c)); }
+
+  appliquerMateriau();
+  return { reglages, regler, ressort, transitionTheme, get compacte() { return compacte; } };
+})();
+
+// ---------- Carte de réglages : Matériau du verre ----------
+function carteMateriauVerre() {
+  const c = el("section", { class: "carte lg materiau" });
+  const g = MoteurVerre.reglages;
+  const curseur = (lab, cle, val, min, max, aide) => {
+    const sortie = el("output", { class: "materiau-val" });
+    const pc = v => Math.round(v * 100) + " %";
+    const input = el("input", { type: "range", class: "verre-curseur", min, max, step: "0.05", value: String(val), "aria-label": lab });
+    sortie.textContent = pc(val);
+    input.addEventListener("input", () => { sortie.textContent = pc(+input.value); MoteurVerre.regler(cle, +input.value); });
+    return el("label", { class: "materiau-ligne" }, el("span", { class: "materiau-tete" }, el("b", { text: lab }), sortie), input, aide ? el("small", { class: "muted", text: aide }) : null);
+  };
+  const glass = document.documentElement.dataset.style !== "pro";
+  c.append(el("h2", { text: "Matériau du verre" }),
+    el("p", { class: "muted", style: "margin:0;font-size:.85rem", text: glass ? "Règle l'apparence de toute l'appli depuis ici." : "Ces réglages s'appliquent au style Liquid Glass." }),
+    curseur("Opacité", "transparence", g.transparence, .5, 1.8, "Moins = plus transparent, plus = verre plus dépoli et plus lisible."),
+    curseur("Reflets", "reflets", g.reflets, .3, 1.6),
+    typeof Refraction !== "undefined" && Refraction.possible
+      ? curseur("Réfraction", "refraction", Refraction.force, 0, 1.6, "Déformation du fond sur les bords du verre.")
+      : el("small", { class: "muted", text: "Réfraction : pas disponible sur ce navigateur (Safari / iPhone). Le verre reste flouté avec ses reflets." }),
+    el("div", { class: "chips-choix", role: "radiogroup", "aria-label": "Mouvement" },
+      [["complet", "Animations complètes"], ["doux", "Animations douces"]].map(([k, l]) => el("button", { type: "button", class: "chip", role: "radio", "aria-checked": String(g.mouvement === k), "aria-pressed": String(g.mouvement === k),
+        onclick: e => { MoteurVerre.regler("mouvement", k); e.currentTarget.parentNode.querySelectorAll(".chip").forEach(b => { const on = b === e.currentTarget; b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-checked", String(on)); }); } }, l))),
+    el("button", { type: "button", class: "mini gris", style: "align-self:flex-start", onclick: () => { MoteurVerre.regler("transparence", 1); MoteurVerre.regler("reflets", 1); MoteurVerre.regler("refraction", 1); MoteurVerre.regler("mouvement", "complet"); toast("Verre remis par défaut"); if (vueCourante === "section") rendreSection("reglages"); rafraichirFeuilles(); } }, "Valeurs par défaut"));
+  return c;
 }
 
 // =====================================================================
