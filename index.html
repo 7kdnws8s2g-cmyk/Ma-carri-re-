@@ -1761,6 +1761,86 @@ h2 { letter-spacing: -.012em; }
 
 <input type="file" id="fichier" tabindex="-1" aria-hidden="true">
 <div class="toast lg" id="toast" role="status" hidden></div>
+<style>
+/* ----- Note générale : carte de joueur ----- */
+.fut {
+  --f1: #e9c46a; --f2: #b8862b; --fenc: #3a2a06;
+  position: relative; width: 210px; max-width: 70vw; margin: 0 auto; aspect-ratio: 3 / 4.1; box-sizing: border-box;
+  padding: 16px 16px 14px; border-radius: 26px 26px 30px 30px; color: var(--fenc);
+  background: radial-gradient(120% 70% at 30% 0%, rgb(255 255 255 / .55), transparent 55%), linear-gradient(160deg, var(--f1), var(--f2));
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / .45), inset 0 0 0 5px rgb(0 0 0 / .08), 0 14px 30px rgb(0 0 0 / .25);
+  display: flex; flex-direction: column; gap: 6px; overflow: hidden; font-family: var(--ui);
+}
+.fut-argent { --f1: #e6ebf1; --f2: #9aa6b4; --fenc: #1d2733; }
+.fut-bronze { --f1: #e2a77a; --f2: #9a5b32; --fenc: #2e1608; }
+.fut-vide { --f1: #d9dee6; --f2: #aab3c0; --fenc: #2a3340; }
+.fut::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / .35) 50%, transparent 60%); transform: translateX(-60%); animation: fut-reflet 4s 1s ease-in-out infinite; }
+@keyframes fut-reflet { 0%, 70% { transform: translateX(-70%); } 100% { transform: translateX(70%); } }
+@media (prefers-reduced-motion: reduce) { .fut::after { animation: none; display: none; } }
+.fut-haut { display: flex; justify-content: space-between; align-items: flex-start; flex: 1; min-height: 0; }
+.fut-ovr { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.fut-ovr b { font: 900 2.9rem var(--num); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.fut-ovr span { font-weight: 800; font-size: .95rem; letter-spacing: .04em; margin-top: 2px; }
+.fut-photo { width: 58%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: rgb(255 255 255 / .35); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .5); }
+.fut-photo img { width: 100%; height: 100%; object-fit: cover; }
+.fut-photo span { font: 900 2.4rem var(--num); opacity: .55; }
+.fut-nom { text-align: center; font-weight: 900; font-size: 1.05rem; letter-spacing: .03em; border-bottom: 1.5px solid rgb(0 0 0 / .15); padding-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fut-attrs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 6px; }
+.fut-attrs div { display: flex; align-items: baseline; justify-content: center; gap: 4px; }
+.fut-attrs b { font: 900 1.15rem var(--num); font-variant-numeric: tabular-nums; }
+.fut-attrs span { font-size: .7rem; font-weight: 800; opacity: .75; }
+.fut.petite { width: 92px; padding: 8px 8px 7px; border-radius: 14px 14px 16px 16px; gap: 3px; flex: none; margin: 0; }
+.fut.petite .fut-ovr b { font-size: 1.55rem; }
+.fut.petite .fut-ovr span { font-size: .6rem; }
+.fut.petite .fut-photo span { font-size: 1.1rem; }
+.fut.petite .fut-nom { font-size: .55rem; padding-bottom: 2px; }
+.fut.petite .fut-attrs { gap: 0 2px; }
+.fut.petite .fut-attrs b { font-size: .62rem; }
+.fut.petite .fut-attrs span { font-size: .42rem; }
+.note-accueil { appearance: none; text-align: left; color: var(--fg); font: inherit; cursor: pointer; flex-direction: row !important; align-items: center; gap: 14px !important; position: relative; padding-right: 40px; }
+.note-accueil-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.note-accueil-txt b { font-size: 1.08rem; }
+.note-accueil .chev { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.6rem; color: var(--muted); }
+.note-tete { align-items: center; }
+.centre { text-align: center; }
+.segment-lieu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.segment-lieu .chip { justify-content: center; text-align: center; padding: 11px 8px; font-size: .92rem; }
+.note-pastille { min-width: 2.2ch; padding: 3px 8px; border-radius: 9px; text-align: center; font-variant-numeric: tabular-nums; }
+.n-or { background: color-mix(in srgb, var(--gold) 45%, transparent); }
+.n-argent { background: color-mix(in srgb, #9aa6b4 45%, transparent); }
+.n-bronze { background: color-mix(in srgb, #b8733f 45%, transparent); }
+.note-hist summary { cursor: pointer; font-weight: 700; }
+.note-hist .liste { margin-top: 10px; }
+.maison-plan { border-radius: 16px; background: var(--glass); padding: 4px 12px; }
+.maison-plan summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
+.puces-liste { margin: 0 0 6px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+/* ----- Outils de mesure ----- */
+.test-etapes { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.test-zone { align-items: stretch; }
+.test-outil { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.test-gros { font: 900 3.6rem var(--num); font-variant-numeric: tabular-nums; letter-spacing: -.03em; line-height: 1; text-align: center; }
+.test-btn { width: 100%; padding: 16px; font: 800 1.1rem var(--ui); border: 0; color: #fff; background: var(--accent); border-radius: 999px; }
+.test-btn.stop { background: var(--danger); font-size: 1.6rem; padding: 26px 16px; }
+.test-tap { appearance: none; width: 100%; min-height: 150px; border: 0; border-radius: 28px; cursor: pointer; color: #fff; background: color-mix(in srgb, var(--plus) 85%, transparent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.test-tap b { font: 900 3.4rem var(--num); line-height: 1; font-variant-numeric: tabular-nums; }
+.test-tap span { font-weight: 700; opacity: .9; }
+.test-tap:active { transform: scale(.98); }
+.test-tap:disabled { opacity: .45; }
+.test-dix { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; }
+.test-case { appearance: none; aspect-ratio: 1; border-radius: 16px; border: 1px solid var(--edge-low); background: var(--glass); color: var(--fg); font: 800 1.15rem var(--num); cursor: pointer; }
+.test-case[data-e="ok"] { background: color-mix(in srgb, var(--win) 75%, transparent); color: #fff; border-color: transparent; }
+.test-case[data-e="rate"] { background: color-mix(in srgb, var(--loss) 70%, transparent); color: #fff; border-color: transparent; }
+.test-total { margin: 0; font: 900 1.6rem var(--num); }
+.test-essais { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.test-reflexe { appearance: none; width: 100%; min-height: 220px; border: 0; border-radius: 28px; cursor: pointer; color: #fff; background: #35507a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: background-color .08s; }
+.test-reflexe b { font: 900 1.9rem var(--num); }
+.test-reflexe span { font-weight: 600; opacity: .9; }
+.test-reflexe[data-e="attente"] { background: #b3313a; }
+.test-reflexe[data-e="vert"] { background: #1fa65a; }
+.test-reflexe[data-e="tot"] { background: #c77d16; }
+.test-saisie { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.test-champ { font-size: 1.3rem !important; text-align: center; }
+</style>
 <script>
 
 // =====================================================================
@@ -2126,7 +2206,7 @@ function etatDepuis(obj) {
   ETAT.ligue = obj.ligue && Array.isArray(obj.ligue.equipes) ? obj.ligue : null;
   ETAT.compteurDoc = obj.compteurDoc && typeof obj.compteurDoc === "object" ? obj.compteurDoc : {};
   const en = obj.entrainement && typeof obj.entrainement === "object" ? obj.entrainement : {};
-  ETAT.entrainement = { seances: Array.isArray(en.seances) ? en.seances : [], perso: Array.isArray(en.perso) ? en.perso : [], liens: en.liens && typeof en.liens === "object" ? en.liens : {} };
+  ETAT.entrainement = { seances: Array.isArray(en.seances) ? en.seances : [], perso: Array.isArray(en.perso) ? en.perso : [], liens: en.liens && typeof en.liens === "object" ? en.liens : {}, tests: Array.isArray(en.tests) ? en.tests : [] };
   IDX = indexMatchs();
 }
 function etatComplet() {
@@ -2145,7 +2225,7 @@ function documents() {
   // entraînements : un document à part (le journal des séances grandit vite)
   const en = ETAT.entrainement;
   while (en.seances.length > 40 && JSON.stringify(en).length > 230000) en.seances.shift();
-  docs.entrainement = { seances: en.seances, perso: en.perso, liens: en.liens };
+  docs.entrainement = { seances: en.seances, perso: en.perso, liens: en.liens, tests: en.tests || [] };
   docs.profil = { profil: ETAT.profil, saisonsMeta: ETAT.saisonsMeta, backups: ETAT.backups, journal: ETAT.journal, trophees: ETAT.trophees, recompenses: ETAT.recompenses, transferts: ETAT.transferts, moments: ETAT.moments, joueurs: ETAT.joueurs };
   const saisons = {};
   const mettre = (k, liste, x) => { const id = "s_" + k.replace(/[^0-9a-z-]/gi, ""); (saisons[id] = saisons[id] || { saison: k, matchs: [], buts: [], passes: [], penRates: [], tab: [], blessures: [] })[liste].push(x); };
@@ -3989,7 +4069,7 @@ function rendreStats() {
 
 // ---------- PLUS ----------
 const MENU = [
-  ["entrainement", "🏋️", "Entraînement"], ["travail", "📋", "Travail du coach"], ["calendrier", "📅", "Calendrier"],
+  ["entrainement", "🏋️", "Entraînement"], ["note", "⭐", "Note générale"], ["travail", "📋", "Travail du coach"], ["calendrier", "📅", "Calendrier"],
   ["messages", "💬", "Messages"], ["equipe", "👥", "Mon équipe"], ["reglages", "⚙️", "Réglages"],
   ["carriere", "🏅", "Ma carrière"], ["profil", "🪪", "Fiche joueur"], ["saisons", "📅", "Saisons"],
   ["buts", "⚽", "Mes buts"], ["galerie", "🎬", "Meilleurs buts"], ["passes", "🎯", "Passes déc."],
@@ -4003,7 +4083,7 @@ const MENU = [
 ];
 // Menu « Plus » regroupé en 8 sections (rien n'est supprimé, tout est rangé)
 const GROUPES_PLUS = [
-  ["Entraînement", ["entrainement"]],
+  ["Entraînement", ["entrainement", "note"]],
   ["Travail du coach", ["travail", "messages", "calendrier"]],
   ["Ma carrière", ["capture", "carriere", "saisons", "clubs", "nationale", "timeline", "blessures"]],
   ["Mes stats", ["compteur", "buts", "passes", "penaltys", "coupsfrancs", "multi", "records", "forme"]],
@@ -6277,6 +6357,7 @@ function rendreEntrainement(v) {
   v.textContent = "";
   v.append(el("div", { class: "carte-tete" }, bouton("‹ Retour", () => allerVue(ongletRetour()), "mini gris"), bouton("⏱ Chronomètre", () => ouvrirChrono(), "mini")));
   v.append(el("header", { class: "top" }, el("h1", { text: "Entraînement 🏋️" }), puceSerie()));
+  v.append(carteNoteAccueil());
   const st = statsEntrainement();
   // Cette semaine
   v.append(carte(null, el("div", { class: "carte-tete" }, el("h2", { text: "📈 Cette semaine" }), bouton("Progression ›", () => ficheProgression(), "capsule lg")),
@@ -7204,6 +7285,7 @@ function apresChangementEquipe() {
 
 // ---------- Accueil joueur : blocs supplémentaires ----------
 function blocsAccueilJoueur(v) {
+  v.append(carteNoteAccueil());
   const st = statsEntrainement();
   const objs = (ETAT.profil.objectifs || []).filter(k => PLANS[k]);
   const plan = objs[0] || "finition";
@@ -10250,6 +10332,421 @@ function carteMateriauVerre() {
         onclick: e => { MoteurVerre.regler("mouvement", k); e.currentTarget.parentNode.querySelectorAll(".chip").forEach(b => { const on = b === e.currentTarget; b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-checked", String(on)); }); } }, l))),
     el("button", { type: "button", class: "mini gris", style: "align-self:flex-start", onclick: () => { MoteurVerre.regler("transparence", 1); MoteurVerre.regler("reflets", 1); MoteurVerre.regler("refraction", 1); MoteurVerre.regler("mouvement", "complet"); toast("Verre remis par défaut"); if (vueCourante === "section") rendreSection("reglages"); rafraichirFeuilles(); } }, "Valeurs par défaut"));
   return c;
+}
+
+
+// =====================================================================
+//  NOTE GÉNÉRALE : tests de niveau à faire chez soi ou au stade
+//  Comme les clubs pros en préparation (sprint, détente, gainage…), le
+//  joueur passe des tests mesurés. Chaque résultat donne une note sur 99
+//  (barème indicatif pour un joueur de 12 à 15 ans), les notes forment
+//  6 caractéristiques (VIT, TIR, PAS, DRI, DÉF, PHY) et la note générale
+//  dépend du poste. Tout vient de vraies mesures : aucune note inventée.
+// =====================================================================
+const ATTRS = [["vit", "VIT", "Vitesse", "⚡"], ["tir", "TIR", "Tir", "🎯"], ["pas", "PAS", "Passes", "🤝"], ["dri", "DRI", "Dribbles", "🪄"], ["def", "DÉF", "Défense", "🛡"], ["phy", "PHY", "Physique", "💪"]];
+const NOM_ATTR = Object.fromEntries(ATTRS.map(a => [a[0], a[2]]));
+// type : chrono (temps pour finir) | compte (nombre en un temps donné) | duree (tenir le plus longtemps) | sur10 | nombre | reaction
+const TESTS_NIVEAU = [
+  { id: "sprint30", attr: "vit", lieu: "stade", nom: "Sprint 30 m", type: "chrono", unite: "s", moins: true, essais: 2,
+    bareme: [[6.2, 35], [5.6, 55], [5.2, 68], [4.9, 78], [4.6, 88], [4.35, 95]],
+    materiel: "2 plots (ou 2 sacs) à 30 m l'un de l'autre, environ 40 grands pas",
+    etapes: ["Échauffe-toi 5 minutes avant (petite course, accélérations)", "Départ arrêté, un pied devant l'autre, derrière le premier plot", "Si quelqu'un est avec toi, il lance et arrête le chrono ; sinon lance le chrono, pose le téléphone et cours", "Fais 2 essais avec 2 minutes de repos : le meilleur compte"] },
+  { id: "reaction", attr: "vit", lieu: "partout", nom: "Réflexes", type: "reaction", unite: "ms", moins: true,
+    bareme: [[480, 35], [380, 55], [320, 68], [285, 78], [255, 88], [225, 95]],
+    materiel: "Juste le téléphone",
+    etapes: ["L'écran devient vert au bout d'un temps au hasard", "Touche le plus vite possible dès que c'est vert", "5 essais : on garde la moyenne de tes 3 meilleurs"] },
+  { id: "genoux", attr: "vit", lieu: "maison", nom: "Montées de genoux 20 s", type: "compte", duree: 20, unite: "montées",
+    bareme: [[25, 35], [34, 55], [41, 68], [48, 79], [55, 89], [63, 96]],
+    materiel: "Un peu de place, des baskets",
+    etapes: ["Sur place, monte les genoux à hauteur de hanche, le plus vite possible", "Compte seulement le genou droit (ou touche +1 à chaque montée du droit)", "Si le genou ne monte pas assez haut, ça ne compte pas"] },
+  { id: "tirs10", attr: "tir", lieu: "stade", nom: "10 frappes cadrées", type: "sur10", unite: "/10",
+    bareme: [[2, 35], [4, 52], [5, 62], [6, 71], [8, 85], [10, 96]],
+    materiel: "Un but, 10 ballons (ou un ballon qu'on ramène)",
+    etapes: ["Place le ballon à l'entrée de la surface (16 m)", "Frappe fort : un tir mou qui roule ne compte pas", "Une frappe compte si elle est cadrée sans toucher le sol avant la ligne de but… ou si elle va dans un des deux côtés du but (pas au milieu, s'il y a un gardien)", "Alterne pied droit et pied gauche si tu veux une note plus juste"] },
+  { id: "cible10", attr: "tir", lieu: "maison", nom: "10 tirs dans une cible", type: "sur10", unite: "/10",
+    bareme: [[2, 35], [4, 52], [5, 62], [6, 71], [8, 85], [10, 96]],
+    materiel: "Un mur (garage, jardin, city), du scotch ou une craie, un ballon",
+    etapes: ["Dessine un carré d'environ 60 cm × 60 cm sur le mur, à 50 cm du sol", "Recule à 8 m (environ 10 grands pas)", "10 frappes appuyées : compte celles qui touchent le carré", "Vérifie que tu as le droit de taper contre ce mur 😉"] },
+  { id: "passesMur", attr: "pas", lieu: "partout", nom: "Passes contre un mur 30 s", type: "compte", duree: 30, unite: "passes",
+    bareme: [[10, 35], [16, 55], [20, 66], [24, 77], [28, 87], [33, 95]],
+    materiel: "Un mur, un ballon, 2 repères à 3 m du mur",
+    etapes: ["Place-toi derrière une ligne à 3 m du mur", "Passes au sol, une touche si possible, en alternant pied droit et pied gauche", "Chaque ballon qui touche le mur compte", "Si le ballon s'échappe, va le chercher : le chrono continue"] },
+  { id: "passesLongues", attr: "pas", lieu: "stade", nom: "10 passes longues dans une zone", type: "sur10", unite: "/10",
+    bareme: [[2, 35], [4, 52], [5, 62], [6, 71], [8, 85], [10, 96]],
+    materiel: "4 plots pour faire un carré de 5 m × 5 m, 10 ballons",
+    etapes: ["Fais un carré de 5 m × 5 m à 25 m de toi (environ 32 grands pas)", "Passes en l'air ou au sol, ballon arrêté", "Une passe compte si le ballon tombe (ou s'arrête) dans le carré"] },
+  { id: "jongles", attr: "dri", lieu: "partout", nom: "Jongles (record en 3 essais)", type: "nombre", unite: "jongles", essais: 3,
+    bareme: [[5, 35], [15, 50], [40, 63], [80, 73], [150, 82], [300, 90], [600, 97]],
+    materiel: "Un ballon",
+    etapes: ["Pieds, cuisses et tête autorisés, pas les mains ni les bras", "Le ballon touche le sol = fin de l'essai", "Fais 3 essais et note les 3 : le meilleur compte"] },
+  { id: "slalom", attr: "dri", lieu: "stade", nom: "Slalom balle au pied", type: "chrono", unite: "s", moins: true, essais: 2,
+    bareme: [[18, 35], [15.5, 55], [14, 67], [12.8, 78], [11.8, 88], [11, 95]],
+    materiel: "6 plots (ou bouteilles) en ligne, espacés de 2 m (environ 2 grands pas et demi)",
+    etapes: ["Départ 2 m avant le premier plot, ballon au pied", "Slalome entre les 6 plots, fais le tour du dernier et reviens en slalom", "Un plot touché ou sauté = on recommence", "2 essais : le meilleur compte"] },
+  { id: "navette", attr: "def", lieu: "stade", nom: "Navette défensive 4 × 5 m", type: "chrono", unite: "s", moins: true, essais: 2,
+    bareme: [[14.5, 35], [12.8, 55], [11.8, 67], [11, 78], [10.3, 88], [9.7, 95]],
+    materiel: "2 plots à 5 m (environ 6 grands pas)",
+    etapes: ["Position de défenseur : fléchi, de face, sur la pointe des pieds", "Pas chassés jusqu'à l'autre plot, touche-le de la main, reviens", "4 longueurs en tout (2 allers-retours), sans croiser les jambes", "2 essais : le meilleur compte"] },
+  { id: "chasses", attr: "def", lieu: "maison", nom: "Pas chassés 30 s", type: "compte", duree: 30, unite: "lignes",
+    bareme: [[10, 35], [13, 55], [15, 66], [17, 77], [19, 87], [22, 95]],
+    materiel: "2 lignes (scotch, chaussettes) à 3 m l'une de l'autre",
+    etapes: ["Position de défenseur : fléchi, de face", "Pas chassés d'une ligne à l'autre, touche la ligne avec le pied", "Compte +1 à chaque ligne touchée", "Sans croiser les jambes, sinon ça ne compte pas"] },
+  { id: "pompes", attr: "phy", lieu: "partout", nom: "Pompes en 1 minute", type: "compte", duree: 60, unite: "pompes",
+    bareme: [[5, 35], [12, 52], [20, 65], [28, 77], [36, 87], [45, 95]],
+    materiel: "Rien",
+    etapes: ["Corps bien droit, mains à largeur d'épaules", "Descends jusqu'à ce que la poitrine soit à un poing du sol", "Une pompe mal faite ne compte pas", "Tu peux faire une pause en position haute, le chrono continue"] },
+  { id: "gainage", attr: "phy", lieu: "partout", nom: "Gainage (planche)", type: "duree", unite: "s",
+    bareme: [[20, 35], [45, 52], [75, 65], [105, 77], [150, 87], [210, 95]],
+    materiel: "Rien (un tapis si tu veux)",
+    etapes: ["Sur les avant-bras et la pointe des pieds, corps droit comme une planche", "Le chrono s'arrête quand les fesses montent ou le ventre descend", "Respire normalement, ne bloque pas ta respiration"] },
+  { id: "saut", attr: "phy", lieu: "partout", nom: "Saut en longueur sans élan", type: "nombre", unite: "cm", essais: 3,
+    bareme: [[130, 35], [160, 52], [180, 65], [200, 77], [220, 88], [240, 95]],
+    materiel: "Un mètre ruban (ou compte : une pointure de basket ≈ 27 cm)",
+    etapes: ["Pieds joints derrière une ligne, sans élan", "Saute le plus loin possible vers l'avant avec les bras", "Mesure de la ligne jusqu'au talon le plus proche", "3 essais : le meilleur compte"] },
+  { id: "course6", attr: "phy", lieu: "stade", nom: "Course 6 minutes", type: "nombre", unite: "m",
+    bareme: [[900, 35], [1100, 52], [1250, 65], [1400, 77], [1550, 88], [1700, 95]],
+    materiel: "Une piste ou le tour d'un terrain (un terrain de foot à 11 ≈ 330 m le tour)",
+    etapes: ["Cours le plus loin possible en 6 minutes, à une allure que tu peux tenir", "Lance le minuteur de l'appli : il bipe à la fin", "Compte tes tours et estime le dernier morceau", "Distance = tours × longueur d'un tour (piste : 400 m)"], minuteur: 360 }
+];
+// résultats possibles (au-delà, c'est sûrement une faute de frappe)
+const LIMITES_TESTS = { sprint30: [3, 12], reaction: [120, 1500], genoux: [1, 120], tirs10: [0, 10], cible10: [0, 10], passesMur: [0, 120], passesLongues: [0, 10], jongles: [0, 100000], slalom: [6, 60], navette: [6, 40], chasses: [1, 60], pompes: [0, 150], gainage: [1, 900], saut: [30, 350], course6: [300, 3000] };
+TESTS_NIVEAU.forEach(t => { t.lim = LIMITES_TESTS[t.id] || [0, 1e6]; });
+const TEST = Object.fromEntries(TESTS_NIVEAU.map(t => [t.id, t]));
+const testsDuLieu = lieu => TESTS_NIVEAU.filter(t => t.lieu === "partout" || t.lieu === lieu);
+
+// ---------- Calculs ----------
+function noteTest(t, v) {
+  v = +v; if (!isFinite(v)) return null;
+  // on travaille toujours « plus grand = mieux »
+  const pts = t.bareme.map(([x, n]) => [t.moins ? -x : x, n]), x = t.moins ? -v : v;
+  let n;
+  if (x <= pts[0][0]) { const [a, b] = pts; n = a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); }
+  else if (x >= pts[pts.length - 1][0]) { const a = pts[pts.length - 2], b = pts[pts.length - 1]; n = b[1] + (x - b[0]) * (b[1] - a[1]) / (b[0] - a[0]); }
+  else for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const a = pts[i - 1], b = pts[i]; n = a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); break; }
+  return Math.max(20, Math.min(99, Math.round(n)));
+}
+const mesuresTests = () => (ETAT.entrainement.tests = Array.isArray(ETAT.entrainement.tests) ? ETAT.entrainement.tests : []);
+// dernière mesure de chaque test (jusqu'à une date, pour l'historique)
+function dernieresMesures(jusqua) {
+  const out = {};
+  mesuresTests().filter(m => TEST[m.t] && (!jusqua || m.ts <= jusqua)).sort((a, b) => a.ts - b.ts).forEach(m => { out[m.t] = m; });
+  return out;
+}
+function poidsPoste(poste = "") {
+  const p = poste.toLowerCase();
+  if (p.includes("ailier")) return { vit: .26, tir: .18, pas: .14, dri: .26, def: .03, phy: .13 };
+  if (p.includes("attaquant") || p.includes("avant")) return { vit: .2, tir: .3, pas: .1, dri: .2, def: .03, phy: .17 };
+  if (p.includes("milieu offensif")) return { vit: .14, tir: .2, pas: .28, dri: .24, def: .04, phy: .1 };
+  if (p.includes("milieu défensif")) return { vit: .1, tir: .06, pas: .26, dri: .12, def: .26, phy: .2 };
+  if (p.includes("milieu")) return { vit: .13, tir: .13, pas: .28, dri: .2, def: .12, phy: .14 };
+  if (p.includes("latéral")) return { vit: .24, tir: .04, pas: .18, dri: .12, def: .26, phy: .16 };
+  if (p.includes("défenseur")) return { vit: .14, tir: .03, pas: .14, dri: .06, def: .38, phy: .25 };
+  return { vit: 1, tir: 1, pas: 1, dri: 1, def: 1, phy: 1 };
+}
+function posteCourt(poste = "") {
+  const p = poste.toLowerCase();
+  return p.includes("gardien") ? "GB" : p.includes("ailier gauche") ? "AG" : p.includes("ailier droit") ? "AD" : p.includes("avant") ? "BU" : p.includes("attaquant") ? "ATT"
+    : p.includes("milieu offensif") ? "MOC" : p.includes("milieu défensif") ? "MDC" : p.includes("milieu") ? "MC" : p.includes("latéral gauche") ? "DG" : p.includes("latéral droit") ? "DD" : p.includes("défenseur") ? "DC" : "—";
+}
+// { attrs: {vit: 72|null…}, ovr: 70|null, manque: [...attributs sans test] }
+function noteGenerale(jusqua) {
+  const der = dernieresMesures(jusqua), attrs = {};
+  ATTRS.forEach(([k]) => {
+    const notes = TESTS_NIVEAU.filter(t => t.attr === k && der[t.id]).map(t => noteTest(t, der[t.id].v)).filter(n => n != null);
+    attrs[k] = notes.length ? Math.round(notes.reduce((a, b) => a + b, 0) / notes.length) : null;
+  });
+  const P = poidsPoste(ETAT.profil.poste), faits = ATTRS.map(a => a[0]).filter(k => attrs[k] != null);
+  let ovr = null;
+  if (faits.length >= 3) {
+    const tot = faits.reduce((s, k) => s + P[k], 0);
+    ovr = Math.round(faits.reduce((s, k) => s + attrs[k] * P[k], 0) / tot);
+  }
+  return { attrs, ovr, manque: ATTRS.map(a => a[0]).filter(k => attrs[k] == null), nbTests: Object.keys(der).length };
+}
+function historiqueNote() {
+  const jours = [...new Set(mesuresTests().filter(m => TEST[m.t]).map(m => m.d))].sort();
+  return jours.map(d => { const fin = Math.max(...mesuresTests().filter(m => m.d === d).map(m => m.ts)); return { d, ovr: noteGenerale(fin).ovr }; }).filter(x => x.ovr != null);
+}
+const fmtMesure = (t, v) => t.unite === "s" ? (t.type === "duree" ? fmtMinSec(v) : String(Math.round(v * 100) / 100).replace(".", ",") + " s") : t.unite === "/10" ? `${v}/10` : `${Math.round(v)} ${t.unite}`;
+const niveauCarte = n => n == null ? "vide" : n >= 75 ? "or" : n >= 65 ? "argent" : "bronze";
+
+function enregistrerMesure(t, v) {
+  const avant = noteGenerale(), m = { id: uid(), t: t.id, v: +v, d: aujourdHui(), ts: Date.now() };
+  const prec = dernieresMesures()[t.id];
+  mesuresTests().push(m);
+  noter("Test de niveau", `${t.nom} : ${fmtMesure(t, v)}`);
+  sauver();
+  const apres = noteGenerale(), n = noteTest(t, v);
+  let msg = `${t.nom} : ${fmtMesure(t, v)} → ${n}/99`;
+  if (prec) { const d = n - noteTest(t, prec.v); if (d) msg += ` (${d > 0 ? "+" : ""}${d})`; }
+  toast(msg);
+  return { avant, apres, n, prec };
+}
+
+// ---------- Carte de joueur ----------
+function carteJoueurNote(N, opts = {}) {
+  const p = ETAT.profil, niv = niveauCarte(N.ovr);
+  const photo = p.photo ? srcPhoto(p.photo, true) : null;
+  return el("div", { class: `fut fut-${niv}${opts.petite ? " petite" : ""}`, role: "img", "aria-label": N.ovr != null ? `Note générale ${N.ovr}` : "Note générale pas encore calculée" },
+    el("div", { class: "fut-haut" },
+      el("div", { class: "fut-ovr" }, el("b", { text: N.ovr != null ? String(N.ovr) : "–" }), el("span", { text: posteCourt(p.poste) })),
+      el("div", { class: "fut-photo" }, photo ? el("img", { src: photo, alt: "" }) : el("span", { text: (p.prenom || "?").slice(0, 1).toUpperCase() }))),
+    el("div", { class: "fut-nom", text: (p.nom || p.prenom || "Mon joueur").toUpperCase() }),
+    el("div", { class: "fut-attrs" }, ATTRS.map(([k, ab]) => el("div", {}, el("b", { text: N.attrs[k] != null ? String(N.attrs[k]) : "–" }), el("span", { text: ab })))));
+}
+function carteNoteAccueil() {
+  const N = noteGenerale();
+  const c = el("button", { class: "carte lg note-accueil", type: "button", onclick: () => ouvrirSection("note") },
+    carteJoueurNote(N, { petite: true }),
+    el("div", { class: "note-accueil-txt" },
+      el("b", { text: "⭐ Ma note générale" }),
+      el("span", { class: "muted petit", text: N.ovr != null ? `${N.nbTests} test${N.nbTests > 1 ? "s" : ""} passé${N.nbTests > 1 ? "s" : ""} · Refais-les pour progresser` : N.nbTests ? `Encore ${Math.max(0, 3 - (6 - N.manque.length))} caractéristique(s) à tester pour avoir ta note` : "Passe des tests chez toi ou au stade pour avoir ta note, comme les pros" }),
+      el("span", { class: "chev", "aria-hidden": "true", text: "›" })));
+  return c;
+}
+
+// ---------- Section « Note générale » ----------
+let lieuTests = "maison";
+try { lieuTests = localStorage.getItem("lieu-tests") || "maison"; } catch (e) {}
+SECTIONS.note = v => {
+  const N = noteGenerale(), der = dernieresMesures();
+  v.append(el("header", { class: "top" }, el("h1", { text: "Note générale" })));
+  v.append(el("section", { class: "carte lg note-tete" }, carteJoueurNote(N),
+    el("p", { class: "aide centre", text: N.ovr != null ? `Note calculée pour un ${ETAT.profil.poste ? ETAT.profil.poste.toLowerCase() : "joueur de champ"} avec tes derniers tests.` : `Teste au moins 3 caractéristiques pour avoir ta note générale.${N.manque.length < 6 ? " Il te manque : " + N.manque.map(k => NOM_ATTR[k]).join(", ") + "." : ""}` }),
+    (ETAT.profil.poste || "").toLowerCase().includes("gardien") ? el("p", { class: "aide centre", text: "Les tests spéciaux gardien (plongeons, réflexes sur tirs) ne sont pas encore là : ta note est calculée comme un joueur de champ." }) : null));
+  // Où ?
+  const lieux = el("div", { class: "segment-lieu", role: "radiogroup", "aria-label": "Où fais-tu les tests ?" },
+    [["maison", "🏠 Chez moi"], ["stade", "🏟 Au stade"]].map(([k, l]) => el("button", { class: "chip", type: "button", role: "radio", "aria-checked": String(lieuTests === k), "aria-pressed": String(lieuTests === k),
+      onclick: () => { lieuTests = k; try { localStorage.setItem("lieu-tests", k); } catch (e) {} rendreSection("note"); } }, l)));
+  const tests = testsDuLieu(lieuTests);
+  v.append(carte(null, el("div", { class: "carte-tete" }, el("h2", { text: "Passer les tests" })), lieux,
+    el("p", { class: "aide", text: lieuTests === "maison" ? `${tests.length} tests faisables dans une chambre, un jardin ou contre un mur. Environ 25 minutes.` : `${tests.length} tests sur un terrain (city, stade, parc). Environ 45 minutes avec les repos.` }),
+    el("button", { class: "btn btn-total lg", type: "button", onclick: () => lancerBilan(lieuTests) }, "▶ BILAN COMPLET"),
+    el("p", { class: "aide", text: "Ou fais un seul test dans la liste ci-dessous. Refais tes tests toutes les 4 à 6 semaines pour voir ta progression." })));
+  // Tests par caractéristique
+  ATTRS.forEach(([k, ab, nom, ico]) => {
+    const ts = tests.filter(t => t.attr === k);
+    if (!ts.length) return;
+    v.append(el("p", { class: "section-titre", text: `${nom} ${N.attrs[k] != null ? "· " + N.attrs[k] : ""}` }),
+      el("ul", { class: "liste" }, ts.map(t => {
+        const m = der[t.id];
+        return el("li", {}, el("button", { class: "item", type: "button", onclick: () => ficheTest(t) },
+          el("span", { class: "i-ico", text: ico }),
+          el("span", { class: "i-txt" }, el("b", { text: t.nom }), el("span", { text: m ? `Dernier : ${fmtMesure(t, m.v)} · ${court(m.d)}` : "Pas encore fait" })),
+          el("span", { class: "i-droite" + (m ? " note-pastille n-" + niveauCarte(noteTest(t, m.v)) : ""), text: m ? String(noteTest(t, m.v)) : "›" })));
+      })));
+  });
+  // Progresser
+  const faibles = ATTRS.map(a => a[0]).filter(k => N.attrs[k] != null).sort((a, b) => N.attrs[a] - N.attrs[b]).slice(0, 2);
+  v.append(carteProgresser(faibles));
+  // Évolution
+  const H = historiqueNote();
+  if (H.length >= 2) v.append(carte("📈 Évolution de ma note", graphLignes(H.slice(-12).map(h => court(h.d)), [{ nom: "Note générale", valeurs: H.slice(-12).map(h => h.ovr) }], { titre: "Note générale", titreCat: "Date" }),
+    el("p", { class: "aide", text: `Depuis ton premier bilan : ${H[H.length - 1].ovr - H[0].ovr >= 0 ? "+" : ""}${H[H.length - 1].ovr - H[0].ovr} point(s).` })));
+  // Historique
+  const hist = [...mesuresTests()].filter(m => TEST[m.t]).sort((a, b) => b.ts - a.ts);
+  if (hist.length) v.append(el("details", { class: "carte lg note-hist" }, el("summary", { text: `Tous mes résultats (${hist.length})` }),
+    el("ul", { class: "liste" }, hist.slice(0, 60).map(m => { const t = TEST[m.t]; return el("li", { class: "item" }, el("span", { class: "i-txt" }, el("b", { text: t.nom }), el("span", { text: `${court(m.d)} · ${fmtMesure(t, m.v)}` })), el("span", { class: "i-droite", text: String(noteTest(t, m.v)) }),
+      el("button", { class: "lien danger", type: "button", "aria-label": "Supprimer ce résultat", onclick: e => { e.stopPropagation(); confirmer(`Supprimer le résultat « ${t.nom} : ${fmtMesure(t, m.v)} » du ${court(m.d)} ?`, () => { ETAT.entrainement.tests = mesuresTests().filter(x => x.id !== m.id); sauver(); rendreSection("note"); toast("Résultat supprimé"); }); } }, "✕")); }))));
+  v.append(el("p", { class: "note", text: "Barèmes indicatifs pour un joueur de 12 à 15 ans. Ce n'est pas une note officielle : elle sert à voir tes points forts et tes progrès. Elle reste privée sur ton téléphone." }));
+};
+
+// Entraînements conseillés selon les caractéristiques les plus faibles
+const PLANS_ATTR = { vit: ["vitesse", "explosivite"], tir: ["finition", "precision"], pas: ["passes", "vision"], dri: ["dribbles", "conduite"], def: ["physique", "explosivite"], phy: ["physique", "endurance"] };
+const MAISON_ATTR = {
+  vit: ["Montées de genoux : 6 × 15 s, 30 s de repos", "Skipping et talons-fesses : 4 × 20 m", "Départs au signal (un parent tape dans les mains) : 8 départs de 5 m"],
+  tir: ["Frappes contre un mur dans la cible : 3 × 10, pied droit puis gauche", "Reprises de volée après un rebond : 3 × 8", "Frappes en mouvement après une conduite de 3 m : 2 × 10"],
+  pas: ["Passes contre le mur une touche : 4 × 45 s", "Contrôle orienté + passe : 3 × 10 de chaque côté", "Passes en l'air dans une zone (seau, carton) : 3 × 10"],
+  dri: ["Jongles : 10 minutes, en essayant de battre ton record", "Conduite en slalom entre 6 bouteilles : 6 passages", "Gestes techniques (crochet, passement de jambes, roulette) : 3 × 1 min"],
+  def: ["Pas chassés entre 2 lignes : 6 × 20 s", "Fentes latérales : 3 × 12", "Gainage latéral : 3 × 30 s de chaque côté"],
+  phy: ["Pompes : 4 séries de ton max − 2", "Squats sautés : 4 × 10", "Gainage : 4 × 45 s", "Corde à sauter ou sauts sur place : 5 × 1 min"]
+};
+function carteProgresser(faibles) {
+  const box = carte("💪 Entraînements pour progresser");
+  if (!faibles.length) { box.append(el("p", { class: "vide", text: "Passe quelques tests : l'appli te proposera des séances pour tes points faibles." })); return box; }
+  box.append(el("p", { class: "aide", text: `Tes points à travailler : ${faibles.map(k => NOM_ATTR[k]).join(" et ")}.` }));
+  faibles.forEach(k => {
+    const plans = (PLANS_ATTR[k] || []).filter(p => PLANS[p]);
+    box.append(el("h3", { text: NOM_ATTR[k] }),
+      el("ul", { class: "liste" }, plans.map(p => el("li", {}, el("button", { class: "item", type: "button", onclick: () => fichePlan(p) },
+        el("span", { class: "i-ico", text: "🏟" }), el("span", { class: "i-txt" }, el("b", { text: TITRE_PLAN(p) }), el("span", { text: `Séance guidée · ${PLANS[p].length} exercices` })), el("span", { class: "i-droite", text: "›" }))))),
+      el("details", { class: "maison-plan" }, el("summary", { text: "🏠 Version chez moi (sans terrain)" }),
+        el("ul", { class: "puces-liste" }, (MAISON_ATTR[k] || []).map(x => el("li", { text: x }))),
+        el("p", { class: "aide", text: "3 fois par semaine, 20 minutes, avec un échauffement avant." })));
+  });
+  return box;
+}
+
+// ---------- Fiche d'un test ----------
+function ficheTest(t, suite) {
+  return feuille(t.nom, (corps, f) => {
+    corps.append(el("section", { class: "carte lg" },
+      el("div", { class: "puces" }, el("span", { class: "puce", text: `${ATTRS.find(a => a[0] === t.attr)[3]} ${NOM_ATTR[t.attr]}` }), el("span", { class: "puce", text: t.lieu === "partout" ? "🏠 Chez moi ou 🏟 au stade" : t.lieu === "maison" ? "🏠 Chez moi" : "🏟 Au stade" })),
+      el("p", { class: "petit" }, el("b", { text: "Matériel : " }), t.materiel),
+      el("ol", { class: "test-etapes" }, t.etapes.map(x => el("li", { text: x })))));
+    const zone = el("section", { class: "carte lg test-zone" });
+    corps.append(zone);
+    outilMesure(t, zone, v => {
+      const r = enregistrerMesure(t, v);
+      if (suite) { suite(r); return; }
+      f.fermer();
+      if (vueCourante === "section" && sectionCourante === "note") rendreSection("note");
+      if (r.apres.ovr != null && (r.avant.ovr == null || r.apres.ovr > r.avant.ovr)) feter(r.avant.ovr == null ? `Note ${r.apres.ovr}` : `${r.avant.ovr} → ${r.apres.ovr}`, r.avant.ovr == null ? "Ta première note générale !" : "Ta note générale monte !");
+    }, suite ? () => suite(null) : null);
+  });
+}
+
+// ---------- Outils de mesure ----------
+function outilMesure(t, zone, valider, passer) {
+  zone.textContent = "";
+  const champ = el("input", { class: "champ test-champ", type: "number", inputmode: "decimal", min: "0", step: t.unite === "s" && t.type === "chrono" ? "0.01" : "1", placeholder: t.type === "duree" ? "secondes" : t.unite, "aria-label": `Résultat en ${t.type === "duree" ? "secondes" : t.unite}` });
+  const ok = el("button", { class: "btn btn-total lg", type: "button", onclick: () => {
+    const v = parseFloat(String(champ.value).replace(",", "."));
+    if (!isFinite(v) || champ.value === "") { toast("Entre ton résultat"); champ.focus(); return; }
+    if (v < t.lim[0] || v > t.lim[1]) { toast(`Ce résultat paraît impossible : entre ${t.lim[0]} et ${t.lim[1]} ${t.type === "duree" ? "secondes" : t.unite.replace("/10", "")}`.trim()); champ.focus(); return; }
+    debloquerSon(); valider(t.type === "sur10" || t.type === "compte" || t.type === "nombre" ? Math.round(v) : Math.round(v * 100) / 100);
+  } }, "Enregistrer le résultat");
+  const saisie = el("div", { class: "test-saisie" }, el("label", { class: "ch" }, el("span", { class: "label-mini", text: "Mon résultat" }), champ), ok);
+  const mettre = v => { champ.value = String(v); champ.dispatchEvent(new Event("input")); ok.focus({ preventScroll: true }); };
+  const outil = el("div", { class: "test-outil" });
+  zone.append(el("h3", { text: "Mesurer" }), outil, saisie, passer ? el("button", { class: "lien", type: "button", onclick: passer }, "Passer ce test") : null);
+  ({ chrono: outilChrono, duree: outilChrono, compte: outilCompte, sur10: outilSur10, nombre: outilNombre, reaction: outilReaction }[t.type])(t, outil, mettre);
+}
+// compte à rebours 3-2-1 puis action
+function decompte(aff, fini) {
+  debloquerSon(); let n = 3;
+  aff.textContent = "3"; bip(660, 120);
+  const id = setInterval(() => { n--; if (n > 0) { aff.textContent = String(n); bip(660, 120); } else { clearInterval(id); bip(1046, 260); fini(); } }, 1000);
+  return () => clearInterval(id);
+}
+function outilChrono(t, outil, mettre) {
+  const aff = el("div", { class: "test-gros", text: t.type === "duree" ? "00:00" : "0,00" });
+  const essais = [], liste = el("div", { class: "puces" });
+  let debut = 0, raf = 0, stopD = null, etat = "pret";
+  const btn = el("button", { class: "btn test-btn", type: "button" }, "Départ (3, 2, 1…)");
+  const montrer = s => { aff.textContent = t.type === "duree" ? fmtMinSec(s) : s.toFixed(2).replace(".", ","); };
+  const boucle = () => { montrer((performance.now() - debut) / 1000); raf = requestAnimationFrame(boucle); };
+  const depart = () => { etat = "court"; debut = performance.now(); btn.textContent = "STOP"; btn.classList.add("stop"); boucle(); };
+  btn.addEventListener("click", () => {
+    if (etat === "pret") { etat = "decompte"; btn.textContent = "Annuler"; stopD = decompte(aff, depart); }
+    else if (etat === "decompte") { stopD(); etat = "pret"; btn.textContent = "Départ (3, 2, 1…)"; montrer(0); }
+    else {
+      cancelAnimationFrame(raf); bip(880, 120);
+      const s = Math.round((performance.now() - debut) / 10) / 100; montrer(s);
+      essais.push(s); etat = "pret"; btn.classList.remove("stop"); btn.textContent = essais.length < (t.essais || 1) ? `Essai ${essais.length + 1}` : "Recommencer";
+      liste.textContent = ""; essais.forEach((x, i) => liste.append(el("span", { class: "puce", text: `Essai ${i + 1} : ${t.type === "duree" ? fmtMinSec(x) : x.toFixed(2).replace(".", ",") + " s"}` })));
+      const meilleur = t.type === "duree" ? Math.max(...essais) : Math.min(...essais);
+      mettre(t.type === "duree" ? Math.round(meilleur) : meilleur);
+    }
+  });
+  outil.append(aff, btn, liste, el("p", { class: "aide", text: t.type === "duree" ? "Lance, pose le téléphone à côté de toi et touche STOP quand tu lâches." : "Le meilleur essai est mis tout seul dans « Mon résultat ». Tu peux aussi écrire un temps pris avec un autre chrono." }));
+}
+function outilCompte(t, outil, mettre) {
+  let n = 0, fin = 0, raf = 0, stopD = null, etat = "pret";
+  const reste = el("div", { class: "test-gros", text: fmtMinSec(t.duree) });
+  const compteur = el("button", { class: "test-tap", type: "button", disabled: true, "aria-label": "Ajouter 1" }, el("b", { text: "0" }), el("span", { text: `+1 ${t.unite}` }));
+  const moins = el("button", { class: "mini gris", type: "button", onclick: () => { if (n > 0) { n--; compteur.querySelector("b").textContent = String(n); mettre(n); } } }, "− 1");
+  const btn = el("button", { class: "btn test-btn", type: "button" }, `Lancer ${t.duree} s`);
+  compteur.addEventListener("pointerdown", e => { if (compteur.disabled) return; e.preventDefault(); n++; compteur.querySelector("b").textContent = String(n); vibrer(10); });
+  const boucle = () => {
+    const r = Math.max(0, (fin - performance.now()) / 1000);
+    reste.textContent = fmtMinSec(Math.ceil(r));
+    if (r <= 0) { etat = "fini"; bip(880, 300, 3); compteur.disabled = true; btn.textContent = "Recommencer"; mettre(n); return; }
+    raf = requestAnimationFrame(boucle);
+  };
+  btn.addEventListener("click", () => {
+    if (etat === "pret" || etat === "fini") { n = 0; compteur.querySelector("b").textContent = "0"; etat = "decompte"; btn.textContent = "Annuler"; stopD = decompte(reste, () => { etat = "court"; fin = performance.now() + t.duree * 1000; compteur.disabled = false; garderEcran(true); boucle(); }); }
+    else { if (stopD) stopD(); cancelAnimationFrame(raf); etat = "pret"; compteur.disabled = true; btn.textContent = `Lancer ${t.duree} s`; reste.textContent = fmtMinSec(t.duree); }
+  });
+  outil.append(reste, btn, compteur, el("div", { class: "rangee", style: "justify-content:center" }, moins),
+    el("p", { class: "aide", text: "Touche le gros bouton à chaque répétition (ou demande à quelqu'un de compter). Tu peux corriger le nombre à la fin." }));
+}
+function outilSur10(t, outil, mettre) {
+  const etats = Array(10).fill(null);
+  const grille = el("div", { class: "test-dix" });
+  const total = el("p", { class: "test-total", text: "0 / 10" });
+  const maj = () => { const n = etats.filter(x => x === true).length; total.textContent = `${n} / 10`; if (etats.every(x => x != null)) mettre(n); };
+  etats.forEach((_, i) => {
+    const b = el("button", { class: "test-case", type: "button", "aria-label": `Essai ${i + 1}` }, String(i + 1));
+    b.addEventListener("click", () => { etats[i] = etats[i] === true ? false : etats[i] === false ? null : true; b.dataset.e = etats[i] === true ? "ok" : etats[i] === false ? "rate" : ""; b.textContent = etats[i] === true ? "✓" : etats[i] === false ? "✕" : String(i + 1); vibrer(8); maj(); });
+    grille.append(b);
+  });
+  outil.append(grille, total, el("p", { class: "aide", text: "Touche une case : ✓ réussi, encore une fois : ✕ raté. Quand les 10 sont remplies, le total est mis tout seul." }));
+}
+function outilNombre(t, outil, mettre) {
+  if (t.minuteur) {
+    const aff = el("div", { class: "test-gros", text: fmtMinSec(t.minuteur) });
+    let fin = 0, raf = 0, actif = false, stopD = null;
+    const btn = el("button", { class: "btn test-btn", type: "button" }, `Lancer ${t.minuteur / 60} min`);
+    const boucle = () => { const r = Math.max(0, (fin - performance.now()) / 1000); aff.textContent = fmtMinSec(Math.ceil(r)); if (r <= 0) { actif = false; bip(880, 400, 3); btn.textContent = "Recommencer"; return; } if (Math.ceil(r) === 60 && !boucle.m) { boucle.m = 1; bip(990, 150, 2); } raf = requestAnimationFrame(boucle); };
+    btn.addEventListener("click", () => { if (!actif) { actif = true; boucle.m = 0; btn.textContent = "Arrêter"; stopD = decompte(aff, () => { fin = performance.now() + t.minuteur * 1000; garderEcran(true); boucle(); }); } else { actif = false; if (stopD) stopD(); cancelAnimationFrame(raf); aff.textContent = fmtMinSec(t.minuteur); btn.textContent = `Lancer ${t.minuteur / 60} min`; } });
+    outil.append(aff, btn, el("p", { class: "aide", text: "Bip 1 minute avant la fin, puis 3 bips à la fin. Entre ensuite ta distance en mètres." }));
+  }
+  if (t.essais > 1) {
+    const ins = Array.from({ length: t.essais }, (_, i) => el("input", { class: "champ", type: "number", inputmode: "numeric", min: "0", placeholder: `Essai ${i + 1}`, "aria-label": `Essai ${i + 1}` }));
+    const maj = () => { const vs = ins.map(i => parseFloat(i.value)).filter(x => isFinite(x) && x > 0); if (vs.length) mettre(Math.max(...vs)); };
+    ins.forEach(i => i.addEventListener("input", maj));
+    outil.append(el("div", { class: "grille3 test-essais" }, ins), el("p", { class: "aide", text: "Le meilleur des essais est gardé." }));
+  }
+}
+function outilReaction(t, outil, mettre) {
+  const temps = [];
+  let etat = "pret", tVert = 0, minu = 0;
+  const zone = el("button", { class: "test-reflexe", type: "button" }, el("b", { text: "Touche pour commencer" }), el("span", { text: "5 essais" }));
+  const ecrire = (a, b) => { zone.querySelector("b").textContent = a; zone.querySelector("span").textContent = b; };
+  const armer = () => {
+    etat = "attente"; zone.dataset.e = "attente"; ecrire("Attends le vert…", `Essai ${temps.length + 1} sur 5`);
+    minu = setTimeout(() => { etat = "vert"; zone.dataset.e = "vert"; ecrire("TOUCHE !", ""); requestAnimationFrame(() => { tVert = performance.now(); }); }, 1200 + Math.random() * 2300);
+  };
+  zone.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    if (etat === "pret" || etat === "resultat") { armer(); return; }
+    if (etat === "attente") { clearTimeout(minu); etat = "resultat"; zone.dataset.e = "tot"; ecrire("Trop tôt !", "Touche pour réessayer"); return; }
+    if (etat === "vert") {
+      const ms = Math.round(performance.now() - tVert); temps.push(ms); vibrer(10);
+      if (temps.length >= 5) {
+        const m3 = [...temps].sort((a, b) => a - b).slice(0, 3), moy = Math.round(m3.reduce((a, b) => a + b, 0) / 3);
+        etat = "fin"; zone.dataset.e = "fin"; ecrire(`${moy} ms`, `Essais : ${temps.join(", ")} ms`); mettre(moy);
+        setTimeout(() => { etat = "resultat"; temps.length = 0; }, 400);
+      } else { etat = "resultat"; zone.dataset.e = ""; ecrire(`${ms} ms`, "Touche pour l'essai suivant"); }
+    }
+  });
+  outil.append(zone, el("p", { class: "aide", text: "Utilise le même doigt à chaque fois. Le téléphone ajoute un petit délai : compare-toi surtout à toi-même." }));
+}
+
+// ---------- Bilan complet : tous les tests d'un lieu, l'un après l'autre ----------
+function lancerBilan(lieu) {
+  const liste = testsDuLieu(lieu), avant = noteGenerale(), debut = Date.now(), faits = [];
+  let i = 0, fCourante = null;
+  const suivant = () => {
+    if (fCourante) { const ff = fCourante; fCourante = null; ff.fermer(); }
+    if (i >= liste.length) { finir(); return; }
+    const t = liste[i++];
+    setTimeout(() => {
+      fCourante = ficheTest(t, r => { if (r) faits.push(t); suivant(); });
+      fCourante.box.querySelector(".feuille-tete h2").textContent = `${i}/${liste.length} · ${t.nom}`;
+    }, fCourante === null && i > 1 ? 230 : 0);
+  };
+  const finir = () => {
+    if (faits.length) enregistrerSeance({ titre: `Bilan de niveau (${lieu === "maison" ? "chez moi" : "au stade"})`, debut, duree: Math.round((Date.now() - debut) / 1000), objectif: "physique", exos: faits.map(t => ({ titre: t.nom, cat: "physique", fait: true, duree: 0 })) });
+    const apres = noteGenerale();
+    if (vueCourante === "section" && sectionCourante === "note") rendreSection("note");
+    if (!faits.length) return;
+    feuille("Bilan terminé", corps => {
+      corps.append(el("section", { class: "carte lg note-tete" }, carteJoueurNote(apres),
+        el("p", { class: "centre", text: apres.ovr == null ? "Il faut au moins 3 caractéristiques testées pour avoir ta note générale." : avant.ovr == null ? `Ta première note générale : ${apres.ovr} !` : apres.ovr > avant.ovr ? `Ta note monte : ${avant.ovr} → ${apres.ovr} (+${apres.ovr - avant.ovr}) 🔥` : apres.ovr === avant.ovr ? `Ta note reste à ${apres.ovr}. Continue l'entraînement !` : `${avant.ovr} → ${apres.ovr}. Ça arrive (fatigue, terrain…) : refais le test un jour en forme.` })),
+        el("section", { class: "carte lg" }, el("h3", { text: "Caractéristiques" }),
+          el("div", { class: "form" }, ATTRS.map(([k, ab, nom]) => { const a = avant.attrs[k], b = apres.attrs[k]; return el("div", { class: "barre" }, el("span", { class: "b-nom", text: nom }), el("span", { class: "b-fond" }, el("span", { style: `width:${b || 0}%` })), el("b", { text: b == null ? "–" : a != null && a !== b ? `${b} (${b > a ? "+" : ""}${b - a})` : String(b) })); }))),
+        el("p", { class: "aide centre", text: `${faits.length} test(s) enregistrés · séance ajoutée à ton entraînement.` }),
+        bouton("Voir ma note", () => { fermerHaut(); ouvrirSection("note"); }, "btn btn-total lg"));
+    });
+    if (apres.ovr != null && (avant.ovr == null || apres.ovr > avant.ovr)) setTimeout(() => feter(avant.ovr == null ? `Note ${apres.ovr}` : `${avant.ovr} → ${apres.ovr}`, avant.ovr == null ? "Ta première note générale !" : "Ta note générale monte !"), 350);
+  };
+  feuille(`Bilan ${lieu === "maison" ? "chez moi" : "au stade"}`, corps => corps.append(
+    el("section", { class: "carte lg" }, el("p", { style: "margin:0;font-weight:600", text: `${liste.length} tests, l'un après l'autre :` }),
+      el("ol", { class: "test-etapes" }, liste.map(t => el("li", { text: t.nom }))),
+      el("p", { class: "aide", text: "Échauffe-toi 5 minutes avant (petite course, montées de genoux, accélérations). Bois de l'eau. Si tu n'as pas le matériel pour un test, passe-le." })),
+    bouton("▶ C'est parti", () => { fermerHaut(); setTimeout(suivant, 230); }, "btn btn-total lg")));
 }
 
 // =====================================================================
