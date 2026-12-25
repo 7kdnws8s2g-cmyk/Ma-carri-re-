@@ -1885,11 +1885,11 @@ h2 { letter-spacing: -.012em; }
 /* ----- Création du profil : fond bleu, écriture noire, style dessin ----- */
 body.onb-mode { --bg: #5aa9ff; --fg: #0b0b0b; --muted: rgb(0 0 0 / .62); background: linear-gradient(180deg, #7cbbff 0%, #5aa9ff 55%, #4598ff 100%) fixed !important; color: #0b0b0b; }
 body.onb-mode #fond { display: none; }
-body.onb-mode .onb-titre, body.onb-mode h1, body.onb-mode h2, body.onb-mode .onb-sous { color: #0b0b0b; text-shadow: none; }
-body.onb-mode .choix-role { background: #fff !important; color: #0b0b0b !important; border: 2.5px solid #0b0b0b !important; box-shadow: 4px 4px 0 #0b0b0b !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-body.onb-mode .choix-role::before, body.onb-mode .choix-role::after { display: none; }
-body.onb-mode .choix-role .choix-txt span, body.onb-mode .choix-role .chev { color: rgb(0 0 0 / .6) !important; }
-body.onb-mode .onb-erreur { color: #8a0d12; }
+html body.onb-mode #v-bienvenue .onb-titre, html body.onb-mode #v-bienvenue h1, html body.onb-mode #v-bienvenue h2, html body.onb-mode #v-bienvenue .onb-sous { color: #0b0b0b; text-shadow: none; }
+html body.onb-mode #v-bienvenue .choix-role { background: #fff !important; color: #0b0b0b !important; border: 2.5px solid #0b0b0b !important; box-shadow: 4px 4px 0 #0b0b0b !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body.onb-mode #v-bienvenue .choix-role::before, html body.onb-mode #v-bienvenue .choix-role::after { display: none; }
+html body.onb-mode #v-bienvenue .choix-role .choix-txt span, html body.onb-mode #v-bienvenue .choix-role .chev { color: rgb(0 0 0 / .6) !important; }
+html body.onb-mode #v-bienvenue .onb-erreur { color: #8a0d12; }
 .acc-perso { width: 170px; margin: 4px auto -6px; outline-offset: 4px; }
 .acc-svg { width: 100%; height: auto; overflow: visible; display: block; }
 .acc-nom { text-align: center; font: 900 clamp(2.2rem, 11vw, 3rem)/1 -apple-system, system-ui, sans-serif; margin: 0; color: #0b0b0b; letter-spacing: .01em; }
@@ -1919,11 +1919,11 @@ body.onb-mode .onb-erreur { color: #8a0d12; }
 .ent-bulle::before { content: ""; position: absolute; top: -14px; left: 26%; width: 22px; height: 22px; background: #fff; border-left: 2.5px solid #0b0b0b; border-top: 2.5px solid #0b0b0b; transform: rotate(45deg) skew(8deg, 8deg); }
 .ent-reponse { display: flex; flex-direction: column; gap: 10px; transition: opacity .2s; }
 .ent-reponse.attente { opacity: .45; pointer-events: none; }
-html[data-style] body.onb-mode input.champ, html[data-style] body.onb-mode select.champ, html body.onb-mode .champ, .ent-champ { background: #fff !important; color: #0b0b0b !important; border: 2.5px solid #0b0b0b !important; border-radius: 14px !important; box-shadow: none !important; font: 700 1.1rem system-ui !important; padding: 12px 14px !important; }
-body.onb-mode .champ::placeholder { color: rgb(0 0 0 / .4); }
-body.onb-mode .chip { background: #fff !important; color: #0b0b0b !important; border: 2px solid #0b0b0b !important; box-shadow: none !important; font-weight: 700; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-body.onb-mode .chip[aria-pressed="true"] { background: #0b0b0b !important; color: #fff !important; }
-body.onb-mode .chip::before, body.onb-mode .chip::after { display: none; }
+html body.onb-mode #v-bienvenue input.champ, html body.onb-mode #v-bienvenue select.champ, html body.onb-mode #v-bienvenue .champ, .ent-champ { background: #fff !important; color: #0b0b0b !important; border: 2.5px solid #0b0b0b !important; border-radius: 14px !important; box-shadow: none !important; font: 700 1.1rem system-ui !important; padding: 12px 14px !important; }
+html body.onb-mode #v-bienvenue .champ::placeholder { color: rgb(0 0 0 / .4); }
+html body.onb-mode #v-bienvenue .chip { background: #fff !important; color: #0b0b0b !important; border: 2px solid #0b0b0b !important; box-shadow: none !important; font-weight: 700; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body.onb-mode #v-bienvenue .chip[aria-pressed="true"] { background: #0b0b0b !important; color: #fff !important; }
+html body.onb-mode #v-bienvenue .chip::before, html body.onb-mode #v-bienvenue .chip::after { display: none; }
 .ent-chips { gap: 8px; }
 .ent-valider { appearance: none; width: 100%; padding: 16px; border: 0; border-radius: 999px; background: #0b0b0b; color: #fff; font: 900 1.12rem system-ui; letter-spacing: .04em; cursor: pointer; box-shadow: 0 4px 0 rgb(0 0 0 / .25); touch-action: manipulation; }
 .ent-valider:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb(0 0 0 / .25); }
@@ -1936,8 +1936,14 @@ body.onb-mode .chip::before, body.onb-mode .chip::after { display: none; }
 .ent-autre .champ { flex: 1; }
 .ent-apercu { margin: 0; text-align: center; font: 800 1.1rem system-ui; }
 .ent-photo .photo-bloc, .ent-code .form { background: #fff; border: 2.5px solid #0b0b0b; border-radius: 18px; padding: 14px; color: #0b0b0b; }
-body.onb-mode .ent-code .aide, body.onb-mode .ent-photo .aide { color: rgb(0 0 0 / .65); }
+html body.onb-mode #v-bienvenue .ent-code .aide, html body.onb-mode #v-bienvenue .ent-photo .aide { color: rgb(0 0 0 / .65); }
 @media (min-width: 560px) { .ent-scene { grid-template-columns: 36% 64%; } }
+/* le mode sombre et le style Pro ne changent pas les couleurs de cet écran */
+html body.onb-mode #v-bienvenue { --surface: #ffffff; --surface-2: #ffffff; --border: #0b0b0b; --fg: #0b0b0b; --muted: rgb(0 0 0 / .62); --primary-2: #0b0b0b; --glass: #ffffff; --glass-strong: #ffffff; --edge-low: #0b0b0b; color-scheme: light; color: #0b0b0b; }
+html body.onb-mode #v-bienvenue .ent-champ, html body.onb-mode #v-bienvenue .ent-nombre { background: #fff !important; color: #0b0b0b !important; -webkit-text-fill-color: #0b0b0b; }
+html body.onb-mode #v-bienvenue .chip:not([aria-pressed="true"]) { background: #fff !important; color: #0b0b0b !important; box-shadow: none !important; }
+html body.onb-mode #v-bienvenue .chip[aria-pressed="true"] { background: #0b0b0b !important; color: #fff !important; }
+html body.onb-mode #v-bienvenue .ent-pas { background: #fff !important; color: #0b0b0b !important; }
 </style>
 <script>
 
