@@ -2171,6 +2171,41 @@ html[data-style] body .rappel-jour .mini { align-self: flex-start; background: #
 .stickers-choix { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
 .stickers-choix .reac-btn { flex: none; }
 </style>
+<style>
+/* ----- Le fil façon TikTok : onglets internes, compte, activité ----- */
+.tt-barre { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; gap: 4px; padding: 6px; border-radius: 22px; background: var(--surface, #fff); box-shadow: 0 4px 16px var(--shadow, rgb(0 0 0 / .08)); position: sticky; top: calc(84px + env(safe-area-inset-top, 0px)); z-index: 5; }
+.tt-onglet { appearance: none; border: 0; background: none; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 16px; font: 700 .72rem var(--ui); color: var(--muted); cursor: pointer; }
+.tt-onglet .tt-ico { font-size: 1.25rem; line-height: 1; filter: grayscale(1); opacity: .7; }
+.tt-onglet.on { color: var(--fg); background: var(--surface2, rgb(0 0 0 / .05)); }
+.tt-onglet.on .tt-ico { filter: none; opacity: 1; }
+.tt-badge { position: absolute; top: 2px; right: 18%; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: #ff2d55; color: #fff; font: 800 .68rem/18px system-ui; }
+.tt-plus { appearance: none; justify-self: center; width: 54px; height: 38px; border-radius: 12px; border: 0; cursor: pointer; font: 900 1.5rem/1 system-ui; color: #fff; background: #0b0b0b; box-shadow: -3px 0 0 #3d8bff, 3px 0 0 #ff2d55; }
+.tt-contenu { display: flex; flex-direction: column; gap: 12px; }
+.fil-auteur { appearance: none; border: 0; background: none; color: #fff; font: 800 1rem var(--ui); padding: 0; cursor: pointer; text-align: left; }
+.fil-flux.plein { height: 100dvh; border-radius: 0; min-height: 0; }
+.fil-plein-ecran .fil-bas { border-radius: 0; }
+.tt-profil { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 6px 0 2px; position: relative; }
+.tt-retour { align-self: flex-start; }
+.tt-avatar { width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 900 2.4rem var(--num); color: #0b0b0b; background: #fff; box-shadow: 0 0 0 4px var(--bg, #fff), 0 0 0 7px #3d8bff; }
+.tt-pseudo { margin: 4px 0 0; font-size: 1.2rem; }
+.tt-bio { margin: 0; max-width: 320px; font-size: .92rem; }
+.tt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: 100%; max-width: 320px; margin-top: 4px; }
+.tt-stats div { display: flex; flex-direction: column; } .tt-stats b { font: 900 1.25rem var(--num); } .tt-stats span { font-size: .75rem; color: var(--muted); }
+.tt-boutons { justify-content: center; }
+.tt-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border, #ddd); }
+.tt-tab { appearance: none; border: 0; background: none; padding: 10px; font: 800 .9rem var(--ui); color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; }
+.tt-tab.on { color: var(--fg); border-bottom-color: var(--fg); }
+.tt-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; border-radius: 14px; overflow: hidden; }
+.tt-case { appearance: none; border: 0; padding: 0; position: relative; aspect-ratio: 3 / 4; background: #0b0b0b; cursor: pointer; overflow: hidden; }
+.tt-case img, .tt-case video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.tt-case-ico { position: absolute; top: 6px; right: 8px; color: #fff; font-size: .8rem; text-shadow: 0 1px 3px #000; }
+.tt-case-likes { position: absolute; left: 6px; bottom: 5px; color: #fff; font: 800 .75rem system-ui; text-shadow: 0 1px 3px #000; }
+.tt-activite .item { cursor: default; }
+.tt-activite .item.nouveau { box-shadow: inset 3px 0 0 #3d8bff; }
+.tt-act-ico { font-size: 1.4rem; width: 32px; text-align: center; flex: none; }
+.tt-mini { appearance: none; border: 0; padding: 0; width: 44px; height: 58px; border-radius: 10px; overflow: hidden; flex: none; background: #0b0b0b; cursor: pointer; }
+.tt-mini img, .tt-mini video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+</style>
 <script>
 
 // =====================================================================
@@ -10253,7 +10288,7 @@ const svgIcone = cle => {
   return s;
 };
 // zones où les émojis restent (messages écrits par les joueurs, réactions, champs de saisie)
-const ZONES_LIBRES = ".msg-txt, .msg-extrait, .reponse-a, .reaction, .barre-reactions, .reactions, textarea, input, [contenteditable], pre, .texte-lu, .via-demande, #confettis, .fil-zone, .story-lecteur, .reac-choix, .creer-outils, .creer-scene, .stories";
+const ZONES_LIBRES = ".msg-txt, .msg-extrait, .reponse-a, .reaction, .barre-reactions, .reactions, textarea, input, [contenteditable], pre, .texte-lu, .via-demande, #confettis, .fil-zone, .story-lecteur, .reac-choix, .creer-outils, .creer-scene, .stories, .tt-barre, .tt-activite, .tt-profil, .tt-grille";
 function remplacerEmojis(racine) {
   const w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, { acceptNode: n => {
     RE_EMOJI.lastIndex = 0;
@@ -12611,6 +12646,7 @@ if (Compte.actif) addEventListener("load", () => setTimeout(() => Compte.demarre
 const Fil = (() => {
   const EMOJIS = ["🔥", "⚽", "👏", "😂", "😮", "💪"];
   const STICKERS = ["⚽", "🔥", "🏆", "💪", "🥅", "👟", "⭐", "🎯", "👑", "🚀"];
+  let onglet = "fil", profilVu = null, activite = [], vueRacine = null;
   let moi = null, posts = [], stories = [], recents = [], aimes = new Set(), mesReac = {}, urls = {}, amis = { ok: [], recues: [], envoyees: [] };
   const masques = (() => { try { return new Set(JSON.parse(localStorage.getItem("fil-masques") || "[]")); } catch (e) { return new Set(); } })();
   const garderMasques = () => { try { localStorage.setItem("fil-masques", JSON.stringify([...masques])); } catch (e) {} };
@@ -12623,7 +12659,7 @@ const Fil = (() => {
   const isoJour = d => isoLocal(new Date(d));
   async function monProfil() {
     if (moi) return moi;
-    const { data, error } = await sb().from("profils_publics").select("user_id, pseudo, code_ami").eq("user_id", uid()).maybeSingle();
+    const { data, error } = await sb().from("profils_publics").select("user_id, pseudo, code_ami, bio").eq("user_id", uid()).maybeSingle();
     if (error) throw error;
     return (moi = data);
   }
@@ -12667,6 +12703,22 @@ const Fil = (() => {
       }
     }
   }
+  async function chargerActivite() {
+    const mesIds = recents.filter(p => p.user_id === uid()).map(p => p.id);
+    activite = [];
+    if (mesIds.length) {
+      const [l, rc] = await Promise.all([
+        sb().from("likes").select("post_id, user_id, created_at, profils_publics(pseudo)").in("post_id", mesIds).neq("user_id", uid()).order("created_at", { ascending: false }).limit(60),
+        sb().from("reactions").select("post_id, user_id, emoji, created_at, profils_publics(pseudo)").in("post_id", mesIds).neq("user_id", uid()).order("created_at", { ascending: false }).limit(60)]);
+      if (l.error) throw l.error;
+      if (rc.error) throw rc.error;
+      (l.data || []).forEach(x => activite.push({ t: x.created_at, qui: x.profils_publics && x.profils_publics.pseudo, quoi: "a aimé ton post", ico: "❤", post: x.post_id, id: x.user_id }));
+      (rc.data || []).forEach(x => activite.push({ t: x.created_at, qui: x.profils_publics && x.profils_publics.pseudo, quoi: `a réagi ${x.emoji} à ton post`, ico: x.emoji, post: x.post_id, id: x.user_id }));
+    }
+    activite.sort((a, b) => new Date(b.t) - new Date(a.t));
+  }
+  const vuJusqua = () => { try { return +localStorage.getItem("fil-activite-vue") || 0; } catch (e) { return 0; } };
+  const nonLus = () => activite.filter(a => new Date(a.t).getTime() > vuJusqua()).length + amis.recues.length;
   // Flammes : nombre de jours d'affilée où toi ET ton ami avez publié (post ou story)
   function flamme(amiId) {
     const jours = id => new Set(recents.filter(p => p.user_id === id).map(p => isoJour(p.created_at)));
@@ -12680,42 +12732,141 @@ const Fil = (() => {
   // ---------- écran ----------
   let observateur = null;
   async function rendre(v) {
+    vueRacine = v;
     v.textContent = "";
     if (observateur) { observateur.disconnect(); observateur = null; }
-    const tete = el("header", { class: "top fil-tete" }, el("h1", { text: "Le fil" }), el("div", { class: "rangee sans-retour" },
-      bouton("👥 Amis", ouvrirAmis, "mini gris"), bouton("📸 Créer", () => creer(), "mini")));
-    v.append(tete);
-    const sansBoutons = () => tete.querySelector(".rangee").remove();
-    if (!Compte.actif) { sansBoutons(); v.append(carte(null, el("p", { text: "Le fil marche sur ton site Ma carrière, connecté avec ton compte Google : c'est là que tes amis voient tes photos et tes vidéos." }), el("p", { class: "aide", text: "Ouvre ton site, puis Profil › Réglages › Mon compte." }))); return; }
-    if (!Compte.connecte) { sansBoutons(); v.append(carte(null, el("p", { text: "Connecte-toi avec Google pour voir les photos et vidéos de tes amis." }), bouton("Se connecter", () => ouvrirSection("reglages"), "mini"))); return; }
+    if (!Compte.actif) { v.append(el("header", { class: "top fil-tete" }, el("h1", { text: "Le fil" })), carte(null, el("p", { text: "Le fil marche sur ton site Ma carrière, connecté avec ton compte Google : c'est là que tes amis voient tes posts, tes vidéos et ton compte." }), el("p", { class: "aide", text: "Ouvre ton site, puis Profil › Réglages › Mon compte." }))); return; }
+    if (!Compte.connecte) { v.append(el("header", { class: "top fil-tete" }, el("h1", { text: "Le fil" })), carte(null, el("p", { text: "Connecte-toi avec Google pour avoir ton compte, voir les posts de tes amis et publier les tiens." }), bouton("Se connecter", () => ouvrirSection("reglages"), "mini"))); return; }
     const zone = el("div", { class: "fil-zone" }, el("p", { class: "aide centre", text: "Chargement…" }));
     v.append(zone);
     try {
-      if (!(await monProfil())) { zone.textContent = ""; sansBoutons(); zone.append(cartePseudo()); return; }
+      if (!(await monProfil())) { zone.textContent = ""; zone.append(el("header", { class: "top fil-tete" }, el("h1", { text: "Ton compte" })), cartePseudo()); return; }
       await Promise.all([chargerContenu(), chargerAmis()]);
+      await chargerActivite();
     } catch (e) {
       zone.textContent = "";
       zone.append(carte(null, el("p", { text: "Le fil n'est pas encore prêt." }),
-        el("p", { class: "aide", text: /column|reactions|type|story/i.test(e.message || "") ? "Il manque la mise à jour du fil dans Supabase : lance le nouveau texte SQL dans le SQL Editor." : /schema cache|does not exist|relation/i.test(e.message || "") ? "Supabase ne trouve pas encore les tables (lance « notify pgrst, 'reload schema'; » dans le SQL Editor, puis réessaie)." : "Un problème est survenu." }),
+        el("p", { class: "aide", text: /column|reactions|bio|created_at|type|story/i.test(e.message || "") ? "Il manque la dernière mise à jour du fil dans Supabase : lance le nouveau texte SQL dans le SQL Editor." : /schema cache|does not exist|relation/i.test(e.message || "") ? "Supabase ne trouve pas encore les tables (lance « notify pgrst, 'reload schema'; » dans le SQL Editor, puis réessaie)." : "Un problème est survenu." }),
         el("p", { class: "aide fil-erreur", text: "Détail : " + (e.message || e) + (e.hint ? " · " + e.hint : "") }), bouton("Réessayer", () => rendre(v), "mini gris")));
       return;
     }
     zone.textContent = "";
+    const nl = nonLus();
+    const tab = (k, nom, ico) => el("button", { class: "tt-onglet" + (onglet === k ? " on" : ""), type: "button", "aria-pressed": String(onglet === k), onclick: () => { onglet = k; if (k === "profil") profilVu = null; rendre(v); } },
+      el("span", { class: "tt-ico", text: ico }), el("span", { text: nom }), k === "activite" && nl && onglet !== "activite" ? el("span", { class: "tt-badge", text: String(nl) }) : null);
+    zone.append(el("nav", { class: "tt-barre", "aria-label": "Le fil" }, tab("fil", "Fil", "🏠"), tab("amis", "Amis", "👥"),
+      el("button", { class: "tt-plus", type: "button", "aria-label": "Créer un post ou une story", onclick: () => creer() }, "＋"),
+      tab("activite", "Activité", "🔔"), tab("profil", "Profil", "👤")));
+    const contenu = el("div", { class: "tt-contenu" });
+    zone.append(contenu);
+    if (onglet === "fil") vueFil(contenu);
+    else if (onglet === "amis") remplirAmis(contenu, () => rendre(v));
+    else if (onglet === "activite") vueActivite(contenu);
+    else vueProfil(contenu, profilVu || uid());
+  }
+  function vueFil(zone) {
     zone.append(barreStories());
-    if (amis.recues.length) zone.append(el("button", { class: "fil-demandes", type: "button", onclick: ouvrirAmis }, `${amis.recues.length} demande${amis.recues.length > 1 ? "s" : ""} d'ami à accepter ›`));
+    if (amis.recues.length) zone.append(el("button", { class: "fil-demandes", type: "button", onclick: () => { onglet = "amis"; rendre(vueRacine); } }, `${amis.recues.length} demande${amis.recues.length > 1 ? "s" : ""} d'ami à accepter ›`));
     if (!posts.length) {
       zone.append(carte(null, el("h3", { text: amis.ok.length ? "Pas encore de post" : "Ajoute tes amis" }),
         el("p", { class: "aide", text: amis.ok.length ? "Publie ton premier post : ton but en vidéo, ta carte joueur, ton terrain…" : `Ton code ami : ${moi.code_ami}. Montre-le à tes amis quand vous êtes ensemble, ou entre le leur dans « Amis ».` }),
-        el("div", { class: "rangee" }, bouton("Ajouter un ami", ouvrirAmis, "mini"), bouton("📸 Créer", () => creer(), "mini gris"))));
+        el("div", { class: "rangee" }, bouton("Ajouter un ami", () => { onglet = "amis"; rendre(vueRacine); }, "mini"), bouton("＋ Créer", () => creer(), "mini gris"))));
       return;
     }
-    const flux = el("div", { class: "fil-flux", tabindex: "0", "aria-label": "Posts de tes amis, fais défiler vers le haut" });
-    posts.forEach(p => flux.append(cartePost(p)));
-    zone.append(flux);
+    zone.append(fluxVertical(posts));
+  }
+  function fluxVertical(liste, plein) {
+    const flux = el("div", { class: "fil-flux" + (plein ? " plein" : ""), tabindex: "0", "aria-label": "Posts, fais défiler vers le haut" });
+    liste.forEach(p => flux.append(cartePost(p)));
     flux.addEventListener("keydown", e => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); flux.scrollBy({ top: (e.key === "ArrowDown" ? 1 : -1) * flux.clientHeight, behavior: "smooth" }); } });
-    // vidéos : lecture auto quand elles sont à l'écran
-    observateur = new IntersectionObserver(es => es.forEach(en => { const vid = en.target; if (en.isIntersecting && en.intersectionRatio > .6) vid.play().catch(() => {}); else vid.pause(); }), { root: flux, threshold: [0, .6, 1] });
-    flux.querySelectorAll("video").forEach(vd => observateur.observe(vd));
+    const obs = new IntersectionObserver(es => es.forEach(en => { const vid = en.target; if (en.isIntersecting && en.intersectionRatio > .6) vid.play().catch(() => {}); else vid.pause(); }), { root: flux, threshold: [0, .6, 1] });
+    requestAnimationFrame(() => flux.querySelectorAll("video").forEach(vd => obs.observe(vd)));
+    if (!plein) observateur = obs;
+    return flux;
+  }
+  // regarder les posts d'un compte en plein écran, en commençant par celui touché
+  function lecteurPosts(liste, i) {
+    const voile = el("div", { class: "story-lecteur fil-plein-ecran", role: "dialog", "aria-modal": "true", "aria-label": "Posts" });
+    const fermer = () => { voile.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", clavier); };
+    const clavier = e => { if (e.key === "Escape") fermer(); };
+    const flux = fluxVertical(liste, true);
+    voile.append(flux, el("button", { class: "story-fermer", type: "button", "aria-label": "Fermer", onclick: fermer }, "✕"));
+    document.body.append(voile); document.body.style.overflow = "hidden"; document.addEventListener("keydown", clavier);
+    requestAnimationFrame(() => { flux.scrollTop = flux.clientHeight * i; });
+  }
+  // ---------- activité ----------
+  function vueActivite(zone) {
+    const vu = vuJusqua();
+    try { localStorage.setItem("fil-activite-vue", String(Date.now())); } catch (e) {}
+    if (amis.recues.length) zone.append(carte("Demandes d'amis", el("p", { class: "aide", text: `${amis.recues.length} joueur${amis.recues.length > 1 ? "s veulent" : " veut"} être ton ami.` }), bouton("Voir", () => { onglet = "amis"; rendre(vueRacine); }, "mini")));
+    if (!activite.length) { zone.append(carte(null, el("p", { class: "vide", text: "Rien pour l'instant. Quand tes amis aiment ou réagissent à tes posts, ça s'affiche ici." }))); return; }
+    zone.append(el("ul", { class: "liste tt-activite" }, activite.slice(0, 60).map(a => {
+      const p = recents.find(x => x.id === a.post);
+      return el("li", { class: "item" + (new Date(a.t).getTime() > vu ? " nouveau" : "") },
+        el("span", { class: "tt-act-ico", text: a.ico }),
+        el("span", { class: "i-txt" }, el("b", { text: "@" + (a.qui || "joueur") }), el("span", { text: `${a.quoi} · ${depuis(a.t)}` })),
+        p ? el("button", { class: "tt-mini", type: "button", "aria-label": "Voir le post", onclick: () => lecteurPosts([p], 0) }, vignette(p)) : null);
+    })));
+  }
+  const vignette = p => p.type === "video" ? el("video", { src: (urls[p.image] || "") + "#t=0.1", muted: "", preload: "metadata", playsinline: "" }) : el("img", { src: urls[p.image] || "", alt: "", loading: "lazy" });
+  // ---------- profil (ton compte ou celui d'un ami) ----------
+  let ongletProfil = "posts";
+  async function vueProfil(zone, id) {
+    const estMoi = id === uid();
+    const ami = amis.ok.find(a => a.id === id);
+    let info = estMoi ? moi : { user_id: id, pseudo: ami && ami.pseudo };
+    zone.append(el("p", { class: "aide centre", text: "Chargement du compte…" }));
+    let liste = [];
+    try {
+      const [pr, ps] = await Promise.all([
+        estMoi ? Promise.resolve({ data: moi }) : sb().from("profils_publics").select("user_id, pseudo, bio").eq("user_id", id).maybeSingle(),
+        sb().from("posts").select("id, user_id, image, type, story, texte, legende, created_at, profils_publics!posts_user_id_fkey(pseudo), likes(count), reactions(emoji, user_id)").eq("user_id", id).order("created_at", { ascending: false }).limit(90)]);
+      if (pr.error) throw pr.error;
+      if (ps.error) throw ps.error;
+      info = pr.data || info; liste = ps.data || [];
+      const chemins = [...new Set(liste.map(p => p.image))].filter(c => !urls[c]);
+      for (let k = 0; k < chemins.length; k += 50) { const { data: s2 } = await sb().storage.from("posts").createSignedUrls(chemins.slice(k, k + 50), 3600); (s2 || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; }); }
+      liste.forEach(p => (p.reactions || []).forEach(r => { if (r.user_id === uid()) mesReac[p.id] = r.emoji; }));
+    } catch (e) { zone.textContent = ""; zone.append(carte(null, el("p", { text: "Impossible d'ouvrir ce compte." }), el("p", { class: "aide fil-erreur", text: "Détail : " + (e.message || e) }))); return; }
+    zone.textContent = "";
+    const lesPosts = liste.filter(p => !p.story), lesStories = liste.filter(p => p.story && (estMoi || Date.now() - new Date(p.created_at).getTime() < 864e5));
+    const jaime = lesPosts.reduce((s2, p) => s2 + ((p.likes && p.likes[0] && p.likes[0].count) || 0), 0);
+    const fl = estMoi ? 0 : flamme(id);
+    zone.append(el("section", { class: "tt-profil" },
+      !estMoi ? el("button", { class: "lien tt-retour", type: "button", onclick: () => { profilVu = null; onglet = "fil"; rendre(vueRacine); } }, "‹ Retour au fil") : null,
+      el("div", { class: "tt-avatar", "aria-hidden": "true", text: ((info && info.pseudo) || "?").slice(0, 1).toUpperCase() }),
+      el("h2", { class: "tt-pseudo", text: "@" + ((info && info.pseudo) || "joueur") }),
+      info && info.bio ? el("p", { class: "tt-bio", text: info.bio }) : estMoi ? el("p", { class: "tt-bio muted", text: "Ajoute une bio : ton poste, ton club, ton numéro…" }) : null,
+      el("div", { class: "tt-stats" },
+        el("div", {}, el("b", { text: String(lesPosts.length) }), el("span", { text: "Posts" })),
+        estMoi ? el("div", {}, el("b", { text: String(amis.ok.length) }), el("span", { text: "Amis" })) : el("div", {}, el("b", { text: fl ? "🔥" + fl : "–" }), el("span", { text: "Flamme" })),
+        el("div", {}, el("b", { text: String(jaime) }), el("span", { text: "J'aime" }))),
+      el("div", { class: "rangee tt-boutons" }, estMoi
+        ? [bouton("Modifier le profil", modifierProfil, "mini gris"), bouton("Mon code ami", () => { onglet = "amis"; rendre(vueRacine); }, "mini gris")]
+        : [ami ? el("span", { class: "puce", text: "Ami ✓" }) : null, bouton("Retirer", () => confirmer(`Retirer @${info.pseudo} de tes amis ?`, async () => { await retirerAmi(id); profilVu = null; onglet = "amis"; rendre(vueRacine); }), "lien danger")])));
+    const choix = el("div", { class: "tt-tabs", role: "tablist" }, [["posts", `▦ Posts`], ["stories", `◷ Stories`]].map(([k, l]) => el("button", { class: "tt-tab" + (ongletProfil === k ? " on" : ""), type: "button", role: "tab", "aria-selected": String(ongletProfil === k), onclick: () => { ongletProfil = k; rendre(vueRacine); } }, l)));
+    zone.append(choix);
+    const montrees = ongletProfil === "posts" ? lesPosts : lesStories;
+    if (!montrees.length) { zone.append(el("p", { class: "vide centre", text: ongletProfil === "posts" ? (estMoi ? "Pas encore de post. Appuie sur ＋ pour publier." : "Pas encore de post.") : (estMoi ? "Tes stories (même celles de plus de 24 h) apparaissent ici, visibles seulement par toi." : "Pas de story en ce moment.") })); return; }
+    zone.append(el("div", { class: "tt-grille" }, montrees.map((p, k) => el("button", { class: "tt-case", type: "button", "aria-label": p.legende || (p.type === "video" ? "Vidéo" : "Photo"), onclick: () => lecteurPosts(montrees, k) },
+      vignette(p), p.type === "video" ? el("span", { class: "tt-case-ico", text: "▶" }) : null,
+      el("span", { class: "tt-case-likes", text: "❤ " + ((p.likes && p.likes[0] && p.likes[0].count) || 0) })))));
+    if (ongletProfil === "stories" && estMoi) zone.append(el("p", { class: "aide centre", text: "Tes amis ne voient tes stories que pendant 24 h." }));
+  }
+  function modifierProfil() {
+    feuille("Modifier le profil", (corps, f) => {
+      const ps = el("input", { class: "champ", id: "tt-pseudo", maxlength: "20", "aria-label": "Pseudo" }); ps.value = moi.pseudo;
+      const bio = el("input", { class: "champ", id: "tt-bio", maxlength: "80", placeholder: "Ex. Ailier gauche · FC La Sure · n°10", "aria-label": "Bio" }); bio.value = moi.bio || "";
+      corps.append(el("section", { class: "carte lg" }, el("label", { class: "label-mini", for: "tt-pseudo", text: "Pseudo" }), ps, el("label", { class: "label-mini", for: "tt-bio", text: "Bio (80 caractères)" }), bio,
+        el("p", { class: "aide", text: "Pas ton nom de famille, ton âge, ton adresse ni ton école." })),
+        bouton("Enregistrer", async () => {
+          const p2 = ps.value.trim().toLowerCase();
+          if (!/^[a-z0-9_.]{3,20}$/.test(p2)) { toast("Pseudo : 3 à 20 caractères, lettres sans accent, chiffres, _ ou ."); return; }
+          const { error } = await sb().from("profils_publics").update({ pseudo: p2, bio: bio.value.trim().slice(0, 80) || null }).eq("user_id", uid());
+          if (error) { toast("Erreur : " + error.message); return; }
+          moi = { ...moi, pseudo: p2, bio: bio.value.trim().slice(0, 80) || null }; f.fermer(); toast("Profil mis à jour"); rendre(vueRacine);
+        }, "btn btn-total lg"));
+    });
   }
   // ---------- stories ----------
   function barreStories() {
@@ -12790,7 +12941,7 @@ const Fil = (() => {
     const majReacs = () => { reacs.textContent = ""; const c = {}; (p.reactions || []).forEach(r => { c[r.emoji] = (c[r.emoji] || 0) + 1; }); Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(([e, n]) => reacs.append(el("span", { text: `${e} ${n}` }))); };
     majReacs();
     const art = el("article", { class: "fil-post" }, media, p.texte ? el("div", { class: "story-texte", text: p.texte }) : null, boom, son,
-      el("div", { class: "fil-bas" }, el("b", { text: "@" + pseudoDe(p) + (p.user_id !== uid() && flamme(p.user_id) ? `  🔥${flamme(p.user_id)}` : "") }), p.legende ? el("p", { text: p.legende }) : null, reacs, el("span", { class: "fil-date", text: "il y a " + depuis(p.created_at) })),
+      el("div", { class: "fil-bas" }, el("button", { class: "fil-auteur", type: "button", onclick: () => { document.querySelectorAll(".fil-plein-ecran").forEach(x => x.remove()); document.body.style.overflow = ""; profilVu = p.user_id === uid() ? null : p.user_id; onglet = "profil"; ongletProfil = "posts"; rendre(vueRacine); } }, "@" + pseudoDe(p) + (p.user_id !== uid() && flamme(p.user_id) ? `  🔥${flamme(p.user_id)}` : "")), p.legende ? el("p", { text: p.legende }) : null, reacs, el("span", { class: "fil-date", text: "il y a " + depuis(p.created_at) })),
       el("div", { class: "fil-actions" }, coeur,
         el("button", { class: "fil-plus reac", type: "button", "aria-label": "Réagir", onclick: () => choisirReaction(p, majReacs) }, mesReac[p.id] || "😀"),
         el("button", { class: "fil-plus", type: "button", "aria-label": "Plus d'options", onclick: () => options(p, art) }, "•••")));
@@ -12841,8 +12992,10 @@ const Fil = (() => {
   }
   // ---------- amis ----------
   async function retirerAmi(id) { const me = uid(); await sb().from("amis").delete().or(`and(a.eq.${me},b.eq.${id}),and(a.eq.${id},b.eq.${me})`); }
-  function ouvrirAmis() {
-    feuille("Mes amis", async (corps, f) => {
+  function ouvrirAmis() { feuille("Mes amis", (corps, f) => remplirAmis(corps, () => f.refaire())); }
+  async function remplirAmis(corps, refaire) {
+    const f = { refaire };
+    {
       if (!moi) { corps.append(el("p", { class: "aide", text: "Choisis d'abord ton pseudo dans le fil." })); return; }
       corps.append(el("section", { class: "carte lg code-ami" }, el("p", { class: "label-mini", text: "Mon code ami" }), el("b", { class: "code-gros", text: moi.code_ami }),
         el("p", { class: "aide", text: "Montre-le à tes amis quand vous êtes ensemble (au foot, à l'école). Ne le publie pas sur internet." })));
@@ -12862,9 +13015,10 @@ const Fil = (() => {
         bouton("Accepter", async () => { await sb().from("amis").update({ statut: "ok" }).eq("a", a.id).eq("b", uid()); toast("Vous êtes amis !"); f.refaire(); toutRafraichir(); }, "mini"),
         bouton("Refuser", async () => { await retirerAmi(a.id); f.refaire(); }, "mini gris"))))));
       corps.append(carte(`Mes amis (${amis.ok.length})`, amis.ok.length ? el("ul", { class: "liste" }, amis.ok.map(a => { const fl = flamme(a.id); return el("li", { class: "item" }, el("span", { class: "i-txt" }, el("b", { text: "@" + (a.pseudo || "joueur") }), el("span", { text: fl ? `🔥 ${fl} jour${fl > 1 ? "s" : ""} d'affilée à poster tous les deux` : "Postez le même jour pour lancer une flamme" })),
+        bouton("Voir", () => { if (document.querySelector(".feuille")) fermerHaut(); profilVu = a.id; onglet = "profil"; ongletProfil = "posts"; if (vueCourante === "fil" && vueRacine) rendre(vueRacine); else allerVue("fil"); }, "mini gris"),
         bouton("Retirer", () => confirmer(`Retirer @${a.pseudo} de tes amis ?`, async () => { await retirerAmi(a.id); f.refaire(); toutRafraichir(); }), "lien danger")); })) : el("p", { class: "vide", text: "Pas encore d'amis : échange vos codes." })));
       if (amis.envoyees.length) corps.append(el("p", { class: "aide", text: `En attente : ${amis.envoyees.map(a => "@" + (a.pseudo || "joueur")).join(", ")}` }));
-    });
+    }
   }
   // ---------- créer : appareil photo, texte, autocollants ----------
   function creer(mode = "post") {
