@@ -15,7 +15,7 @@
 </head>
 <body>
 <title>Ma carrière</title>
-<meta name="claude:search" content="Appli de suivi de carrière pour jeune footballeur : matchs, buts, statistiques, compétitions, équipe et entraînements. Au démarrage, un petit joueur dessiné fait une retournée puis récupère le ballon. Pour créer son profil, il pose des questions et note les réponses dans son bloc-notes. Style sobre, fond bleu et écriture noire pour l'accueil.">
+<meta name="claude:search" content="Appli de suivi de carrière pour jeune footballeur : matchs, buts, statistiques, compétitions, équipe et entraînements. Au démarrage, un petit joueur dessiné jongle de face, fait une retournée et se place à côté du nom. Pour créer son profil, il note les réponses dans un bloc-notes et rapporte un sac déguisé en voleur : la carte joueur aux couleurs du pays et avec l'écusson du club se débloque en s'entraînant. Couleurs unies bleu et noir, formes arrondies.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: Liquid Glass — couches de verre sur un fond vivant, onglets en haut, une colonne */
@@ -1944,6 +1944,91 @@ html body.onb-mode #v-bienvenue .ent-champ, html body.onb-mode #v-bienvenue .ent
 html body.onb-mode #v-bienvenue .chip:not([aria-pressed="true"]) { background: #fff !important; color: #0b0b0b !important; box-shadow: none !important; }
 html body.onb-mode #v-bienvenue .chip[aria-pressed="true"] { background: #0b0b0b !important; color: #fff !important; }
 html body.onb-mode #v-bienvenue .ent-pas { background: #fff !important; color: #0b0b0b !important; }
+</style>
+<style>
+/* ----- Personnage : costume de voleur et sacs ----- */
+.bh .bh-bandeau, .bh .bh-sacv, .bh .bh-sacp { display: none; }
+.bh.voleur .bh-maillot { fill: #1d1d1d; }
+.bh.voleur :is(.bh-manche, .bh-peau, .bh-chaussette) { stroke: #1d1d1d; }
+.bh.voleur :is(.bh-main, .bh-visage, .bh-oreille) { fill: #1d1d1d; }
+.bh.voleur :is(.bh-raie, .bh-bouche, .bh-bloc, .bh-stylo) { display: none; }
+.bh.voleur .bh-bandeau { display: inline; }
+.bh.sac-vide .bh-sacv, .bh.sac-plein .bh-sacp { display: inline; }
+.sac-svg { width: 170px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+
+/* ----- Intro : le titre à côté du joueur ----- */
+.intro-zone { position: relative; width: min(96vw, 520px); }
+.intro-zone .intro-scene { width: 100%; }
+.intro-texte { position: absolute; left: 47%; right: 0; top: 50%; transform: translateY(-58%); display: flex; flex-direction: column; gap: 6px; }
+#intro .intro-titre { flex-direction: column; align-items: flex-start; font-size: clamp(2rem, 9.4vw, 3.4rem); line-height: .95; }
+.intro-ligne { display: flex; }
+#intro .intro-sous { margin: 4px 0 0; font-size: clamp(.78rem, 3.3vw, .95rem); text-align: left; }
+
+/* ----- Carte joueur : verrouillée / couleurs du pays / écusson ----- */
+.fut-verrou { --f1: #2a2f3a; --f2: #0f1218; color: #fff; align-items: center; justify-content: center; text-align: center; gap: 10px; background: linear-gradient(160deg, #2c3342, #10131a) !important; }
+.fut-verrou::after { display: none; }
+.fut-cadenas { font-size: 2.6rem; line-height: 1; }
+.fut-cadenas .ic { width: 2.6rem; height: 2.6rem; }
+.fut-verrou-titre { font: 900 1.05rem var(--ui); }
+.fut-verrou-txt { font-size: .82rem; opacity: .8; padding: 0 8px; }
+.fut.petite.fut-verrou { gap: 2px; }
+.fut.petite .fut-cadenas { font-size: 1.4rem; }
+.fut.petite .fut-cadenas .ic { width: 1.4rem; height: 1.4rem; }
+.fut-pays { color: #fff; background: radial-gradient(120% 60% at 25% 0%, rgb(255 255 255 / .35), transparent 55%), linear-gradient(155deg, var(--p1) 0 50%, var(--p2) 50% 68%, var(--p3) 68% 100%) !important;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / .55), 0 14px 30px rgb(0 0 0 / .25) !important; }
+.fut-pays .fut-ovr, .fut-pays .fut-photo span { text-shadow: 0 1px 3px rgb(0 0 0 / .55); }
+.fut-bas { display: flex; flex-direction: column; gap: 5px; }
+.fut-pays .fut-bas { background: rgb(8 12 24 / .42); border-radius: 14px; padding: 6px 6px 7px; }
+.fut-pays .fut-nom { border-bottom-color: rgb(255 255 255 / .3); }
+.fut-drapeau { display: block; width: 30px; height: 18px; margin-top: 6px; border-radius: 5px; background: linear-gradient(90deg, var(--p1) 0 33.3%, var(--p2) 33.3% 66.6%, var(--p3) 66.6%); box-shadow: 0 0 0 1.5px rgb(255 255 255 / .8); }
+.fut-ecusson { display: block; width: 34px; height: 34px; margin-top: 6px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 2px rgb(255 255 255 / .9), 0 2px 6px rgb(0 0 0 / .3); }
+.fut.petite .fut-drapeau { width: 16px; height: 10px; margin-top: 3px; border-radius: 3px; }
+.fut.petite .fut-ecusson { width: 18px; height: 18px; margin-top: 3px; }
+.fut.petite .fut-bas { gap: 2px; padding: 3px; border-radius: 8px; }
+.ecusson-apercu { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 0 2px var(--border, #ddd); }
+.sac-jauge { height: 12px; border-radius: 99px; background: var(--surface2, rgb(0 0 0 / .08)); overflow: hidden; }
+.sac-jauge span { display: block; height: 100%; border-radius: 99px; background: var(--primary, #3d8bff); transition: width .6s; }
+.sac-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sac-liste li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: var(--surface2, rgb(0 0 0 / .05)); }
+.sac-pastille { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 900 .95rem var(--num); background: var(--surface, #fff); color: var(--fg); box-shadow: inset 0 0 0 2px var(--border, #ccc); }
+.sac-liste li.ok .sac-pastille { background: var(--primary, #3d8bff); color: #0b0b0b; box-shadow: none; }
+.sac-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.sac-txt span { font-size: .82rem; color: var(--muted); }
+.sac-verrou { margin: 0; padding: 12px; border-radius: 14px; background: var(--surface2, rgb(0 0 0 / .05)); color: var(--muted); font-weight: 600; }
+
+/* =====================================================================
+   COULEURS « MA CARRIÈRE » : bleu et noir, couleurs unies, tout arrondi
+   ===================================================================== */
+:root[data-style="pro"] {
+  --primary: #3d8bff; --primary-2: #0b0b0b; --accent: #2a74ec; --soft: #2a4a80;
+  --bg: #eaf3ff; --surface: #ffffff; --surface2: #f1f6ff; --border: #d3e2fa; --fg: #0b0b0b; --muted: #4c5870;
+  --shadow: rgba(32, 96, 190, .10); --c1: #2a74ec; --sur-noir: #ffffff;
+}
+:root[data-style="pro"][data-ambiance="nuit"] {
+  --primary: #3d8bff; --primary-2: #ffffff; --accent: #74abff; --soft: #b8cdf0;
+  --bg: #0a1222; --surface: #131d31; --surface2: #1a2640; --border: #25365a; --fg: #eef3fb; --muted: #9fb0cc;
+  --shadow: rgba(0, 0, 0, .35); --c1: #74abff; --sur-noir: #0b0b0b;
+}
+:root[data-style="pro"] :is(.lg, .carte, .tuile, .board, .hero, .total, .lecteur-box, .saison-panel, .bravo, .segment, .tableau) { border-radius: 24px !important; box-shadow: 0 6px 22px var(--shadow) !important; }
+:root[data-style="pro"] :is(.item, .stat, .lignes li:not(.jourTete), .coupe, .obj-liste li, .conv-liste li, .chrono li, .effectif li, .conv, .parcours button, .direct-score > div, .badge-c, .cal-ev, .bande div, .exo-info, .listeMatchs li, .seance-ligne, .exo-detail, .maison-plan) { border-radius: 18px !important; }
+:root[data-style="pro"] .carte .item, :root[data-style="pro"] .liste .item { box-shadow: none !important; background: var(--surface2) !important; }
+:root[data-style="pro"] .feuille-box { border-radius: 30px !important; }
+:root[data-style="pro"] .onglets { background: var(--primary) !important; border-radius: 999px !important; padding: 5px !important; box-shadow: 0 8px 22px rgba(61, 139, 255, .35) !important; }
+:root[data-style="pro"] .onglets button { color: rgb(0 0 0 / .66) !important; border-radius: 999px !important; }
+:root[data-style="pro"] .onglets button[aria-current="page"] { color: #0b0b0b !important; background: #ffffff !important; box-shadow: 0 2px 8px rgb(0 0 0 / .12); }
+:root[data-style="pro"] .onglets button[aria-current="page"]::after { display: none; }
+:root[data-style="pro"] .mini { border-radius: 999px !important; background: var(--primary-2) !important; color: var(--sur-noir) !important; }
+:root[data-style="pro"] .mini.gris { background: var(--surface2) !important; color: var(--fg) !important; box-shadow: none !important; }
+:root[data-style="pro"] .mini.vert { background: var(--plus) !important; color: #fff !important; }
+:root[data-style="pro"] .mini.rouge { background: var(--danger) !important; color: #fff !important; }
+:root[data-style="pro"] :is(.btn-total, .btn, .capsule, .saison.lg, .puce, .rond) { border-radius: 999px !important; }
+:root[data-style="pro"] .btn-total.lg { background: var(--primary-2) !important; color: var(--sur-noir) !important; font-weight: 800 !important; box-shadow: 0 4px 0 rgb(0 0 0 / .14) !important; }
+:root[data-style="pro"] .chip { border-radius: 999px !important; background: var(--surface2) !important; box-shadow: none !important; }
+:root[data-style="pro"] .chip[aria-pressed="true"] { background: var(--primary-2) !important; color: var(--sur-noir) !important; }
+:root[data-style="pro"] :is(select.champ, input.champ, textarea.champ) { border-radius: 16px !important; }
+:root[data-style="pro"] .tableau { overflow: hidden; }
+:root[data-style="pro"] body::before { background: var(--bg) !important; }
+:root[data-style="pro"] .lien { color: var(--accent); }
 </style>
 <script>
 
@@ -6146,9 +6231,12 @@ function puceSerie() {
   return el("span", { class: "puce serie" + (n ? " on" : ""), title: "Jours d'affilée avec un entraînement" }, n ? `🔥 ${n} jour${n > 1 ? "s" : ""} d'affilée` : "🔥 Lance ta série aujourd'hui");
 }
 function enregistrerSeance(s) {
+  const avant = etatSac().n;
   ETAT.entrainement.seances.push(s);
   noter("Entraînement", `${s.titre} · ${fmtDuree(s.duree)}`);
   sauver(); syncJoueurEquipe();
+  const apres = etatSac().n, nouveaux = SAC.filter(([, m]) => avant < m && apres >= m);
+  if (nouveaux.length && ETAT.profil.role !== "COACH") setTimeout(() => annoncerDeblocage(nouveaux[nouveaux.length - 1]), 900);
 }
 
 // ---------- Moteur de séance ----------
@@ -10590,23 +10678,13 @@ function enregistrerMesure(t, v) {
 }
 
 // ---------- Carte de joueur ----------
-function carteJoueurNote(N, opts = {}) {
-  const p = ETAT.profil, niv = niveauCarte(N.ovr);
-  const photo = p.photo ? srcPhoto(p.photo, true) : null;
-  return el("div", { class: `fut fut-${niv}${opts.petite ? " petite" : ""}`, role: "img", "aria-label": N.ovr != null ? `Note générale ${N.ovr}` : "Note générale pas encore calculée" },
-    el("div", { class: "fut-haut" },
-      el("div", { class: "fut-ovr" }, el("b", { text: N.ovr != null ? String(N.ovr) : "–" }), el("span", { text: posteCourt(p.poste) })),
-      el("div", { class: "fut-photo" }, photo ? el("img", { src: photo, alt: "" }) : el("span", { text: (p.prenom || "?").slice(0, 1).toUpperCase() }))),
-    el("div", { class: "fut-nom", text: (p.nom || p.prenom || "Mon joueur").toUpperCase() }),
-    el("div", { class: "fut-attrs" }, ATTRS.map(([k, ab]) => el("div", {}, el("b", { text: N.attrs[k] != null ? String(N.attrs[k]) : "–" }), el("span", { text: ab })))));
-}
 function carteNoteAccueil() {
   const N = noteGenerale();
   const c = el("button", { class: "carte lg note-accueil", type: "button", onclick: () => ouvrirSection("note") },
     carteJoueurNote(N, { petite: true }),
     el("div", { class: "note-accueil-txt" },
       el("b", { text: "⭐ Ma note générale" }),
-      el("span", { class: "muted petit", text: N.ovr != null ? `${N.nbTests} test${N.nbTests > 1 ? "s" : ""} passé${N.nbTests > 1 ? "s" : ""} · Refais-les pour progresser` : N.nbTests ? `Encore ${Math.max(0, 3 - (6 - N.manque.length))} caractéristique(s) à tester pour avoir ta note` : "Passe des tests chez toi ou au stade pour avoir ta note, comme les pros" }),
+      el("span", { class: "muted petit", text: !etatSac().carte ? `Ta carte est dans le sac : fais 1 entraînement pour la sortir` : N.ovr != null ? `${N.nbTests} test${N.nbTests > 1 ? "s" : ""} passé${N.nbTests > 1 ? "s" : ""} · Refais-les pour progresser` : N.nbTests ? `Encore ${Math.max(0, 3 - (6 - N.manque.length))} caractéristique(s) à tester pour avoir ta note` : "Passe des tests chez toi ou au stade pour avoir ta note, comme les pros" }),
       el("span", { class: "chev", "aria-hidden": "true", text: "›" })));
   return c;
 }
@@ -10620,6 +10698,7 @@ SECTIONS.note = v => {
   v.append(el("section", { class: "carte lg note-tete" }, carteJoueurNote(N),
     el("p", { class: "aide centre", text: N.ovr != null ? `Note calculée pour un ${ETAT.profil.poste ? ETAT.profil.poste.toLowerCase() : "joueur de champ"} avec tes derniers tests.` : `Teste au moins 3 caractéristiques pour avoir ta note générale.${N.manque.length < 6 ? " Il te manque : " + N.manque.map(k => NOM_ATTR[k]).join(", ") + "." : ""}` }),
     (ETAT.profil.poste || "").toLowerCase().includes("gardien") ? el("p", { class: "aide centre", text: "Les tests spéciaux gardien (plongeons, réflexes sur tirs) ne sont pas encore là : ta note est calculée comme un joueur de champ." }) : null));
+  v.append(blocSac());
   // Où ?
   const lieux = el("div", { class: "segment-lieu", role: "radiogroup", "aria-label": "Où fais-tu les tests ?" },
     [["maison", "🏠 Chez moi"], ["stade", "🏟 Au stade"]].map(([k, l]) => el("button", { class: "chip", type: "button", role: "radio", "aria-checked": String(lieuTests === k), "aria-pressed": String(lieuTests === k),
@@ -11174,10 +11253,10 @@ const Bonhomme = (() => {
   const POSE0 = { x: 0, y: 0, r: 0, tr: 0, h: 0, bu1: 12, ba1: -18, bu2: -12, ba2: -18, ju1: 5, jt1: 3, ju2: -5, jt2: 3 };
   const CLES = Object.keys(POSE0);
   const mk = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; };
-  function membre(parent, long, coul, larg, cap, capLong) {
-    mk("line", { x1: 0, y1: 0, x2: 0, y2: long, stroke: TRAIT, "stroke-width": larg + 3.4, "stroke-linecap": "round" }, parent);
-    mk("line", { x1: 0, y1: 0, x2: 0, y2: long, stroke: coul, "stroke-width": larg, "stroke-linecap": "round" }, parent);
-    if (cap) mk("line", { x1: 0, y1: 0, x2: 0, y2: capLong, stroke: cap, "stroke-width": larg + .3, "stroke-linecap": "round" }, parent);
+  function membre(parent, long, coul, larg, cap, capLong, cls, clsCap, y0 = 0) {
+    mk("line", { x1: 0, y1: y0, x2: 0, y2: long, stroke: TRAIT, "stroke-width": larg + 3.4, "stroke-linecap": "round" }, parent);
+    mk("line", { x1: 0, y1: y0, x2: 0, y2: long, stroke: coul, "stroke-width": larg, "stroke-linecap": "round", class: cls || "" }, parent);
+    if (cap) mk("line", { x1: 0, y1: y0, x2: 0, y2: y0 + capLong, stroke: cap, "stroke-width": larg + .3, "stroke-linecap": "round", class: clsCap || "" }, parent);
   }
   // matrices 2D [a b c d e f]
   const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
@@ -11197,42 +11276,51 @@ const Bonhomme = (() => {
     const racine = mk("g", { class: "bh" }, parent);
     const jambe = loin => {
       const u = mk("g", {}, racine);
-      membre(u, L.cuisse, loin ? COUL.peauLoin : COUL.peau, 7, COUL.short, 8);
+      membre(u, L.cuisse, loin ? COUL.peauLoin : COUL.peau, 7, COUL.short, 8, "bh-peau");
       const t = mk("g", {}, u);
-      membre(t, L.tibia, loin ? COUL.chaussetteLoin : COUL.chaussette, 6.5);
+      membre(t, L.tibia, loin ? COUL.chaussetteLoin : COUL.chaussette, 6.5, null, 0, "bh-chaussette");
       mk("path", { d: "M-4.5 16.5 h10 a4.2 4.2 0 0 1 0 7.5 h-12 a3 3 0 0 1 2 -7.5z", fill: COUL.chaussure, stroke: TRAIT, "stroke-width": 1.6, "stroke-linejoin": "round" }, t);
       return { u, t };
     };
     const j1 = jambe(true);
     const torse = mk("g", {}, racine);
+    // gros sac plein, porté sur le dos (caché sauf pendant la scène du voleur)
+    const sacP = mk("g", { class: "bh-sacp" }, torse);
+    mk("path", { d: "M-14 -58 C-40 -56 -44 -20 -30 -8 C-22 -1 -6 -2 -2 -12 C2 -24 -2 -50 -14 -58z", fill: "#161616", stroke: TRAIT, "stroke-width": 2.4, "stroke-linejoin": "round" }, sacP);
+    mk("path", { d: "M-18 -57 l-5 -7 M-12 -58 l3 -8", stroke: TRAIT, "stroke-width": 2.6, "stroke-linecap": "round" }, sacP);
+    mk("path", { d: "M-34 -30 q6 -4 12 0", fill: "none", stroke: "#3a3a3a", "stroke-width": 2, "stroke-linecap": "round" }, sacP);
     const bras = loin => {
       const u = mk("g", {}, torse);
-      membre(u, L.bras, loin ? COUL.peauLoin : COUL.peau, 6, loin ? COUL.maillotLoin : COUL.maillot, 7);
+      membre(u, L.bras, loin ? COUL.peauLoin : COUL.peau, 6, loin ? COUL.maillotLoin : COUL.maillot, 7, "bh-peau", "bh-manche");
       const a = mk("g", {}, u);
-      membre(a, L.avb, loin ? COUL.peauLoin : COUL.peau, 5.5);
-      mk("circle", { cx: 0, cy: L.avb + 1, r: 3.8, fill: loin ? COUL.peauLoin : COUL.peau, stroke: TRAIT, "stroke-width": 1.8 }, a);
+      membre(a, L.avb, loin ? COUL.peauLoin : COUL.peau, 5.5, null, 0, "bh-peau");
+      mk("circle", { cx: 0, cy: L.avb + 1, r: 3.8, fill: loin ? COUL.peauLoin : COUL.peau, stroke: TRAIT, "stroke-width": 1.8, class: "bh-main" }, a);
       return { u, a };
     };
     const b1 = bras(true);
-    mk("rect", { x: -11, y: -37, width: 22, height: 40, rx: 8, fill: COUL.maillot, stroke: TRAIT, "stroke-width": 3 }, torse);
-    mk("line", { x1: -9.5, y1: -26, x2: 9.5, y2: -26, stroke: COUL.accent, "stroke-width": 3.2 }, torse);
+    mk("rect", { x: -11, y: -37, width: 22, height: 40, rx: 8, fill: COUL.maillot, stroke: TRAIT, "stroke-width": 3, class: "bh-maillot" }, torse);
+    mk("line", { x1: -9.5, y1: -26, x2: 9.5, y2: -26, stroke: COUL.accent, "stroke-width": 3.2, class: "bh-raie" }, torse);
     mk("rect", { x: -11, y: -5, width: 22, height: 9, rx: 4, fill: COUL.short, stroke: TRAIT, "stroke-width": 2.4 }, torse);
     const tete = mk("g", {}, torse);
-    mk("circle", { cx: 1.5, cy: -11.5, r: 11.5, fill: COUL.peau, stroke: TRAIT, "stroke-width": 2.6 }, tete);
+    mk("circle", { cx: 1.5, cy: -11.5, r: 11.5, fill: COUL.peau, stroke: TRAIT, "stroke-width": 2.6, class: "bh-visage" }, tete);
     mk("path", { d: "M-10.2 -10 C-12 -22 4 -27 12.6 -15.5 C8 -18.5 2 -18.2 -1.2 -15 C-3.6 -12.8 -6.5 -9.5 -10.2 -10z", fill: "#111", stroke: TRAIT, "stroke-width": 1.4, "stroke-linejoin": "round" }, tete);
-    mk("circle", { cx: -2.2, cy: -10, r: 2.6, fill: COUL.peau, stroke: TRAIT, "stroke-width": 1.4 }, tete);
+    mk("circle", { cx: -2.2, cy: -10, r: 2.6, fill: COUL.peau, stroke: TRAIT, "stroke-width": 1.4, class: "bh-oreille" }, tete);
+    mk("rect", { x: 1.5, y: -16, width: 11.5, height: 7.4, rx: 3.7, fill: COUL.peau, class: "bh-bandeau" }, tete);
     const oeil = mk("ellipse", { cx: 7.4, cy: -12.2, rx: 1.7, ry: 2, fill: TRAIT }, tete);
-    mk("path", { d: "M5 -5.6 q3.2 2.6 6.6 -.6", fill: "none", stroke: TRAIT, "stroke-width": 1.7, "stroke-linecap": "round" }, tete);
+    mk("path", { d: "M5 -5.6 q3.2 2.6 6.6 -.6", fill: "none", stroke: TRAIT, "stroke-width": 1.7, "stroke-linecap": "round", class: "bh-bouche" }, tete);
     const b2 = bras(false);
+    // petit sac vide dans la main
+    const sacV = mk("g", { class: "bh-sacv" }, b2.a);
+    mk("path", { d: "M-2 17 C-9 19 -11 31 -6 35 C-2 38 4 38 7 35 C11 31 8 19 2 17z", fill: "#161616", stroke: TRAIT, "stroke-width": 2, "stroke-linejoin": "round" }, sacV);
     const j2 = jambe(false);
     // carnet (main loin) et crayon (main près)
     let bloc = null, stylo = null;
     if (carnet) {
-      bloc = mk("g", {}, b1.a);
+      bloc = mk("g", { class: "bh-bloc" }, b1.a);
       mk("rect", { x: -7, y: 9, width: 20, height: 25, rx: 2, fill: "#fff6b8", stroke: TRAIT, "stroke-width": 2.2 }, bloc);
       [16, 21, 26].forEach(yy => mk("line", { x1: -3.5, y1: yy, x2: 9.5, y2: yy, stroke: "#7fa8e8", "stroke-width": 1.3 }, bloc));
       mk("line", { x1: -6, y1: 11.5, x2: 12, y2: 11.5, stroke: "#c0392b", "stroke-width": 1.8 }, bloc);
-      stylo = mk("g", {}, b2.a);
+      stylo = mk("g", { class: "bh-stylo" }, b2.a);
       mk("line", { x1: 0, y1: 13, x2: 9, y2: 25, stroke: TRAIT, "stroke-width": 4.4, "stroke-linecap": "round" }, stylo);
       mk("line", { x1: 0, y1: 13, x2: 9, y2: 25, stroke: "#f4c430", "stroke-width": 2.4, "stroke-linecap": "round" }, stylo);
       // le carnet passe devant le torse : on le remet au premier plan à chaque pose
@@ -11327,7 +11415,44 @@ const Bonhomme = (() => {
     const placer = (x, y, rot = pos[2]) => { pos = [x, y, rot]; g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${rot.toFixed(1)})`); };
     return { g, placer, get pos() { return pos; } };
   }
-  return { creer, ballon, POSE0, EASE, mk };
+  // le même joueur vu de face (début de l'intro)
+  function creerFace(parent, { x = 0, y = 0, echelle = 1 } = {}) {
+    const g = mk("g", { class: "bh-face", transform: `translate(${x} ${y}) scale(${echelle})` }, parent);
+    const jambe = dx => {
+      const j = mk("g", { transform: `translate(${dx} 0)` }, g);
+      membre(j, 21, COUL.peau, 7, COUL.short, 8);
+      membre(j, 38, COUL.chaussette, 6.5, null, 0, "", "", 21);
+      mk("ellipse", { cx: dx > 0 ? 1.5 : -1.5, cy: 40.5, rx: 6.5, ry: 3.8, fill: COUL.chaussure, stroke: TRAIT, "stroke-width": 1.6 }, j);
+      return j;
+    };
+    const jG = jambe(-6), jD = jambe(6);
+    const bras = (dx, a) => { const u = mk("g", { transform: `translate(${dx} -31) rotate(${a})` }, g); membre(u, 27, COUL.peau, 6, COUL.maillot, 8); mk("circle", { cx: 0, cy: 28.5, r: 3.9, fill: COUL.peau, stroke: TRAIT, "stroke-width": 1.8 }, u); return u; };
+    bras(-15, 9); bras(15, -9);
+    mk("rect", { x: -14, y: -37, width: 28, height: 40, rx: 10, fill: COUL.maillot, stroke: TRAIT, "stroke-width": 3 }, g);
+    mk("line", { x1: -12.5, y1: -26, x2: 12.5, y2: -26, stroke: COUL.accent, "stroke-width": 3.2 }, g);
+    mk("rect", { x: -14, y: -5, width: 28, height: 10, rx: 4, fill: COUL.short, stroke: TRAIT, "stroke-width": 2.4 }, g);
+    const t = mk("g", { transform: "translate(0 -35)" }, g);
+    [-12.6, 12.6].forEach(cx => mk("circle", { cx, cy: -11, r: 3, fill: COUL.peau, stroke: TRAIT, "stroke-width": 1.4 }, t));
+    mk("circle", { cx: 0, cy: -12, r: 12.5, fill: COUL.peau, stroke: TRAIT, "stroke-width": 2.6 }, t);
+    mk("path", { d: "M-12.6 -12 C-13 -28 13 -28 12.6 -12 C9 -19 2 -18.5 -1 -16.5 C-5 -19 -9 -18 -12.6 -12z", fill: "#111", stroke: TRAIT, "stroke-width": 1.4, "stroke-linejoin": "round" }, t);
+    [-4.4, 4.4].forEach(cx => mk("ellipse", { cx, cy: -11.5, rx: 1.7, ry: 2.1, fill: TRAIT }, t));
+    mk("path", { d: "M-4.2 -5 q4.2 3.6 8.4 0", fill: "none", stroke: TRAIT, "stroke-width": 1.7, "stroke-linecap": "round" }, t);
+    return { g, jD, jG };
+  }
+  // gros sac posé par terre
+  function sacSol(parent, x, y, k = 1) {
+    const g = mk("g", { class: "bh-sacsol", transform: `translate(${x} ${y}) scale(${k})` }, parent);
+    mk("ellipse", { cx: 0, cy: 1, rx: 22, ry: 3.5, fill: "rgba(0,0,0,.25)" }, g);
+    const corps = mk("g", { class: "sacsol-corps" }, g);
+    mk("path", { d: "M-6 -44 C-26 -40 -26 -6 -20 -2 C-12 3 12 3 20 -2 C26 -6 24 -40 6 -44 C3 -42 -3 -42 -6 -44z", fill: "#161616", stroke: TRAIT, "stroke-width": 2.6, "stroke-linejoin": "round" }, corps);
+    mk("rect", { x: -5, y: -50, width: 10, height: 8, rx: 3, fill: "#161616", stroke: TRAIT, "stroke-width": 2.2 }, corps);
+    mk("path", { d: "M-5 -50 l-6 -6 M5 -50 l5 -7", stroke: TRAIT, "stroke-width": 2.6, "stroke-linecap": "round" }, corps);
+    // le coin d'une carte qui dépasse
+    mk("rect", { x: 2, y: -58, width: 13, height: 17, rx: 2.5, fill: "#f2c94c", stroke: TRAIT, "stroke-width": 2, transform: "rotate(18 8 -50)" }, corps);
+    mk("text", { x: 0, y: -16, "text-anchor": "middle", "font-size": 15, "font-weight": 900, fill: "#f2c94c", "font-family": "system-ui, sans-serif" }, corps).textContent = "?";
+    return g;
+  }
+  return { creer, creerFace, sacSol, ballon, POSE0, EASE, mk };
 })();
 
 // Réaction quand on touche le personnage (il est « cliquable »)
@@ -11358,67 +11483,105 @@ const Intro = (() => {
   try { introOff = localStorage.getItem("intro-off") === "1"; } catch (e) {}
   function jouer() {
     if (document.getElementById("intro")) return;
-    const ecran = el("div", { id: "intro", role: "img", "aria-label": "Ma carrière : un petit joueur fait une retournée puis récupère le ballon" });
+    const ecran = el("div", { id: "intro", role: "img", "aria-label": "Ma carrière : un petit joueur jongle, fait une retournée, récupère le ballon et se décale à côté du nom de l'appli" });
     const svg = Bonhomme.mk("svg", { viewBox: "0 0 360 300", class: "intro-scene", "aria-hidden": "true" });
-    const ECH = 1.95, K = ECH / 1.55, G = 272, X0 = 172, Y0 = G - 42 * ECH;
+    const ECH = 1.95, K = ECH / 1.55, G = 272, X0 = 172, Y0 = G - 42 * ECH, D = 1000;
     const ombre = Bonhomme.mk("ellipse", { cx: X0, cy: G + 3, rx: 30, ry: 5, fill: "rgba(0,0,0,.22)" }, svg);
-    Bonhomme.mk("line", { x1: 30, y1: G + 3, x2: 330, y2: G + 3, stroke: "#0b0b0b", "stroke-width": 3, "stroke-linecap": "round", opacity: ".85" }, svg);
-    const perso = Bonhomme.creer(svg, { x: X0, y: Y0, echelle: ECH });
+    Bonhomme.mk("line", { x1: 18, y1: G + 3, x2: 342, y2: G + 3, stroke: "#0b0b0b", "stroke-width": 3, "stroke-linecap": "round", opacity: ".85" }, svg);
+    // de face au début, puis il se tourne pour la retournée
+    const face = Bonhomme.creerFace(svg, { x: X0, y: Y0, echelle: ECH });
+    const cote = Bonhomme.mk("g", { opacity: "0" }, svg);
+    const perso = Bonhomme.creer(cote, { x: X0, y: Y0, echelle: ECH });
     const balle = Bonhomme.ballon(svg, 13);
-    const titre = el("h1", { class: "intro-titre", "aria-hidden": "true" }, [..."MA CARRIÈRE"].map(c => el("span", { class: "l" + (c === " " ? " esp" : ""), text: c === " " ? " " : c })));
+    const lignes = [["M", "A"], [..."CARRIÈRE"]];
+    let n = 0;
+    const titre = el("h1", { class: "intro-titre", "aria-hidden": "true" }, lignes.map(l => el("span", { class: "intro-ligne" }, l.map(c => el("span", { class: "l", style: `animation-delay:${(n++) * .045}s`, text: c })))));
     const sous = el("p", { class: "intro-sous", text: "Ton foot · Tes stats · Ta progression" });
+    const zone = el("div", { class: "intro-zone" }, svg, el("div", { class: "intro-texte" }, titre, sous));
     const passer = el("p", { class: "intro-passer", text: "Touche l'écran pour passer" });
-    ecran.append(svg, titre, sous, passer);
+    ecran.append(zone, passer);
     document.body.append(ecran);
-    // chorégraphie : pose par pose (temps en ms)
     const P = Bonhomme.POSE0;
-    const images = [
+    const imgs = [
       { t: 0, ...P, ju2: -18, jt2: 8 },
-      { t: 300, ju2: -30, jt2: 45, tr: 8, bu1: 25, bu2: -35, e: "inout" },
-      { t: 430, ju2: -80, jt2: 60, bu1: -40, ba1: -10, bu2: 35, ba2: -10, e: "out" },
-      { t: 660, y: 8, tr: 18, ju1: -40, jt1: 78, ju2: -45, jt2: 82, bu1: 45, ba1: -30, bu2: 45, ba2: -30, h: -18 },
-      { t: 860, y: -48, r: -45, tr: 0, ju1: -130, jt1: 30, ju2: -20, jt2: 40, bu1: -120, ba1: 0, bu2: -100, ba2: 0, h: -10, e: "out" },
-      { t: 1060, y: -100, r: -120, ju2: -178, jt2: -4, ju1: -28, jt1: 38, bu1: -70, ba1: -10, bu2: -40, ba2: -20, h: 16, e: "out" },
-      { t: 1320, y: -86, r: -250, tr: 15, ju1: -110, jt1: 120, ju2: -120, jt2: 122, bu1: -60, ba1: -90, bu2: -60, ba2: -90, h: 10 },
-      { t: 1580, y: 10, r: -360, tr: 22, ju1: -55, jt1: 95, ju2: -50, jt2: 96, bu1: -60, ba1: -40, bu2: -50, ba2: -40, h: 0, e: "in" },
-      { t: 1880, y: 0, tr: 0, ju1: P.ju1, jt1: P.jt1, ju2: P.ju2, jt2: P.jt2, bu1: P.bu1, ba1: P.ba1, bu2: P.bu2, ba2: P.ba2, h: -10, e: "out" },
-      { t: 2120, h: -32, bu1: -150, ba1: -10, bu2: -140, ba2: -15 },
-      { t: 2400, bu1: -168, ba1: -26, bu2: -160, ba2: -30, y: 4, ju1: -12, jt1: 22, ju2: -14, jt2: 24, e: "out" },
-      { t: 2580, y: 0, ju1: P.ju1, jt1: P.jt1, ju2: P.ju2, jt2: P.jt2 },
-      { t: 2950, bu1: -38, ba1: -92, bu2: -26, ba2: -100, h: -4, tr: -4, e: "inout" },
-      { t: 4200, h: -4 }
-    ].map(k => (k.y != null ? { ...k, y: k.y * K } : k));
-    // poses complètes pour calculer où est le pied au moment de la frappe
-    const pleine = tt => { let prec = { ...P }; const pl = images.map(k => (prec = { ...prec, ...k })); let a = pl[0]; for (const b of pl) { if (b.t >= tt) return b.t === tt ? b : a; a = b; } return a; };
-    const piedFrappe = perso.point("pied2", pleine(1060));
+      { t: D, ju2: -18, jt2: 8 },
+      { t: D + 300, ju2: -30, jt2: 45, tr: 8, bu1: 25, bu2: -35, e: "inout" },
+      { t: D + 430, ju2: -80, jt2: 60, bu1: -40, ba1: -10, bu2: 35, ba2: -10, e: "out" },
+      { t: D + 660, y: 8, tr: 18, ju1: -40, jt1: 78, ju2: -45, jt2: 82, bu1: 45, ba1: -30, bu2: 45, ba2: -30, h: -18 },
+      { t: D + 860, y: -48, r: -45, tr: 0, ju1: -130, jt1: 30, ju2: -20, jt2: 40, bu1: -120, ba1: 0, bu2: -100, ba2: 0, h: -10, e: "out" },
+      { t: D + 1060, y: -100, r: -120, ju2: -178, jt2: -4, ju1: -28, jt1: 38, bu1: -70, ba1: -10, bu2: -40, ba2: -20, h: 16, e: "out" },
+      { t: D + 1320, y: -86, r: -250, tr: 15, ju1: -110, jt1: 120, ju2: -120, jt2: 122, bu1: -60, ba1: -90, bu2: -60, ba2: -90, h: 10 },
+      { t: D + 1580, y: 10, r: -360, tr: 22, ju1: -55, jt1: 95, ju2: -50, jt2: 96, bu1: -60, ba1: -40, bu2: -50, ba2: -40, h: 0, e: "in" },
+      { t: D + 1880, y: 0, tr: 0, ju1: P.ju1, jt1: P.jt1, ju2: P.ju2, jt2: P.jt2, bu1: P.bu1, ba1: P.ba1, bu2: P.bu2, ba2: P.ba2, h: -10, e: "out" },
+      { t: D + 2120, h: -32, bu1: -150, ba1: -10, bu2: -140, ba2: -15 },
+      { t: D + 2400, bu1: -168, ba1: -26, bu2: -160, ba2: -30, y: 4, ju1: -12, jt1: 22, ju2: -14, jt2: 24, e: "out" },
+      { t: D + 2580, y: 0, ju1: P.ju1, jt1: P.jt1, ju2: P.ju2, jt2: P.jt2 },
+      { t: D + 2900, bu1: -38, ba1: -92, bu2: -26, ba2: -100, h: -4, tr: -4, e: "inout" },
+      // il se décale sur le côté, petits pas
+      { t: D + 3020, x: -18, ju1: 16, jt1: 22, ju2: -10, jt2: 6, y: -2, e: "lin" },
+      { t: D + 3140, x: -38, ju1: -8, jt1: 6, ju2: 16, jt2: 22, y: 0, e: "lin" },
+      { t: D + 3260, x: -58, ju1: 16, jt1: 22, ju2: -10, jt2: 6, y: -2, e: "lin" },
+      { t: D + 3400, x: -82, ju1: P.ju1, jt1: P.jt1, ju2: P.ju2, jt2: P.jt2, y: 0, h: 0, e: "out" },
+      { t: D + 3560, bu2: -150, ba2: -20, h: -6, e: "out" }, // petit salut de la main
+      { t: D + 3760, bu2: -26, ba2: -100, h: -4 },
+      { t: D + 4900, h: -4 }
+    ].map(k => (k.y != null ? { ...k, y: k.y * K } : k)).map(k => (k.x != null ? { ...k } : k));
+    const pleine = tt => { let prec = { ...P }; const pl = imgs.map(k => (prec = { ...prec, ...k })); let a = pl[0]; for (const b of pl) { if (b.t >= tt) return b.t === tt ? b : a; a = b; } return a; };
+    const piedFrappe = perso.point("pied2", pleine(D + 1060));
     const ballSol = [X0 + 27 * K, G - 13];
+    const piedFace = [X0 + 9 * ECH, G - 13];
     const arc = (a, b, h, p) => [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p - h * 4 * p * (1 - p)];
-    let rot = 0, finie = false;
+    let rot = 0, finie = false, lev = 0;
+    const kick = (tt, t0) => Math.max(0, 1 - Math.abs(tt - t0) / 110);
     const surImage = (tt, q) => {
-      // ombre
+      // phase de face : il jongle sur le pied droit
+      if (tt < D) {
+        lev = Math.max(kick(tt, 150), kick(tt, 600));
+        face.jD.setAttribute("transform", `translate(6 ${(-lev * 9).toFixed(1)}) scale(1 ${(1 - lev * .28).toFixed(3)})`);
+        let pos;
+        if (tt < 150) pos = piedFace;
+        else if (tt < 600) pos = arc(piedFace, piedFace, 85, (tt - 150) / 450);
+        else pos = arc(piedFace, ballSol, 70, Math.min(1, (tt - 600) / 400));
+        rot += 5; balle.placer(pos[0], pos[1], rot);
+        // demi-tour : de face → de côté
+        const f = Math.min(1, Math.max(0, (tt - 880) / 60)), c = Math.min(1, Math.max(0, (tt - 940) / 60));
+        face.g.setAttribute("transform", `translate(${X0} ${Y0}) scale(${(ECH * (1 - f)).toFixed(3)} ${ECH})`);
+        face.g.setAttribute("opacity", f >= 1 ? "0" : "1");
+        cote.setAttribute("opacity", c > 0 ? "1" : "0");
+        cote.setAttribute("transform", `translate(${X0} 0) scale(${c.toFixed(3)} 1) translate(${-X0} 0)`);
+        return;
+      }
+      if (cote.getAttribute("transform")) { cote.removeAttribute("transform"); cote.setAttribute("opacity", "1"); face.g.setAttribute("opacity", "0"); }
+      const lt = tt - D;
       const haut = Math.max(0, -q.y);
       ombre.setAttribute("cx", (X0 + q.x).toFixed(1)); ombre.setAttribute("rx", (30 * (1 - Math.min(1, haut / 170) * .55)).toFixed(1));
-      // ballon
       let pos;
-      if (tt < 430) pos = ballSol;
-      else if (tt < 1060) { const p = (tt - 430) / 630; pos = arc(ballSol, [piedFrappe[0] + 4, piedFrappe[1] - 6], 175, p); rot += 6; }
-      else if (tt < 1400) { const p = (tt - 1060) / 340; pos = arc([piedFrappe[0] + 4, piedFrappe[1] - 6], [-60, -70], 30, Bonhomme.EASE.out(p)); rot -= 22; }
-      else if (tt < 1950) pos = [-80, -80];
-      else if (tt < 2400) { const p = (tt - 1950) / 450, fin = perso.point("mains", q); pos = [X0 + 32 + (fin[0] - X0 - 32) * p, -40 + (fin[1] - 9 + 40) * p * p]; rot += 9; }
-      else { const m = perso.point("mains", q); pos = tt < 2950 ? [m[0] + 2, m[1] - 11 * K] : [m[0] + 11 * K, m[1] - 4]; }
+      if (lt < 430) pos = ballSol;
+      else if (lt < 1060) { const p = (lt - 430) / 630; pos = arc(ballSol, [piedFrappe[0] + 4, piedFrappe[1] - 6], 175, p); rot += 6; }
+      else if (lt < 1400) { const p = (lt - 1060) / 340; pos = arc([piedFrappe[0] + 4, piedFrappe[1] - 6], [-60, -70], 30, Bonhomme.EASE.out(p)); rot -= 22; }
+      else if (lt < 1950) pos = [-80, -80];
+      else if (lt < 2400) { const p = (lt - 1950) / 450, fin = perso.point("mains", q); pos = [X0 + 32 + (fin[0] - X0 - 32) * p, -40 + (fin[1] - 11 * K + 40) * p * p]; rot += 9; }
+      else if (lt < 2900) { const m = perso.point("mains", q); pos = [m[0] + 2, m[1] - 11 * K]; } else { const m = perso.point("main1", q); pos = [m[0] + 10 * K, m[1] - 3]; }
       balle.placer(pos[0], pos[1], rot);
-      if (tt >= 2500 && !titre.classList.contains("on")) titre.classList.add("on");
-      if (tt >= 3050 && !sous.classList.contains("on")) sous.classList.add("on");
+      if (lt >= 3300 && !titre.classList.contains("on")) titre.classList.add("on");
+      if (lt >= 3800 && !sous.classList.contains("on")) sous.classList.add("on");
     };
-    balle.placer(ballSol[0], ballSol[1]);
+    balle.placer(...piedFace);
     const fermer = () => {
       if (finie) return; finie = true; perso.stop();
       ecran.classList.add("part");
       setTimeout(() => ecran.remove(), 480);
     };
     ecran.addEventListener("click", fermer);
-    if (MOUV_REDUIT.matches) { titre.classList.add("on"); sous.classList.add("on"); perso.poser(images[images.length - 2]); balle.placer(...perso.point("mains").map((v, i) => v + (i ? -3 : 9))); setTimeout(fermer, 1800); return; }
-    perso.jouer(images.slice(1), { surImage }).then(() => setTimeout(fermer, 150));
+    if (MOUV_REDUIT.matches) {
+      face.g.setAttribute("opacity", "0"); cote.setAttribute("opacity", "1");
+      titre.classList.add("on"); sous.classList.add("on");
+      perso.poser(pleine(D + 3800)); const m = perso.point("mains"); balle.placer(m[0] + 11 * K, m[1] - 4);
+      ombre.setAttribute("cx", String(X0 - 82));
+      setTimeout(fermer, 1800); return;
+    }
+    perso.poser(imgs[0]);
+    perso.jouer(imgs.slice(1), { surImage }).then(() => setTimeout(fermer, 150));
   }
   return { jouer, get off() { return introOff; }, regler(on) { introOff = !on; try { localStorage.setItem("intro-off", on ? "0" : "1"); } catch (e) {} } };
 })();
@@ -11468,6 +11631,7 @@ function rendreEntretien(v) {
   // scène : personnage + carnet
   const svg = Bonhomme.mk("svg", { viewBox: "0 0 150 190", class: "ent-svg", "aria-hidden": "true" });
   Bonhomme.mk("ellipse", { cx: 70, cy: 183, rx: 26, ry: 4, fill: "rgba(0,0,0,.2)" }, svg);
+  if (o.sacFait) Bonhomme.sacSol(svg, 120, 183, 1.05);
   const perso = Bonhomme.creer(svg, { x: 70, y: 183 - 42 * 1.75, echelle: 1.75, carnet: true });
   const zonePerso = el("div", { class: "ent-perso" }); zonePerso.append(svg);
   const lignes = el("ol", { class: "carnet-lignes" });
@@ -11516,8 +11680,9 @@ function rendreEntretien(v) {
   }
   function taper(txt) {
     bulle.textContent = "";
-    if (MOUV_REDUIT.matches) { bulle.textContent = txt; return; }
-    let i = 0; const id = setInterval(() => { i += 2; bulle.textContent = txt.slice(0, i); if (i >= txt.length) clearInterval(id); }, 16);
+    if (MOUV_REDUIT.matches) { clearInterval(taper.id); bulle.textContent = txt; return; }
+    clearInterval(taper.id);
+    let i = 0; const id = taper.id = setInterval(() => { i += 2; bulle.textContent = txt.slice(0, i); if (i >= txt.length) clearInterval(id); }, 16);
   }
   async function valider(x, valeur) {
     if (ecritEnCours) return;
@@ -11528,6 +11693,12 @@ function rendreEntretien(v) {
     dessinerCarnet(x.k); vibrer(8);
     await ecrire();
     ecritEnCours = false; zone.classList.remove("attente");
+    if (x.k === "nat" && !o.sacFait) {
+      ecritEnCours = true;
+      await sceneVoleur({ perso, svg, taper, zonePerso, zone, poseCarnet: POSE_C });
+      o.sacFait = true; ETAT.profil.sacDate = Date.now(); sauver();
+      ecritEnCours = false;
+    }
     aller(suivante(QUESTIONS_J.indexOf(x)));
   }
   function aller(i, enArriere) {
@@ -11540,7 +11711,7 @@ function rendreEntretien(v) {
     zone.textContent = ""; erreur.textContent = "";
     prog.firstChild.style.width = "100%";
     ecran.querySelector(".ent-compte").textContent = "✓";
-    taper(`C'est noté ${d.prenom || ""} ! Ta fiche est prête. Bienvenue dans Ma carrière !`.replace("  ", " "));
+    taper(`C'est noté ${d.prenom || ""} ! Ta fiche est prête. Maintenant, entraîne-toi pour ouvrir le sac et débloquer ta carte joueur !`.replace("  ", " "));
     perso.jouer([{ t: 260, bu1: -160, ba1: -20, bu2: -150, ba2: -10, h: -10, y: -14, e: "out" }, { t: 520, y: 0, e: "in" }, { t: 900, ...POSE_C, h: 0 }]);
     carnet.classList.add("fini");
     zone.append(el("button", { class: "ent-valider", type: "button", onclick: terminerOnboarding }, "COMMENCER"));
@@ -11666,6 +11837,169 @@ function personnageAccueil() {
   zone.addEventListener("click", jongler);
   zone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jongler(); } });
   return zone;
+}
+
+
+// =====================================================================
+//  LE SAC DE LA CARTE : la carte joueur se débloque en s'entraînant
+//  Pendant la création du profil, le petit joueur se déguise en voleur
+//  et rapporte un gros sac. Dedans : la carte joueur, les couleurs du
+//  pays, l'écusson du club et la photo. Chaque entraînement fait après
+//  avoir reçu le sac rapproche du déblocage suivant.
+// =====================================================================
+const SAC = [["carte", 1, "Ta carte joueur"], ["pays", 2, "Les couleurs de ton pays"], ["club", 3, "L'écusson de ton club"], ["photo", 4, "Ta photo sur la carte"]];
+const COULEURS_PAYS = {
+  "France": ["#1d4fb8", "#ffffff", "#e2333f"], "Maroc": ["#c1272d", "#0b6b3a", "#c1272d"], "Algérie": ["#0b6b3a", "#ffffff", "#d21034"],
+  "Tunisie": ["#e70013", "#ffffff", "#e70013"], "Sénégal": ["#00853f", "#fdef42", "#e31b23"], "Mali": ["#14b53a", "#fcd116", "#ce1126"],
+  "Côte d'Ivoire": ["#f77f00", "#ffffff", "#009e60"], "Cameroun": ["#007a5e", "#ce1126", "#fcd116"], "Portugal": ["#046a38", "#da291c", "#ffe900"],
+  "Espagne": ["#aa151b", "#f1bf00", "#aa151b"], "Italie": ["#009246", "#ffffff", "#ce2b37"], "Belgique": ["#1a1a1a", "#fae042", "#ed2939"],
+  "Suisse": ["#d52b1e", "#ffffff", "#d52b1e"], "Turquie": ["#e30a17", "#ffffff", "#e30a17"], "Allemagne": ["#1a1a1a", "#dd0000", "#ffce00"],
+  "Angleterre": ["#ffffff", "#cf142b", "#ffffff"], "Brésil": ["#009c3b", "#ffdf00", "#002776"], "Argentine": ["#74acdf", "#ffffff", "#74acdf"],
+  "Pays-Bas": ["#ae1c28", "#ffffff", "#21468b"], "Comores": ["#3a75c4", "#ffc61e", "#ce1126"], "Guinée": ["#ce1126", "#fcd116", "#009460"]
+};
+const paysCle = nom => { if (!nom) return null; const n = nom.trim().toLowerCase(); return Object.keys(COULEURS_PAYS).find(k => k.toLowerCase() === n) || null; };
+function seancesSac() {
+  const p = ETAT.profil;
+  if (!p.sacDate) { p.sacDate = Date.now(); try { sauver(); } catch (e) {} }
+  return (ETAT.entrainement.seances || []).filter(s => (+s.debut || 0) >= p.sacDate - 60000).length;
+}
+function etatSac() { const n = seancesSac(), o = { n }; SAC.forEach(([k, m]) => { o[k] = n >= m; }); return o; }
+
+// ---------- Carte joueur (verrouillée, couleurs du pays, écusson) ----------
+function carteJoueurNote(N, opts = {}) {
+  const p = ETAT.profil, st = etatSac(), petite = !!opts.petite;
+  if (!st.carte) {
+    return el("div", { class: `fut fut-verrou${petite ? " petite" : ""}`, role: "img", "aria-label": "Carte joueur encore dans le sac : fais un entraînement pour la débloquer" },
+      el("div", { class: "fut-cadenas", "aria-hidden": "true", text: "🔒" }),
+      el("b", { class: "fut-verrou-titre", text: petite ? "?" : "Ta carte est dans le sac" }),
+      petite ? null : el("span", { class: "fut-verrou-txt", text: "Fais 1 entraînement pour la sortir" }));
+  }
+  const pal = st.pays ? COULEURS_PAYS[paysCle(p.nat)] || null : null;
+  const niv = niveauCarte(N.ovr);
+  const photo = st.photo && p.photo && !p.carteSansPhoto ? srcPhoto(p.photo, true) : null;
+  const ecu = st.club && p.ecusson ? p.ecusson : null;
+  const style = pal ? `--p1:${pal[0]};--p2:${pal[1]};--p3:${pal[2]}` : "";
+  return el("div", { class: `fut ${pal ? "fut-pays" : "fut-" + niv}${petite ? " petite" : ""}`, style, role: "img", "aria-label": `Carte joueur${N.ovr != null ? ", note générale " + N.ovr : ""}${pal ? ", couleurs " + p.nat : ""}${ecu ? ", avec l'écusson du club" : ""}` },
+    el("div", { class: "fut-haut" },
+      el("div", { class: "fut-ovr" }, el("b", { text: N.ovr != null ? String(N.ovr) : "–" }), el("span", { text: posteCourt(p.poste) }),
+        pal ? el("span", { class: "fut-drapeau", "aria-hidden": "true" }) : null,
+        ecu ? el("img", { class: "fut-ecusson", src: ecu, alt: "" }) : null),
+      el("div", { class: "fut-photo" }, photo ? el("img", { src: photo, alt: "" }) : el("span", { text: (p.prenom || "?").slice(0, 1).toUpperCase() }))),
+    el("div", { class: "fut-bas" },
+      el("div", { class: "fut-nom", text: (p.nom || p.prenom || "Mon joueur").toUpperCase() }),
+      el("div", { class: "fut-attrs" }, ATTRS.map(([k, ab]) => el("div", {}, el("b", { text: N.attrs[k] != null ? String(N.attrs[k]) : "–" }), el("span", { text: ab }))))));
+}
+function texteSac(st = etatSac()) {
+  const prochain = SAC.find(([k]) => !st[k]);
+  if (!prochain) return "Ta carte est complète !";
+  const reste = prochain[1] - st.n;
+  return `${prochain[2]} : encore ${reste} entraînement${reste > 1 ? "s" : ""}`;
+}
+// Bloc « Le sac » (page Note générale)
+function blocSac() {
+  const st = etatSac(), faits = SAC.filter(([k]) => st[k]).length;
+  const box = carte(null, el("div", { class: "carte-tete" }, el("h2", { text: "Le sac de ta carte" }), el("span", { class: "puce", text: `${faits}/${SAC.length}` })));
+  box.append(el("div", { class: "sac-jauge", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(SAC.length), "aria-valuenow": String(faits) }, el("span", { style: `width:${Math.round(Math.min(st.n, 4) / 4 * 100)}%` })),
+    el("ul", { class: "sac-liste" }, SAC.map(([k, m, lab]) => el("li", { class: st[k] ? "ok" : "" },
+      el("span", { class: "sac-pastille", "aria-hidden": "true", text: st[k] ? "✓" : String(m) }),
+      el("span", { class: "sac-txt" }, el("b", { text: lab }), el("span", { text: st[k] ? "Débloqué" : `Après ${m} entraînement${m > 1 ? "s" : ""} (${Math.min(st.n, m)}/${m})` }))))),
+    el("p", { class: "aide", text: "Chaque séance d'entraînement enregistrée compte : séance guidée, programme, exercice ou bilan de tests." }),
+    el("div", { class: "rangee" },
+      st.carte ? bouton("Personnaliser ma carte", ficheCarte, "mini") : null,
+      bouton("S'entraîner", () => allerVue("entrainement"), st.carte ? "mini gris" : "mini")));
+  return box;
+}
+// ---------- Personnaliser la carte ----------
+function ficheCarte() {
+  feuille("Ma carte", (corps, f) => {
+    const p = ETAT.profil, st = etatSac();
+    const verrou = (m, lab) => el("p", { class: "sac-verrou" }, el("span", { "aria-hidden": "true", text: "🔒 " }), `${lab} : débloqué après ${m} entraînements (${Math.min(st.n, m)}/${m}).`);
+    corps.append(el("section", { class: "carte lg note-tete" }, carteJoueurNote(noteGenerale())));
+    // pays
+    const sPays = carte("Pays");
+    if (st.pays) {
+      const box = el("div", { class: "chips-choix" });
+      [...new Set([...PAYS, ...Object.keys(COULEURS_PAYS)])].forEach(nom => box.append(el("button", { class: "chip", type: "button", "aria-pressed": String(paysCle(p.nat) === nom), onclick: () => { p.nat = nom; sauver(); f.refaire(); } }, nom)));
+      sPays.append(el("p", { class: "aide", text: p.nat && !paysCle(p.nat) ? `Je n'ai pas encore les couleurs de « ${p.nat} » : choisis-en un dans la liste, ou garde la carte classique.` : "La carte prend les couleurs du drapeau." }), box);
+    } else sPays.append(verrou(2, "Les couleurs de ton pays"));
+    // écusson
+    const sClub = carte("Écusson du club");
+    if (st.club) {
+      const input = el("input", { type: "file", accept: "image/*", class: "fichier-cache", id: "ecusson-fichier", tabindex: "-1" });
+      input.addEventListener("change", async () => { const fi = input.files[0]; input.value = ""; if (!fi) return; try { p.ecusson = await petiteImage(fi, 160); sauver(); toast("Écusson ajouté ✅"); f.refaire(); } catch (e) { toast("Impossible de lire cette image"); } });
+      sClub.append(el("p", { class: "aide", text: `Prends en photo l'écusson de ${p.club || "ton club"} (sur ton maillot, un sac ou une affiche) ou choisis une image. Il reste sur ton téléphone.` }),
+        el("div", { class: "rangee" }, p.ecusson ? el("img", { class: "ecusson-apercu", src: p.ecusson, alt: "Écusson du club" }) : null,
+          el("label", { class: "mini", for: "ecusson-fichier", role: "button", tabindex: "0" }, p.ecusson ? "Changer l'écusson" : "📸 Mettre l'écusson"),
+          p.ecusson ? bouton("Retirer", () => { delete p.ecusson; sauver(); f.refaire(); }, "lien") : null), input);
+    } else sClub.append(verrou(3, "L'écusson de ton club"));
+    // photo
+    const sPhoto = carte("Photo");
+    if (st.photo) {
+      if (!p.photo) sPhoto.append(el("p", { class: "aide", text: "Ajoute ta photo dans « Ma fiche » pour la voir sur ta carte." }), bouton("Ma fiche", () => { f.fermer(); editerProfil(); }, "mini gris"));
+      else { const c = el("input", { type: "checkbox", id: "carte-photo" }); c.checked = !p.carteSansPhoto; c.addEventListener("change", () => { p.carteSansPhoto = !c.checked; sauver(); f.refaire(); }); sPhoto.append(el("label", { class: "coche-ligne", for: "carte-photo" }, c, " Afficher ma photo sur la carte")); }
+    } else sPhoto.append(verrou(4, "Ta photo sur la carte"));
+    corps.append(sPays, sClub, sPhoto);
+  });
+}
+// Annonce quand un entraînement débloque quelque chose
+function annoncerDeblocage(item) {
+  const [k, m, lab] = item;
+  feuille("Le sac s'ouvre !", (corps, f) => {
+    const svg = Bonhomme.mk("svg", { viewBox: "0 0 160 110", class: "sac-svg", "aria-hidden": "true" });
+    const s = Bonhomme.sacSol(svg, 80, 104, 1.5);
+    corps.append(el("section", { class: "carte lg note-tete" }, svg, el("h2", { class: "centre", text: `Débloqué : ${lab} !` }),
+      k === "carte" ? carteJoueurNote(noteGenerale()) : null,
+      el("p", { class: "aide centre", text: texteSac() })),
+      bouton(k === "carte" ? "Voir ma carte" : "Personnaliser ma carte", () => { f.fermer(); if (k === "carte") ouvrirSection("note"); else ficheCarte(); }, "btn btn-total lg"));
+    if (!MOUV_REDUIT.matches) { const c = s.querySelector(".sacsol-corps"); c.style.transformBox = "fill-box"; c.style.transformOrigin = "50% 100%"; c.animate([{ transform: "rotate(0)" }, { transform: "rotate(-8deg)" }, { transform: "rotate(7deg)" }, { transform: "rotate(-4deg)" }, { transform: "rotate(0)" }], { duration: 700, iterations: 2 }); }
+  });
+  if (!MOUV_REDUIT.matches) setTimeout(() => confettis(), 300);
+}
+
+// ---------- Scène du voleur (création du profil) ----------
+const pause = ms => new Promise(r => setTimeout(r, MOUV_REDUIT.matches ? Math.min(ms, 200) : ms));
+function pouf(zone) { if (!MOUV_REDUIT.matches && zone.animate) zone.animate([{ filter: "brightness(1)", transform: "scale(1)" }, { filter: "brightness(2.6)", transform: "scale(1.06)" }, { filter: "brightness(1)", transform: "scale(1)" }], { duration: 320, easing: "ease-out" }); }
+function marche(perso, de, a, duree, haut, pas = 6, lourd = false) {
+  const imgs = [];
+  for (let i = 1; i <= pas; i++) {
+    const p = i / pas, impair = i % 2;
+    imgs.push({ t: duree * p, x: de + (a - de) * p, y: lourd ? (impair ? 2 : -1) : (impair ? -2 : 0), ...haut,
+      ju1: impair ? 24 : -20, jt1: impair ? 10 : 34, ju2: impair ? -20 : 24, jt2: impair ? 34 : 10, e: "lin" });
+  }
+  perso.poser({ x: de });
+  return perso.jouer(imgs);
+}
+async function sceneVoleur({ perso, svg, taper, zonePerso, zone, poseCarnet }) {
+  const P = Bonhomme.POSE0, R = perso.racine;
+  zone.textContent = "";
+  taper("Attends… j'ai une idée pour ta carte joueur.");
+  await pause(1300);
+  pouf(zonePerso); R.classList.add("voleur", "sac-vide");
+  await perso.jouer([{ t: 260, bu1: -20, ba1: -40, bu2: 6, ba2: -4, tr: 12, h: 4, ju1: -8, jt1: 24, ju2: -16, jt2: 26, y: 3, e: "out" }]);
+  taper("Chut… je reviens.");
+  await pause(500);
+  await marche(perso, 0, -160, 1400, { tr: 14, bu1: -30, ba1: -60, bu2: 6, ba2: -4, h: 4 }, 6);
+  await pause(800);
+  R.classList.remove("sac-vide"); R.classList.add("sac-plein");
+  taper("Pfiou… qu'est-ce que c'est lourd !");
+  await marche(perso, -160, 0, 2200, { tr: 26, bu1: -150, ba1: -60, bu2: -158, ba2: -55, h: 14 }, 8, true);
+  // il pose le sac par terre
+  await perso.jouer([{ t: 320, y: 6, tr: 34, ju1: -42, jt1: 72, ju2: -46, jt2: 78, bu1: -95, ba1: -25, bu2: -85, ba2: -25, h: 10, e: "out" }]);
+  R.classList.remove("sac-plein");
+  const sac = Bonhomme.sacSol(svg, 120, 183, 1.05);
+  svg.insertBefore(sac, R);
+  vibrer(35);
+  if (!MOUV_REDUIT.matches) {
+    const c = sac.querySelector(".sacsol-corps"); c.style.transformBox = "fill-box"; c.style.transformOrigin = "50% 100%";
+    c.animate([{ transform: "translateY(-14px) scale(1, 1.05)" }, { transform: "translateY(0) scale(1.12, .82)" }, { transform: "scale(.96, 1.05)" }, { transform: "none" }], { duration: 480, easing: "ease-out" });
+    zonePerso.animate([{ transform: "translateY(0)" }, { transform: "translateY(3px)" }, { transform: "translateY(-1px)" }, { transform: "none" }], { duration: 260, delay: 120 });
+  }
+  await perso.jouer([{ t: 380, y: 0, tr: 0, ju1: P.ju1, jt1: P.jt1, ju2: P.ju2, jt2: P.jt2, bu1: P.bu1, ba1: P.ba1, bu2: -150, ba2: -110, h: 0, e: "out" }, { t: 700, bu2: P.bu2, ba2: P.ba2 }]);
+  await pause(250);
+  pouf(zonePerso); R.classList.remove("voleur");
+  await perso.jouer([{ t: 300, ...poseCarnet }]);
+  taper("Voilà ! Dans ce sac il y a ta carte joueur, les couleurs de ton pays et l'écusson de ton club. Pour les sortir, il faudra t'entraîner : chaque entraînement ouvre un peu plus le sac !");
+  await new Promise(res => zone.append(el("button", { class: "ent-valider", type: "button", onclick: res }, "OK, J'AI COMPRIS")));
 }
 
 // =====================================================================
