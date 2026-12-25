@@ -15,7 +15,7 @@
 </head>
 <body>
 <title>Ma carrière</title>
-<meta name="claude:search" content="Appli pour jeune footballeur qui veut progresser : matchs, buts, statistiques, entraînements, jours d'entraînement et de match, retour après chaque séance avec 6 notes selon le poste, situations de match du jour, missions, série de jours et carte joueur aux couleurs du pays avec une nouvelle carte à gagner chaque semaine. Un petit joueur dessiné fait une retournée au démarrage et crée le profil avec un bloc-notes. Couleurs bleu et noir, formes arrondies. Sur le site, connexion avec un compte Google pour retrouver sa carrière sur tous ses téléphones.">
+<meta name="claude:search" content="Appli pour jeune footballeur qui veut progresser : matchs, buts, statistiques, entraînements, jours d'entraînement et de match, retour après chaque séance avec 6 notes selon le poste, situations de match du jour, missions, série de jours et carte joueur aux couleurs du pays avec une nouvelle carte à gagner chaque semaine. Un petit joueur dessiné fait une retournée au démarrage et crée le profil avec un bloc-notes. Couleurs bleu et noir, formes arrondies. Sur le site, connexion avec un compte Google pour retrouver sa carrière sur tous ses téléphones. Fil vertical de photos de foot entre amis ajoutés par code, avec likes.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: Liquid Glass — couches de verre sur un fond vivant, onglets en haut, une colonne */
@@ -1617,6 +1617,7 @@ h2 { letter-spacing: -.012em; }
   <!-- ============ PLUS ============ -->
   <section class="vue" id="v-plus" aria-label="Mon profil" hidden></section>
   <section class="vue" id="v-competitions" aria-label="Compétitions" hidden></section>
+  <section class="vue" id="v-fil" aria-label="Le fil" hidden></section>
   <section class="vue" id="v-equipe-j" aria-label="Mon équipe" hidden></section>
 
   <!-- ============ SECTIONS DU MENU ============ -->
@@ -2097,6 +2098,33 @@ html[data-style] body .rappel-jour .mini { align-self: flex-start; background: #
 <style>
 .accueil-stats, .profil-equipe { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
 .titre-stats { font-size: 1.45rem; margin: 6px 2px 0; }
+</style>
+<style>
+/* ----- Le fil vertical ----- */
+.fil-tete h1 { font-size: 1.9rem; }
+.fil-zone { display: flex; flex-direction: column; gap: 12px; }
+.fil-flux { height: calc(100dvh - 210px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 380px; overflow-y: auto; scroll-snap-type: y mandatory; border-radius: 26px; overscroll-behavior: contain; scrollbar-width: none; background: #0b0b0b; }
+.fil-flux::-webkit-scrollbar { display: none; }
+.fil-post { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: #0b0b0b; }
+.fil-post img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-select: none; }
+.fil-bas { position: absolute; left: 0; right: 64px; bottom: 0; padding: 60px 16px 18px; color: #fff; background: linear-gradient(transparent, rgb(0 0 0 / .65)); border-radius: 0 0 0 26px; }
+.fil-bas b { font-size: 1rem; } .fil-bas p { margin: 4px 0 0; font-size: .95rem; line-height: 1.3; } .fil-date { font-size: .75rem; opacity: .75; }
+.fil-actions { position: absolute; right: 10px; bottom: 22px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.fil-coeur, .fil-plus { appearance: none; border: 0; background: rgb(0 0 0 / .35); color: #fff; width: 52px; border-radius: 999px; cursor: pointer; display: flex; flex-direction: column; align-items: center; padding: 8px 0; font: 800 .8rem system-ui; }
+.fil-coeur .c-ico { font-size: 1.6rem; line-height: 1; filter: grayscale(1) brightness(2); }
+.fil-coeur.on .c-ico { filter: none; color: #ff2d55; animation: coeur .35s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes coeur { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+.fil-plus { height: 40px; justify-content: center; font-size: 1rem; letter-spacing: 1px; }
+.fil-boom { position: absolute; left: 50%; top: 45%; font-size: 6rem; color: #ff2d55; opacity: 0; transform: translate(-50%, -50%) scale(.4); pointer-events: none; text-shadow: 0 4px 20px rgb(0 0 0 / .4); }
+.fil-boom.go { animation: boom .8s ease-out; }
+@keyframes boom { 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -60%) scale(1); } }
+.fil-demandes { appearance: none; border: 0; border-radius: 16px; padding: 12px 14px; background: #0b0b0b; color: #fff; font: 800 .95rem system-ui; text-align: left; cursor: pointer; }
+.code-ami { align-items: center; text-align: center; }
+.code-gros { font: 900 2.6rem var(--num); letter-spacing: .18em; }
+.fil-apercu { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.fil-apercu img { width: 100%; max-height: 50vh; object-fit: cover; border-radius: 22px; }
+.fil-choisir { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 4 / 5; max-height: 46vh; border-radius: 22px; border: 2.5px dashed var(--border, #bbb); font: 800 1.05rem system-ui; cursor: pointer; color: var(--fg); background: var(--surface2, rgb(0 0 0 / .04)); }
+@media (prefers-reduced-motion: reduce) { .fil-boom.go, .fil-coeur.on .c-ico { animation: none; } }
 </style>
 <script>
 
@@ -3931,7 +3959,7 @@ function editerSaison(k) {
 //  Écrans principaux : Accueil, Compteur, Matchs, Stats, Plus
 // =====================================================================
 let vueCourante = "accueil", sectionCourante = null, saisonVue = null, SegCapsule = null;
-const ORDRE_VUES = { bienvenue: 0, accueil: 0, compteur: 0.5, matchs: 1, stats: 2, competitions: 3, "equipe-j": 4, plus: 5, section: 6, coupes: 6, ligue: 6,
+const ORDRE_VUES = { bienvenue: 0, accueil: 0, compteur: 0.5, matchs: 1, fil: 1.5, stats: 2, competitions: 3, "equipe-j": 4, plus: 5, section: 6, coupes: 6, ligue: 6,
   entrainement: 6, travail: 6, calendrier: 6, messages: 6, bibliotheque: 6, "c-accueil": 0, "c-equipe": 1, "c-seances": 2, "c-cahier": 3, "c-messages": 4 };
 // Vues ouvertes depuis un onglet (la capsule reste sur l'onglet d'où l'on vient)
 const VUES_LIBRES = new Set(["entrainement", "travail", "calendrier", "messages", "bibliotheque"]);
@@ -5970,6 +5998,7 @@ const NAV = {
   PLAYER: [
     ["accueil", "Accueil", '<path fill="currentColor" d="M12 3.2 2.6 11a1 1 0 0 0 1.3 1.5l.9-.8V20a1.5 1.5 0 0 0 1.5 1.5H9.5V15h5v6.5h3.2A1.5 1.5 0 0 0 19.2 20v-8.3l.9.8A1 1 0 0 0 21.4 11Z"/>'],
     ["matchs", "Matchs", '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="m12 7.2 3.4 2.5-1.3 4h-4.2l-1.3-4Z"/><path stroke="currentColor" stroke-width="1.6" fill="none" d="M12 3v4.2M15.4 9.7l4.1-1.4M14.1 13.7l2.6 3.6M9.9 13.7l-2.6 3.6M8.6 9.7 4.5 8.3"/>'],
+    ["fil", "Fil", '<rect fill="currentColor" x="5" y="2.5" width="14" height="19" rx="3.5" opacity=".3"/><path fill="currentColor" d="M10 8.3v7.4c0 .6.7 1 1.2.7l5.6-3.7a.8.8 0 0 0 0-1.4l-5.6-3.7c-.5-.3-1.2 0-1.2.7Z"/>'],
     ["competitions", "Compét.", '<path fill="currentColor" d="M7 3h10v2h3v2.5a4.5 4.5 0 0 1-4.1 4.5A5 5 0 0 1 13 14.8V18h3.5v3h-9v-3H11v-3.2A5 5 0 0 1 8.1 12 4.5 4.5 0 0 1 4 7.5V5h3Zm-1 4v.5a2.5 2.5 0 0 0 1.4 2.2A7 7 0 0 1 7 7Zm12 0h-1a7 7 0 0 1-.4 2.7A2.5 2.5 0 0 0 18 7.5Z"/>'],
     ["plus", "Profil", '<circle fill="currentColor" cx="12" cy="8" r="4.2"/><path fill="currentColor" d="M3.8 20.2c0-4.3 3.7-7.2 8.2-7.2s8.2 2.9 8.2 7.2v.8H3.8Z"/>']
   ],
@@ -7644,7 +7673,7 @@ Object.assign(VUES_EXTRA, {
   messages: rendreMessages, bibliotheque: rendreBibliotheque,
   "c-accueil": rendreCoachAccueil, "c-equipe": rendreCoachEquipe, "c-seances": rendreCoachSeances,
   "c-cahier": rendreCoachCahier, "c-messages": rendreMessages,
-  competitions: rendreCompetitions, "equipe-j": rendreEquipeJoueur
+  competitions: rendreCompetitions, "equipe-j": rendreEquipeJoueur, fil: rendreFil
 });
 
 // =====================================================================
@@ -12514,13 +12543,209 @@ const Compte = (() => {
     z.append(el("p", { class: "onb-sous", text: "Tu as déjà un compte ?" }), boutonGoogle());
     return z;
   }
-  return { demarrer, planifier, envoyer, carteCompte, blocBienvenue, get actif() { return actif; }, get connecte() { return !!session; } };
+  return { demarrer, planifier, envoyer, carteCompte, blocBienvenue, get actif() { return actif; }, get connecte() { return !!session; }, get client() { return sb; }, get utilisateur() { return session && session.user; } };
 })();
 
 // chaque sauvegarde part aussi vers le compte (si connecté)
 const sauverSansCompte = sauver;
 sauver = function () { const res = sauverSansCompte.apply(this, arguments); try { Compte.planifier(); } catch (e) {} return res; };
 if (Compte.actif) addEventListener("load", () => setTimeout(() => Compte.demarrer(), 300));
+
+
+// =====================================================================
+//  LE FIL : photos de foot qu'on fait défiler à la verticale + amis
+//  • Amis ajoutés seulement avec leur code ami (montré en vrai, comme un
+//    Snapcode) : pas de recherche d'inconnus, pas de messages privés.
+//  • Un post n'est visible que par son auteur et ses amis acceptés
+//    (règles de la base Supabase : RLS + fonction est_ami).
+//  • Likes (cœur, double-tap), signaler, masquer, retirer un ami.
+//  Disponible sur le site, connecté avec Google.
+// =====================================================================
+const Fil = (() => {
+  let moi = null, posts = [], aimes = new Set(), urls = {}, chargement = false, erreur = "", amis = { ok: [], recues: [], envoyees: [] };
+  const masques = (() => { try { return new Set(JSON.parse(localStorage.getItem("fil-masques") || "[]")); } catch (e) { return new Set(); } })();
+  const garderMasques = () => { try { localStorage.setItem("fil-masques", JSON.stringify([...masques])); } catch (e) {} };
+  const sb = () => Compte.client, uid = () => Compte.utilisateur && Compte.utilisateur.id;
+  const LETTRES = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const nouveauCode = () => Array.from({ length: 6 }, () => LETTRES[Math.floor(Math.random() * LETTRES.length)]).join("");
+  async function monProfil() {
+    if (moi) return moi;
+    const { data, error } = await sb().from("profils_publics").select("user_id, pseudo, code_ami").eq("user_id", uid()).maybeSingle();
+    if (error) throw error;
+    moi = data;
+    return moi;
+  }
+  async function creerProfil(pseudo) {
+    for (let i = 0; i < 5; i++) {
+      const { data, error } = await sb().from("profils_publics").insert({ user_id: uid(), pseudo, code_ami: nouveauCode() }).select().single();
+      if (!error) { moi = data; return moi; }
+      if (!/duplicate|unique/i.test(error.message)) throw error;
+    }
+    throw new Error("code");
+  }
+  async function chargerAmis() {
+    const { data, error } = await sb().from("amis").select("a, b, statut, pa:profils_publics!amis_a_fkey(pseudo), pb:profils_publics!amis_b_fkey(pseudo)");
+    if (error) throw error;
+    const me = uid();
+    amis = { ok: [], recues: [], envoyees: [] };
+    (data || []).forEach(l => {
+      const autre = l.a === me ? { id: l.b, pseudo: l.pb && l.pb.pseudo } : { id: l.a, pseudo: l.pa && l.pa.pseudo };
+      if (l.statut === "ok") amis.ok.push(autre);
+      else if (l.b === me) amis.recues.push(autre);
+      else amis.envoyees.push(autre);
+    });
+    return amis;
+  }
+  async function chargerPosts() {
+    const { data, error } = await sb().from("posts").select("id, user_id, image, legende, created_at, profils_publics(pseudo), likes(count)").order("created_at", { ascending: false }).limit(40);
+    if (error) throw error;
+    posts = (data || []).filter(p => !masques.has(p.id));
+    const ids = posts.map(p => p.id);
+    aimes = new Set();
+    if (ids.length) {
+      const { data: l } = await sb().from("likes").select("post_id").eq("user_id", uid()).in("post_id", ids);
+      (l || []).forEach(x => aimes.add(x.post_id));
+      const chemins = posts.map(p => p.image).filter(c => !urls[c]);
+      if (chemins.length) {
+        const { data: s } = await sb().storage.from("posts").createSignedUrls(chemins, 3600);
+        (s || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; });
+      }
+    }
+  }
+  // ---------- écran ----------
+  async function rendre(v) {
+    v.textContent = "";
+    const tete = el("header", { class: "top fil-tete" }, el("h1", { text: "Le fil" }), el("div", { class: "rangee sans-retour" },
+      bouton("👥 Amis", ouvrirAmis, "mini gris"), bouton("＋ Publier", publier, "mini")));
+    v.append(tete);
+    if (!Compte.actif) { v.append(carte(null, el("p", { text: "Le fil marche sur ton site Ma carrière, connecté avec ton compte Google : c'est là que tes amis peuvent voir tes photos." }), el("p", { class: "aide", text: "Ouvre ton site, puis Profil › Réglages › Mon compte." }))); tete.querySelector(".rangee").remove(); return; }
+    if (!Compte.connecte) { v.append(carte(null, el("p", { text: "Connecte-toi avec Google pour voir les photos de tes amis et publier les tiennes." }), bouton("Se connecter", () => ouvrirSection("reglages"), "mini"))); tete.querySelector(".rangee").remove(); return; }
+    const zone = el("div", { class: "fil-zone" }, el("p", { class: "aide centre", text: "Chargement…" }));
+    v.append(zone);
+    try {
+      if (!(await monProfil())) { zone.textContent = ""; zone.append(cartePseudo()); tete.querySelector(".rangee").remove(); return; }
+      await Promise.all([chargerPosts(), chargerAmis()]);
+    } catch (e) { zone.textContent = ""; zone.append(carte(null, el("p", { text: "Le fil n'est pas encore prêt." }), el("p", { class: "aide", text: /relation|does not exist|schema cache/i.test(e.message || "") ? "Il manque les tables du fil dans Supabase : lance le texte SQL du fil dans le SQL Editor." : "Erreur : " + (e.message || e) }), bouton("Réessayer", () => rendre(v), "mini gris"))); return; }
+    zone.textContent = "";
+    if (amis.recues.length) zone.append(el("button", { class: "fil-demandes", type: "button", onclick: ouvrirAmis }, `${amis.recues.length} demande${amis.recues.length > 1 ? "s" : ""} d'ami à accepter ›`));
+    if (!posts.length) {
+      zone.append(carte(null, el("h3", { text: amis.ok.length ? "Pas encore de photo" : "Ajoute tes amis" }),
+        el("p", { class: "aide", text: amis.ok.length ? "Publie la première photo de foot : ton but, ta carte joueur, ton terrain…" : `Ton code ami : ${moi.code_ami}. Montre-le à tes amis quand vous êtes ensemble, ou entre le leur dans « Amis ».` }),
+        el("div", { class: "rangee" }, bouton("Ajouter un ami", ouvrirAmis, "mini"), bouton("Publier une photo", publier, "mini gris"))));
+      return;
+    }
+    const flux = el("div", { class: "fil-flux", tabindex: "0", "aria-label": "Photos de tes amis, fais défiler vers le haut" });
+    posts.forEach(p => flux.append(cartePost(p)));
+    zone.append(flux);
+    flux.addEventListener("keydown", e => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); flux.scrollBy({ top: (e.key === "ArrowDown" ? 1 : -1) * flux.clientHeight, behavior: "smooth" }); } });
+  }
+  function cartePost(p) {
+    const nb = (p.likes && p.likes[0] && p.likes[0].count) || 0;
+    const coeur = el("button", { class: "fil-coeur" + (aimes.has(p.id) ? " on" : ""), type: "button", "aria-pressed": String(aimes.has(p.id)), "aria-label": "J'aime" }, el("span", { class: "c-ico", text: "❤" }), el("span", { class: "c-nb", text: String(nb) }));
+    const img = el("img", { src: urls[p.image] || "", alt: p.legende ? `Photo : ${p.legende}` : "Photo de foot", loading: "lazy", draggable: "false" });
+    const boom = el("span", { class: "fil-boom", "aria-hidden": "true", text: "❤" });
+    const art = el("article", { class: "fil-post" }, img, boom,
+      el("div", { class: "fil-bas" }, el("b", { text: "@" + ((p.profils_publics && p.profils_publics.pseudo) || "joueur") }), p.legende ? el("p", { text: p.legende }) : null, el("span", { class: "fil-date", text: depuis(p.created_at) })),
+      el("div", { class: "fil-actions" }, coeur, el("button", { class: "fil-plus", type: "button", "aria-label": "Plus d'options", onclick: () => options(p, art) }, "•••")));
+    const aimer = async (forcer) => {
+      const deja = aimes.has(p.id);
+      if (forcer && deja) return;
+      const n = +coeur.querySelector(".c-nb").textContent;
+      if (deja) { aimes.delete(p.id); coeur.classList.remove("on"); coeur.setAttribute("aria-pressed", "false"); coeur.querySelector(".c-nb").textContent = String(Math.max(0, n - 1)); await sb().from("likes").delete().eq("post_id", p.id).eq("user_id", uid()); }
+      else { aimes.add(p.id); coeur.classList.add("on"); coeur.setAttribute("aria-pressed", "true"); coeur.querySelector(".c-nb").textContent = String(n + 1); vibrer(10); await sb().from("likes").insert({ post_id: p.id, user_id: uid() }); }
+    };
+    coeur.addEventListener("click", () => aimer(false));
+    let dernier = 0;
+    img.addEventListener("click", () => { const t = Date.now(); if (t - dernier < 320) { aimer(true); boom.classList.remove("go"); void boom.offsetWidth; boom.classList.add("go"); } dernier = t; });
+    return art;
+  }
+  const depuis = iso => { const s = (Date.now() - new Date(iso).getTime()) / 1000; return s < 3600 ? `il y a ${Math.max(1, Math.round(s / 60))} min` : s < 86400 ? `il y a ${Math.round(s / 3600)} h` : `il y a ${Math.round(s / 86400)} j`; };
+  function options(p, art) {
+    const mien = p.user_id === uid();
+    feuille("Options", (corps, f) => {
+      if (mien) corps.append(bouton("Supprimer ma photo", () => confirmer("Supprimer cette photo du fil ?", async () => { await sb().from("posts").delete().eq("id", p.id); await sb().storage.from("posts").remove([p.image]); art.remove(); f.fermer(); toast("Photo supprimée"); }), "btn btn-total lg"));
+      else corps.append(
+        bouton("Masquer cette photo", () => { masques.add(p.id); garderMasques(); art.remove(); f.fermer(); toast("Photo masquée"); }, "btn btn-total lg"),
+        bouton("Signaler (choquant, méchant, pas du foot…)", async () => { await sb().from("signalements").insert({ post_id: p.id, user_id: uid() }); masques.add(p.id); garderMasques(); art.remove(); f.fermer(); toast("Merci, photo signalée et masquée. Parles-en aussi à un adulte si ça t'a mis mal à l'aise."); }, "mini gris"),
+        bouton("Retirer cet ami", () => confirmer("Retirer cet ami ? Vous ne verrez plus les photos l'un de l'autre.", async () => { await retirerAmi(p.user_id); f.fermer(); toutRafraichir(); }), "lien danger"));
+    });
+  }
+  // ---------- pseudo ----------
+  function cartePseudo() {
+    const inp = el("input", { class: "champ", id: "fil-pseudo", maxlength: "20", placeholder: "Ex. chahid10", "aria-label": "Pseudo" });
+    inp.value = (ETAT.profil.prenom || "").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 14);
+    return carte("Choisis ton pseudo", el("p", { class: "aide", text: "C'est ce que tes amis verront sur tes photos. Pas ton nom de famille, pas ton âge, pas ton adresse." }), inp,
+      bouton("C'est parti", async () => {
+        const ps = inp.value.trim().toLowerCase();
+        if (!/^[a-z0-9_.]{3,20}$/.test(ps)) { toast("3 à 20 caractères : lettres, chiffres, _ ou ."); return; }
+        try { await creerProfil(ps); toutRafraichir(); } catch (e) { toast("Impossible : " + (e.message || e)); }
+      }, "mini"));
+  }
+  // ---------- amis ----------
+  async function retirerAmi(id) { const me = uid(); await sb().from("amis").delete().or(`and(a.eq.${me},b.eq.${id}),and(a.eq.${id},b.eq.${me})`); }
+  function ouvrirAmis() {
+    feuille("Mes amis", async (corps, f) => {
+      if (!moi) { corps.append(el("p", { class: "aide", text: "Choisis d'abord ton pseudo dans le fil." })); return; }
+      corps.append(el("section", { class: "carte lg code-ami" }, el("p", { class: "label-mini", text: "Mon code ami" }), el("b", { class: "code-gros", text: moi.code_ami }),
+        el("p", { class: "aide", text: "Montre-le à tes amis quand vous êtes ensemble (au foot, à l'école). Ne le publie pas sur internet." })));
+      const inp = el("input", { class: "champ", id: "fil-code", maxlength: "6", placeholder: "Code de ton ami", "aria-label": "Code de ton ami", autocapitalize: "characters" });
+      corps.append(el("section", { class: "carte lg" }, el("h3", { text: "Ajouter un ami" }), inp, bouton("Envoyer la demande", async () => {
+        const c = inp.value.trim().toUpperCase();
+        if (!/^[A-Z0-9]{6}$/.test(c)) { toast("Le code a 6 caractères"); return; }
+        const { data, error } = await sb().rpc("trouver_par_code", { c });
+        if (error) { toast("Erreur : " + error.message); return; }
+        if (!data || !data.length) { toast("Aucun joueur avec ce code"); return; }
+        const autre = data[0];
+        const { error: e2 } = await sb().from("amis").insert({ a: uid(), b: autre.user_id, statut: "attente" });
+        if (e2) toast(/duplicate|unique/i.test(e2.message) ? "Vous êtes déjà amis ou une demande existe" : "Erreur : " + e2.message);
+        else { toast(`Demande envoyée à @${autre.pseudo}`); f.refaire(); }
+      }, "mini")));
+      try { await chargerAmis(); } catch (e) { corps.append(el("p", { class: "aide", text: "Erreur : " + (e.message || e) })); return; }
+      if (amis.recues.length) corps.append(carte("Demandes reçues", el("ul", { class: "liste" }, amis.recues.map(a => el("li", { class: "item" }, el("span", { class: "i-txt" }, el("b", { text: "@" + (a.pseudo || "joueur") }), el("span", { text: "veut être ton ami" })),
+        bouton("Accepter", async () => { await sb().from("amis").update({ statut: "ok" }).eq("a", a.id).eq("b", uid()); toast("Vous êtes amis !"); f.refaire(); toutRafraichir(); }, "mini"),
+        bouton("Refuser", async () => { await retirerAmi(a.id); f.refaire(); }, "mini gris"))))));
+      corps.append(carte(`Mes amis (${amis.ok.length})`, amis.ok.length ? el("ul", { class: "liste" }, amis.ok.map(a => el("li", { class: "item" }, el("span", { class: "i-txt" }, el("b", { text: "@" + (a.pseudo || "joueur") })),
+        bouton("Retirer", () => confirmer(`Retirer @${a.pseudo} de tes amis ?`, async () => { await retirerAmi(a.id); f.refaire(); toutRafraichir(); }), "lien danger")))) : el("p", { class: "vide", text: "Pas encore d'amis : échange vos codes." })));
+      if (amis.envoyees.length) corps.append(el("p", { class: "aide", text: `En attente : ${amis.envoyees.map(a => "@" + (a.pseudo || "joueur")).join(", ")}` }));
+    });
+  }
+  // ---------- publier ----------
+  function publier() {
+    if (!Compte.connecte || !moi) { toast("Connecte-toi et choisis ton pseudo d'abord"); return; }
+    let fichier = null;
+    feuille("Publier une photo", (corps, f) => {
+      const input = el("input", { type: "file", accept: "image/*", class: "fichier-cache", id: "fil-photo", tabindex: "-1" });
+      const apercu = el("div", { class: "fil-apercu" }, el("label", { for: "fil-photo", class: "fil-choisir", role: "button", tabindex: "0" }, "📸 Choisir une photo"));
+      input.addEventListener("change", () => { fichier = input.files[0] || null; if (fichier) { apercu.textContent = ""; apercu.append(el("img", { src: URL.createObjectURL(fichier), alt: "Aperçu" }), el("label", { for: "fil-photo", class: "lien", role: "button", tabindex: "0" }, "Changer")); } });
+      const leg = el("input", { class: "champ", id: "fil-legende", maxlength: "120", placeholder: "Légende (ex. Mon but de la tête !)", "aria-label": "Légende" });
+      corps.append(input, apercu, leg,
+        el("p", { class: "aide", text: "Seuls tes amis verront cette photo. Ne publie pas de photo d'une autre personne sans son accord, ni ton adresse ou ton école." }),
+        bouton("Publier pour mes amis", async () => {
+          if (!fichier) { toast("Choisis une photo"); return; }
+          try {
+            toast("Envoi…");
+            const blob = await reduireImage(fichier, 1280);
+            const chemin = `${uid()}/${Date.now()}.jpg`;
+            const up = await sb().storage.from("posts").upload(chemin, blob, { contentType: "image/jpeg" });
+            if (up.error) throw up.error;
+            const { error } = await sb().from("posts").insert({ user_id: uid(), image: chemin, legende: leg.value.trim().slice(0, 120) || null });
+            if (error) throw error;
+            f.fermer(); toast("Photo publiée ✅"); toutRafraichir();
+          } catch (e) { toast("Impossible de publier : " + (e.message || e)); }
+        }, "btn btn-total lg"));
+    });
+  }
+  function reduireImage(fichier, max) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => (b ? res(b) : rej(new Error("image"))), "image/jpeg", .85); URL.revokeObjectURL(img.src); };
+      img.onerror = () => rej(new Error("image illisible"));
+      img.src = URL.createObjectURL(fichier);
+    });
+  }
+  return { rendre };
+})();
+function rendreFil(v) { Fil.rendre(v); }
 
 // =====================================================================
 //  Démarrage : profil local tout de suite, puis compte en ligne,
