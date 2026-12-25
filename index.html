@@ -15,7 +15,7 @@
 </head>
 <body>
 <title>Ma carrière</title>
-<meta name="claude:search" content="Appli de suivi de carrière pour jeune footballeur : matchs, buts, statistiques, compétitions, équipe et entraînements. Au démarrage, un petit joueur dessiné jongle de face, fait une retournée et se place à côté du nom. Pour créer son profil, il note les réponses dans un bloc-notes et rapporte un sac déguisé en voleur : la carte joueur aux couleurs du pays et avec l'écusson du club se débloque en s'entraînant. Couleurs unies bleu et noir, formes arrondies.">
+<meta name="claude:search" content="Appli pour jeune footballeur qui veut progresser : matchs, buts, statistiques, entraînements, jours d'entraînement et de match, retour après chaque séance avec 6 notes selon le poste, situations de match du jour, missions, série de jours et carte joueur aux couleurs du pays avec une nouvelle carte à gagner chaque semaine. Un petit joueur dessiné fait une retournée au démarrage et crée le profil avec un bloc-notes. Couleurs bleu et noir, formes arrondies.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: Liquid Glass — couches de verre sur un fond vivant, onglets en haut, une colonne */
@@ -2029,6 +2029,64 @@ html body.onb-mode #v-bienvenue .ent-pas { background: #fff !important; color: #
 :root[data-style="pro"] .tableau { overflow: hidden; }
 :root[data-style="pro"] body::before { background: var(--bg) !important; }
 :root[data-style="pro"] .lien { color: var(--accent); }
+</style>
+<style>
+/* ----- Ma semaine, missions, retours, situations, collection ----- */
+.ma-semaine { gap: 12px; }
+.puce.serie.on { background: #ffe1c7 !important; color: #8a3200 !important; }
+.semaine-jours { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.sj { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; border-radius: 14px; }
+.sj.auj { background: var(--surface2, rgb(0 0 0 / .06)); box-shadow: inset 0 0 0 2px var(--primary, #3d8bff); }
+.sj-nom { font-size: .72rem; font-weight: 700; color: var(--muted); }
+.sj-pastille { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 900 .8rem var(--num); background: var(--surface2, rgb(0 0 0 / .06)); color: var(--fg); }
+.sj.actif .sj-pastille { background: var(--primary, #3d8bff); color: #0b0b0b; }
+.sj-fait { font-size: .58rem; font-weight: 700; color: var(--plus, #13804a); min-height: .8em; }
+.sj-legende { margin: -6px 0 0 !important; font-size: .72rem !important; }
+.rappel-jour { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 18px; background: #0b0b0b; color: #fff; }
+html[data-style] body .rappel-jour .mini { align-self: flex-start; background: #3d8bff !important; color: #0b0b0b !important; }
+.rappel-jour span { font-size: .88rem; opacity: .85; }
+.rappel-jour.fait { background: var(--surface2); color: var(--fg); }
+.missions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.missions li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--surface2, rgb(0 0 0 / .05)); }
+.m-coche { flex: none; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; box-shadow: inset 0 0 0 2px var(--border, #ccc); }
+.missions li.ok .m-coche { background: var(--plus, #13804a); color: #fff; box-shadow: none; }
+.missions li.ok .m-txt { text-decoration: line-through; opacity: .6; }
+.m-txt { flex: 1; font-weight: 600; font-size: .92rem; min-width: 0; }
+.obj-semaine { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--ed) 14%, transparent); }
+.obj-semaine .sac-jauge span { background: var(--ed); }
+.retour-note { gap: 8px; }
+.notes-10 { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.n10 { appearance: none; aspect-ratio: 1; min-height: 32px; border: 0; border-radius: 12px; background: var(--surface2, rgb(0 0 0 / .06)); color: var(--fg); font: 800 .9rem var(--num); cursor: pointer; padding: 0; }
+.n10[aria-checked="true"] { background: var(--primary-2, #0b0b0b); color: var(--sur-noir, #fff); }
+.sit-terrain { width: 100%; height: auto; border-radius: 18px; display: block; }
+.sit-legende { margin: 0; font-size: .78rem; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sit-legende .pt { width: 11px; height: 11px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 1px #0b0b0b; }
+.pt.jaune { background: #ffd21f; } .pt.bleu { background: #3d8bff; } .pt.rouge { background: #e4413a; }
+.sit-choix { display: flex; flex-direction: column; gap: 8px; }
+.sit-btn { appearance: none; text-align: left; padding: 14px 16px; border-radius: 18px; border: 0; background: var(--surface, #fff); color: var(--fg); font: 700 .98rem var(--ui); box-shadow: 0 2px 10px var(--shadow, rgb(0 0 0 / .08)); cursor: pointer; }
+.sit-btn.bon { background: var(--plus, #13804a); color: #fff; }
+.sit-btn.faux { background: var(--danger, #cf2a33); color: #fff; }
+.sit-btn:disabled { cursor: default; }
+.sit-btn:disabled:not(.bon):not(.faux) { opacity: .55; }
+.sit-exp { gap: 6px; } .sit-exp p { margin: 0; }
+.sit-exp.ok b { color: var(--plus, #13804a); }
+.sit-prog { display: flex; gap: 6px; } .sit-prog span { flex: 1; height: 6px; border-radius: 9px; background: var(--surface2, rgb(0 0 0 / .1)); }
+.sit-prog span.fait { background: var(--primary, #3d8bff); } .sit-prog span.cur { box-shadow: 0 0 0 2px var(--fg); }
+.collection { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 8px; }
+.coll-item { appearance: none; flex: none; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border: 0; border-radius: 18px; background: none; cursor: pointer; color: var(--fg); }
+.coll-item.choisie { background: var(--surface2, rgb(0 0 0 / .06)); box-shadow: inset 0 0 0 2px var(--primary, #3d8bff); }
+.coll-nom { font-size: .72rem; font-weight: 700; max-width: 100px; text-align: center; }
+.fut-ed { box-shadow: inset 0 0 0 3px var(--ed), 0 0 0 3px color-mix(in srgb, var(--ed) 35%, transparent), 0 14px 30px rgb(0 0 0 / .25) !important; }
+.fut-ruban { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 2; padding: 2px 10px; border-radius: 99px; background: var(--ed); color: #fff; font: 800 .62rem var(--ui); white-space: nowrap; box-shadow: 0 2px 6px rgb(0 0 0 / .25); }
+.fut.petite .fut-ruban { font-size: .42rem; padding: 1px 5px; top: 3px; }
+.fut-ed::before { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ed) 22%, transparent) 0 6px, transparent 6px 16px); mix-blend-mode: soft-light; }
+.fut-ed > * { position: relative; }
+.carte-sort { animation: carte-sort .8s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes carte-sort { from { opacity: 0; transform: translateY(60px) scale(.3) rotate(-14deg); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .carte-sort { animation: none; } }
+.ent-carte { display: flex; justify-content: center; padding: 6px 0; }
+.ent-astuce { margin: 0; text-align: center; font: 600 .9rem system-ui; color: rgb(0 0 0 / .7); }
+.ent-ecusson { text-decoration: none !important; background: #fff; border: 2.5px solid #0b0b0b; border-radius: 999px; padding: 12px 18px !important; align-self: center; }
 </style>
 <script>
 
@@ -7479,7 +7537,7 @@ function apresChangementEquipe() {
 
 // ---------- Accueil joueur : blocs supplémentaires ----------
 function blocsAccueilJoueur(v) {
-  v.append(carteNoteAccueil());
+  v.append(carteMaSemaine(), carteNoteAccueil());
   const st = statsEntrainement();
   const objs = (ETAT.profil.objectifs || []).filter(k => PLANS[k]);
   const plan = objs[0] || "finition";
@@ -10683,8 +10741,8 @@ function carteNoteAccueil() {
   const c = el("button", { class: "carte lg note-accueil", type: "button", onclick: () => ouvrirSection("note") },
     carteJoueurNote(N, { petite: true }),
     el("div", { class: "note-accueil-txt" },
-      el("b", { text: "⭐ Ma note générale" }),
-      el("span", { class: "muted petit", text: !etatSac().carte ? `Ta carte est dans le sac : fais 1 entraînement pour la sortir` : N.ovr != null ? `${N.nbTests} test${N.nbTests > 1 ? "s" : ""} passé${N.nbTests > 1 ? "s" : ""} · Refais-les pour progresser` : N.nbTests ? `Encore ${Math.max(0, 3 - (6 - N.manque.length))} caractéristique(s) à tester pour avoir ta note` : "Passe des tests chez toi ou au stade pour avoir ta note, comme les pros" }),
+      el("b", { text: "⭐ Ma carte joueur" }),
+      el("span", { class: "muted petit", text: notesDuPoste() ? "Notes de ton poste, mises à jour à chaque retour de séance" : N.ovr != null ? `${N.nbTests} test${N.nbTests > 1 ? "s" : ""} passé${N.nbTests > 1 ? "s" : ""} · Refais-les pour progresser` : N.nbTests ? `Encore ${Math.max(0, 3 - (6 - N.manque.length))} caractéristique(s) à tester pour avoir ta note` : "Passe des tests chez toi ou au stade pour avoir ta note, comme les pros" }),
       el("span", { class: "chev", "aria-hidden": "true", text: "›" })));
   return c;
 }
@@ -10696,9 +10754,9 @@ SECTIONS.note = v => {
   const N = noteGenerale(), der = dernieresMesures();
   v.append(el("header", { class: "top" }, el("h1", { text: "Note générale" })));
   v.append(el("section", { class: "carte lg note-tete" }, carteJoueurNote(N),
-    el("p", { class: "aide centre", text: N.ovr != null ? `Note calculée pour un ${ETAT.profil.poste ? ETAT.profil.poste.toLowerCase() : "joueur de champ"} avec tes derniers tests.` : `Teste au moins 3 caractéristiques pour avoir ta note générale.${N.manque.length < 6 ? " Il te manque : " + N.manque.map(k => NOM_ATTR[k]).join(", ") + "." : ""}` }),
+    el("p", { class: "aide centre", text: notesDuPoste() ? "Les 6 notes de ton poste viennent de tes retours de séance. Les tests ci-dessous mesurent ton physique et ta technique." : N.ovr != null ? `Note calculée pour un ${ETAT.profil.poste ? ETAT.profil.poste.toLowerCase() : "joueur de champ"} avec tes derniers tests.` : `Teste au moins 3 caractéristiques pour avoir ta note générale.${N.manque.length < 6 ? " Il te manque : " + N.manque.map(k => NOM_ATTR[k]).join(", ") + "." : ""}` }),
     (ETAT.profil.poste || "").toLowerCase().includes("gardien") ? el("p", { class: "aide centre", text: "Les tests spéciaux gardien (plongeons, réflexes sur tirs) ne sont pas encore là : ta note est calculée comme un joueur de champ." }) : null));
-  v.append(blocSac());
+  v.append(blocCartes());
   // Où ?
   const lieux = el("div", { class: "segment-lieu", role: "radiogroup", "aria-label": "Où fais-tu les tests ?" },
     [["maison", "🏠 Chez moi"], ["stade", "🏟 Au stade"]].map(([k, l]) => el("button", { class: "chip", type: "button", role: "radio", "aria-checked": String(lieuTests === k), "aria-pressed": String(lieuTests === k),
@@ -11601,6 +11659,8 @@ const QUESTIONS_J = [
   { k: "poste", lab: "Poste", type: "choix", q: () => "Quel est ton poste ?", options: POSTES.map(p => [p, p]), oblig: "Choisis ton poste." },
   { k: "numero", lab: "Numéro", type: "nombre", q: () => "Tu portes quel numéro ?", min: 1, max: 99, chips: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11], fmt: v => `n° ${v}`, passer: "Pas de numéro fixe" },
   { k: "pied", lab: "Pied fort", type: "choix", q: () => "C'est quoi ton pied fort ?", options: [["droit", "Droit"], ["gauche", "Gauche"], ["deux", "Les deux"]], oblig: "Choisis ton pied fort." },
+  { k: "joursEntr", lab: "Entraînements", type: "jours", q: () => "Quels jours tu t'entraînes ? Je te rappellerai de faire ton retour après chaque séance.", passer: "Ça change chaque semaine" },
+  { k: "joursMatch", lab: "Matchs", type: "jours", q: () => "Et tes matchs, c'est quel jour ?", passer: "Je ne sais pas" },
   { k: "objectifs", lab: "À travailler", type: "multi", q: () => "Qu'est-ce que tu veux améliorer ? Tu peux en choisir plusieurs.", options: () => OBJECTIFS, oblig: "Choisis au moins une chose." },
   { k: "photoData", lab: "Photo", type: "photo", q: () => "Tu veux mettre une photo sur ta fiche ? Elle reste privée.", passer: "Pas maintenant" },
   { k: "code", lab: "Code équipe", type: "code", q: () => "Dernière question : ton coach t'a donné un code d'équipe ?", passer: "Plus tard" }
@@ -11611,6 +11671,7 @@ const valeurNote = (x, d) => {
   if (x.k === "code") return EQ.monJoueur && EQ.monJoueur.equipe ? "demande envoyée" : null;
   if (v == null || v === "" || (Array.isArray(v) && !v.length)) return null;
   if (x.type === "photo") return "ajoutée";
+  if (x.type === "jours") return v.map(i => JOURS_COURTS[i]).join(", ");
   if (x.type === "multi") return v.map(k => (OBJECTIFS.find(o => o[0] === k) || [k, k])[1]).join(", ");
   if (x.k === "pied") return { droit: "droit", gauche: "gauche", deux: "les deux" }[v] || v;
   return x.fmt ? x.fmt(v) : String(v);
@@ -11689,6 +11750,7 @@ function rendreEntretien(v) {
     ecritEnCours = true; zone.classList.add("attente");
     d[x.k] = valeur;
     if (x.k === "club" && !valeur) { delete d.nbEquipesClub; }
+    if (x.type === "jours") DK().jours[x.k === "joursEntr" ? "entr" : "match"] = (valeur || []).slice().sort();
     appliquerBrouillon(); sauver();
     dessinerCarnet(x.k); vibrer(8);
     await ecrire();
@@ -11707,15 +11769,29 @@ function rendreEntretien(v) {
     dessinerCarnet();
     poser();
   }
-  function fin() {
+  async function fin() {
     zone.textContent = ""; erreur.textContent = "";
     prog.firstChild.style.width = "100%";
     ecran.querySelector(".ent-compte").textContent = "✓";
-    taper(`C'est noté ${d.prenom || ""} ! Ta fiche est prête. Maintenant, entraîne-toi pour ouvrir le sac et débloquer ta carte joueur !`.replace("  ", " "));
-    perso.jouer([{ t: 260, bu1: -160, ba1: -20, bu2: -150, ba2: -10, h: -10, y: -14, e: "out" }, { t: 520, y: 0, e: "in" }, { t: 900, ...POSE_C, h: 0 }]);
+    taper(`C'est noté ${d.prenom || ""} ! Maintenant… on ouvre le sac !`.replace("  ", " "));
+    const sacG = svg.querySelector(".bh-sacsol") || (() => { const s = Bonhomme.sacSol(svg, 120, 183, 1.05); svg.insertBefore(s, perso.racine); return s; })();
+    await perso.jouer([{ t: 320, bu2: -70, ba2: -20, tr: 14, h: 12, e: "out" }]);
+    const corpsSac = sacG.querySelector(".sacsol-corps");
+    if (!MOUV_REDUIT.matches) { corpsSac.style.transformBox = "fill-box"; corpsSac.style.transformOrigin = "50% 100%"; corpsSac.animate([{ transform: "rotate(0)" }, { transform: "rotate(-10deg)" }, { transform: "rotate(9deg)" }, { transform: "rotate(-5deg)" }, { transform: "rotate(0)" }], { duration: 560, iterations: 2 }); }
+    await pause(1150); vibrer(25);
+    perso.jouer([{ t: 260, bu1: -160, ba1: -20, bu2: -150, ba2: -10, h: -10, y: -14, tr: 0, e: "out" }, { t: 520, y: 0, e: "in" }, { t: 900, ...POSE_C, h: 0 }]);
+    const zoneCarte = el("div", { class: "ent-carte" });
+    const dessinerCarte = () => { zoneCarte.textContent = ""; const c = carteJoueurNote(noteGenerale()); c.classList.add("carte-sort"); zoneCarte.append(c); };
+    dessinerCarte();
+    taper(`Et voilà ta carte joueur${ETAT.profil.nat ? " aux couleurs de " + (paysCle(ETAT.profil.nat) || ETAT.profil.nat) : ""} ! Ajoute l'écusson de ton club pour la finir.`);
+    const input = el("input", { type: "file", accept: "image/*", class: "fichier-cache", id: "ent-ecusson", tabindex: "-1" });
+    input.addEventListener("change", async () => { const fi = input.files[0]; input.value = ""; if (!fi) return; try { ETAT.profil.ecusson = await petiteImage(fi, 160); sauver(); dessinerCarte(); toast("Écusson ajouté ✅"); } catch (e) { toast("Impossible de lire cette image"); } });
+    zone.append(zoneCarte, input,
+      el("label", { class: "ent-passer ent-ecusson", for: "ent-ecusson", role: "button", tabindex: "0" }, "📸 Mettre l'écusson de mon club (photo)"),
+      el("p", { class: "ent-astuce", text: "Chaque semaine, tu peux gagner une nouvelle carte en faisant tes retours de séance et tes situations de match." }),
+      el("button", { class: "ent-valider", type: "button", onclick: terminerOnboarding }, "COMMENCER"));
     carnet.classList.add("fini");
-    zone.append(el("button", { class: "ent-valider", type: "button", onclick: terminerOnboarding }, "COMMENCER"));
-    if (!MOUV_REDUIT.matches) setTimeout(() => confettis(), 300);
+    if (!MOUV_REDUIT.matches) setTimeout(() => confettis(), 200);
   }
   function poser() {
     const i = o.etape;
@@ -11730,7 +11806,7 @@ function rendreEntretien(v) {
     taper(x.q(d));
     const err = t => { erreur.textContent = t; erreur.classList.remove("secoue"); void erreur.offsetWidth; erreur.classList.add("secoue"); };
     const boutonOk = (txt, f) => el("button", { class: "ent-valider", type: "button", onclick: f }, txt);
-    const boutonPasser = () => x.passer ? el("button", { class: "ent-passer", type: "button", onclick: () => valider(x, x.type === "multi" ? [] : (x.type === "photo" ? null : "")) }, x.passer) : null;
+    const boutonPasser = () => x.passer ? el("button", { class: "ent-passer", type: "button", onclick: () => valider(x, x.type === "multi" || x.type === "jours" ? [] : (x.type === "photo" ? null : "")) }, x.passer) : null;
     if (x.type === "texte") {
       const id = "ent-" + x.k;
       const inp = el("input", { class: "champ ent-champ", id, type: "text", maxlength: String(x.max || 60), placeholder: x.ph || "", autocomplete: x.auto || "off", "aria-label": x.lab });
@@ -11769,6 +11845,11 @@ function rendreEntretien(v) {
       const box = el("div", { class: "chips-choix ent-chips", role: "group", "aria-label": x.lab });
       x.options().forEach(([k, t]) => { const b = el("button", { class: "chip", type: "button", "aria-pressed": String(choix.has(k)) }, t); b.addEventListener("click", () => { choix.has(k) ? choix.delete(k) : choix.add(k); b.setAttribute("aria-pressed", String(choix.has(k))); }); box.append(b); });
       zone.append(box, boutonOk("VALIDER", () => { if (!choix.size) return err(x.oblig); valider(x, [...choix]); }));
+    } else if (x.type === "jours") {
+      const choix = new Set(d[x.k] || DK().jours[x.k === "joursEntr" ? "entr" : "match"] || []);
+      const box = el("div", { class: "chips-choix ent-chips", role: "group", "aria-label": x.lab });
+      JOURS_LONGS.forEach((nom, k) => { const btn = el("button", { class: "chip", type: "button", "aria-pressed": String(choix.has(k)) }, nom); btn.addEventListener("click", () => { choix.has(k) ? choix.delete(k) : choix.add(k); btn.setAttribute("aria-pressed", String(choix.has(k))); }); box.append(btn); });
+      zone.append(box, boutonOk("VALIDER", () => { if (!choix.size) return err("Choisis au moins un jour, ou passe la question."); valider(x, [...choix]); }), boutonPasser());
     } else if (x.type === "equipe") {
       const cur = d.equipeNom || "";
       const m = cur.match(/^(U\d+|Seniors)\b/i);
@@ -11863,31 +11944,30 @@ function seancesSac() {
   if (!p.sacDate) { p.sacDate = Date.now(); try { sauver(); } catch (e) {} }
   return (ETAT.entrainement.seances || []).filter(s => (+s.debut || 0) >= p.sacDate - 60000).length;
 }
-function etatSac() { const n = seancesSac(), o = { n }; SAC.forEach(([k, m]) => { o[k] = n >= m; }); return o; }
+function etatSac() { return { n: 99, carte: true, pays: true, club: true, photo: true }; }
 
 // ---------- Carte joueur (verrouillée, couleurs du pays, écusson) ----------
 function carteJoueurNote(N, opts = {}) {
-  const p = ETAT.profil, st = etatSac(), petite = !!opts.petite;
-  if (!st.carte) {
-    return el("div", { class: `fut fut-verrou${petite ? " petite" : ""}`, role: "img", "aria-label": "Carte joueur encore dans le sac : fais un entraînement pour la débloquer" },
-      el("div", { class: "fut-cadenas", "aria-hidden": "true", text: "🔒" }),
-      el("b", { class: "fut-verrou-titre", text: petite ? "?" : "Ta carte est dans le sac" }),
-      petite ? null : el("span", { class: "fut-verrou-txt", text: "Fais 1 entraînement pour la sortir" }));
-  }
-  const pal = st.pays ? COULEURS_PAYS[paysCle(p.nat)] || null : null;
-  const niv = niveauCarte(N.ovr);
-  const photo = st.photo && p.photo && !p.carteSansPhoto ? srcPhoto(p.photo, true) : null;
-  const ecu = st.club && p.ecusson ? p.ecusson : null;
-  const style = pal ? `--p1:${pal[0]};--p2:${pal[1]};--p3:${pal[2]}` : "";
-  return el("div", { class: `fut ${pal ? "fut-pays" : "fut-" + niv}${petite ? " petite" : ""}`, style, role: "img", "aria-label": `Carte joueur${N.ovr != null ? ", note générale " + N.ovr : ""}${pal ? ", couleurs " + p.nat : ""}${ecu ? ", avec l'écusson du club" : ""}` },
+  const p = ETAT.profil, petite = !!opts.petite, d = DK();
+  // carte gagnée (collection) : ses notes de la semaine ; carte affichée : notes du moment avec le style choisi
+  const cg = opts.carte !== undefined ? opts.carte : (d.carteChoisie ? d.cartes.find(c => c.sem === d.carteChoisie) || null : null);
+  const live = donneesCarte(N), C = opts.carte ? { ovr: cg.ovr, liste: cg.liste } : live;
+  const ed = cg && cg.ed ? EDITIONS.find(e => e.k === cg.ed) : null;
+  const pal = COULEURS_PAYS[paysCle(p.nat)] || null;
+  const niv = niveauCarte(C.ovr);
+  const photo = p.photo && !p.carteSansPhoto ? srcPhoto(p.photo, true) : null;
+  const ecu = p.ecusson || null;
+  const style = [pal ? `--p1:${pal[0]};--p2:${pal[1]};--p3:${pal[2]}` : "", ed ? `--ed:${ed.c}` : ""].filter(Boolean).join(";");
+  return el("div", { class: `fut ${pal ? "fut-pays" : "fut-" + niv}${ed ? " fut-ed ed-" + ed.k : ""}${petite ? " petite" : ""}`, style, role: "img", "aria-label": `Carte joueur${C.ovr != null ? ", note " + C.ovr : ""}${pal ? ", couleurs " + p.nat : ""}${ed ? ", édition " + ed.nom : ""}` },
+    ed ? el("span", { class: "fut-ruban", text: petite ? ed.nom : `${ed.nom} · semaine ${cg.num}` }) : null,
     el("div", { class: "fut-haut" },
-      el("div", { class: "fut-ovr" }, el("b", { text: N.ovr != null ? String(N.ovr) : "–" }), el("span", { text: posteCourt(p.poste) }),
+      el("div", { class: "fut-ovr" }, el("b", { text: C.ovr != null ? String(C.ovr) : "–" }), el("span", { text: posteCourt(p.poste) }),
         pal ? el("span", { class: "fut-drapeau", "aria-hidden": "true" }) : null,
         ecu ? el("img", { class: "fut-ecusson", src: ecu, alt: "" }) : null),
       el("div", { class: "fut-photo" }, photo ? el("img", { src: photo, alt: "" }) : el("span", { text: (p.prenom || "?").slice(0, 1).toUpperCase() }))),
     el("div", { class: "fut-bas" },
       el("div", { class: "fut-nom", text: (p.nom || p.prenom || "Mon joueur").toUpperCase() }),
-      el("div", { class: "fut-attrs" }, ATTRS.map(([k, ab]) => el("div", {}, el("b", { text: N.attrs[k] != null ? String(N.attrs[k]) : "–" }), el("span", { text: ab }))))));
+      el("div", { class: "fut-attrs" }, C.liste.map(([ab, v]) => el("div", {}, el("b", { text: v != null ? String(v) : "–" }), el("span", { text: ab }))))));
 }
 function texteSac(st = etatSac()) {
   const prochain = SAC.find(([k]) => !st[k]);
@@ -11957,7 +12037,7 @@ function annoncerDeblocage(item) {
 }
 
 // ---------- Scène du voleur (création du profil) ----------
-const pause = ms => new Promise(r => setTimeout(r, MOUV_REDUIT.matches ? Math.min(ms, 200) : ms));
+const pause = ms => new Promise(res => setTimeout(res, MOUV_REDUIT.matches ? Math.min(ms, 200) : ms));
 function pouf(zone) { if (!MOUV_REDUIT.matches && zone.animate) zone.animate([{ filter: "brightness(1)", transform: "scale(1)" }, { filter: "brightness(2.6)", transform: "scale(1.06)" }, { filter: "brightness(1)", transform: "scale(1)" }], { duration: 320, easing: "ease-out" }); }
 function marche(perso, de, a, duree, haut, pas = 6, lourd = false) {
   const imgs = [];
@@ -11998,8 +12078,319 @@ async function sceneVoleur({ perso, svg, taper, zonePerso, zone, poseCarnet }) {
   await pause(250);
   pouf(zonePerso); R.classList.remove("voleur");
   await perso.jouer([{ t: 300, ...poseCarnet }]);
-  taper("Voilà ! Dans ce sac il y a ta carte joueur, les couleurs de ton pays et l'écusson de ton club. Pour les sortir, il faudra t'entraîner : chaque entraînement ouvre un peu plus le sac !");
+  taper("Voilà ! Dans ce sac, il y a ta carte joueur avec les couleurs de ton pays. On l'ouvre à la fin des questions !");
   await new Promise(res => zone.append(el("button", { class: "ent-valider", type: "button", onclick: res }, "OK, J'AI COMPRIS")));
+}
+
+
+// =====================================================================
+//  PROGRESSER AU QUOTIDIEN
+//  • Ma semaine : jours d'entraînement et de match, rappel du jour
+//  • Retour après chaque séance ou match : 6 notes selon le poste
+//  • Situations de match du jour (terrain dessiné, bon choix expliqué)
+//  • Missions du jour + série de jours
+//  • Carte joueur : notes du poste, nouvelle carte à gagner chaque semaine
+//  Les données vivent dans ETAT.profil.dk (sauvegardé avec le profil).
+// =====================================================================
+const JOURS_COURTS = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
+const JOURS_LONGS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+const DK = () => {
+  const p = ETAT.profil;
+  p.dk = p.dk || {};
+  const d = p.dk;
+  d.jours = d.jours || { entr: [], match: [] };
+  d.retours = Array.isArray(d.retours) ? d.retours : [];
+  d.sit = d.sit || {};            // { "2026-12-25": { faites: [ids], bons: n } }
+  d.missions = d.missions || {};  // { "2026-12-25": ["defi"] }
+  d.cartes = Array.isArray(d.cartes) ? d.cartes : [];
+  return d;
+};
+const jourSemaine = (iso = aujourdHui()) => (new Date(iso + "T12:00:00").getDay() + 6) % 7; // 0 = lundi
+function lundiDe(iso = aujourdHui()) { const t = new Date(iso + "T12:00:00"); t.setDate(t.getDate() - jourSemaine(iso)); return isoLocal(t); }
+function isoLocal(t) { return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; }
+function ajouterJours(iso, n) { const t = new Date(iso + "T12:00:00"); t.setDate(t.getDate() + n); return isoLocal(t); }
+function numeroSemaine(iso) { const t = new Date(iso + "T12:00:00"); const j = (t.getDay() + 6) % 7; t.setDate(t.getDate() - j + 3); const a = new Date(t.getFullYear(), 0, 4); return 1 + Math.round(((t - a) / 864e5 - 3 + ((a.getDay() + 6) % 7)) / 7); }
+
+// ---------- Notes par poste ----------
+function groupePoste(poste = "") {
+  const p = poste.toLowerCase();
+  if (p.includes("gardien")) return "gardien";
+  if (p.includes("défenseur") || p.includes("latéral") || p.includes("libéro")) return "defense";
+  if (p.includes("milieu")) return "milieu";
+  return "attaque";
+}
+const NOTES_POSTE = {
+  attaque: [["fin", "FIN", "Finition", "As-tu cadré tes tirs et pris la bonne décision devant le but ?"], ["app", "APP", "Appels", "As-tu fait des appels dans le dos ou en soutien pour être trouvé ?"], ["dri", "DRI", "Dribbles", "As-tu réussi tes un-contre-un et gardé le ballon sous pression ?"], ["dos", "DOS", "Jeu dos au but", "As-tu protégé le ballon et remis proprement à un partenaire ?"], ["pre", "PRE", "Pressing", "As-tu pressé les défenseurs pour récupérer le ballon ?"], ["men", "MEN", "Mental", "Es-tu resté concentré et positif, même après un raté ?"]],
+  milieu: [["pas", "PAS", "Passes", "Tes passes sont-elles arrivées dans les pieds ou dans la course ?"], ["vis", "VIS", "Vision", "As-tu regardé autour de toi avant de recevoir le ballon ?"], ["rec", "REC", "Récupération", "As-tu gagné des ballons, coupé des passes ?"], ["con", "CON", "Conduite", "As-tu fait avancer le jeu balle au pied quand il y avait de l'espace ?"], ["pla", "PLA", "Placement", "Étais-tu bien placé pour être une solution de passe ?"], ["vol", "VOL", "Volume", "As-tu couru et aidé en attaque comme en défense jusqu'à la fin ?"]],
+  defense: [["due", "DUE", "Duels", "As-tu gagné tes duels au sol, sans faute ?"], ["pla", "PLA", "Placement", "Étais-tu bien placé par rapport à ton adversaire et au but ?"], ["ant", "ANT", "Anticipation", "As-tu deviné les passes et coupé les trajectoires ?"], ["rel", "REL", "Relance", "Tes relances étaient-elles propres et vers un partenaire ?"], ["tet", "TÊT", "Jeu de tête", "As-tu gagné tes ballons aériens ?"], ["com", "COM", "Communication", "As-tu parlé à tes coéquipiers (« homme », « seul », « monte ») ?"]],
+  gardien: [["arr", "ARR", "Arrêts", "As-tu fait les arrêts que tu devais faire ?"], ["pla", "PLA", "Placement", "Étais-tu bien placé sur ta ligne et dans ta surface ?"], ["sor", "SOR", "Sorties", "Tes sorties aériennes et au sol étaient-elles justes et décidées ?"], ["pie", "PIE", "Jeu au pied", "Tes relances au pied étaient-elles précises ?"], ["ref", "RÉF", "Réflexes", "As-tu bien réagi sur les tirs proches et les déviations ?"], ["com", "COM", "Communication", "As-tu guidé ta défense en parlant fort ?"]]
+};
+const sur99 = moy => Math.round(40 + (moy - 1) * 59 / 9);
+function notesDuPoste() {
+  const g = groupePoste(ETAT.profil.poste), liste = NOTES_POSTE[g];
+  const rs = DK().retours.filter(r => r.g === g).slice(-6);
+  if (!rs.length) return null;
+  const attrs = liste.map(([k, ab, nom]) => {
+    const vals = rs.map(r => r.notes && r.notes[k]).filter(v => v > 0);
+    return [ab, vals.length ? sur99(vals.reduce((a, b) => a + b, 0) / vals.length) : null, nom, k];
+  });
+  const ok = attrs.filter(a => a[1] != null);
+  return { g, liste: attrs, ovr: ok.length ? Math.round(ok.reduce((s, a) => s + a[1], 0) / ok.length) : null, nb: rs.length };
+}
+// ce que la carte affiche : notes du poste si on a des retours, sinon les tests physiques
+function donneesCarte(N) {
+  const np = notesDuPoste();
+  if (np && np.ovr != null) return { ovr: np.ovr, liste: np.liste.map(a => [a[0], a[1]]), source: "retours" };
+  return { ovr: N.ovr, liste: ATTRS.map(([k, ab]) => [ab, N.attrs[k]]), source: "tests" };
+}
+
+// ---------- Éditions de la carte de la semaine ----------
+const EDITIONS = [
+  { k: "forme", nom: "En forme", c: "#17b26a" }, { k: "heros", nom: "Héros de la semaine", c: "#7b4dff" }, { k: "eclair", nom: "Éclair", c: "#f5b400" },
+  { k: "froid", nom: "Sang-froid", c: "#22b8f0" }, { k: "feu", nom: "En feu", c: "#ff5a2a" }, { k: "nuit", nom: "Nocturne", c: "#1c2246" }
+];
+const editionDe = sem => EDITIONS[(Math.abs(sem.split("").reduce((h, c) => h * 31 + c.charCodeAt(0) | 0, 7))) % EDITIONS.length];
+const OBJ_SEMAINE = { retours: 2, situations: 3 };
+function bilanSemaine(lundi = lundiDe()) {
+  const d = DK(), fin = ajouterJours(lundi, 6);
+  const dans = iso => iso >= lundi && iso <= fin;
+  return { lundi, retours: d.retours.filter(r => dans(r.d)).length, situations: Object.keys(d.sit).filter(k => dans(k) && (d.sit[k].faites || []).length >= 5).length, gagnee: d.cartes.some(c => c.sem === lundi) };
+}
+function verifierCarteSemaine() {
+  const b = bilanSemaine();
+  if (b.gagnee || b.retours < OBJ_SEMAINE.retours || b.situations < OBJ_SEMAINE.situations) return false;
+  const N = noteGenerale(), C = donneesCarte(N), ed = editionDe(b.lundi);
+  const carteG = { sem: b.lundi, num: numeroSemaine(b.lundi), ed: ed.k, ovr: C.ovr, liste: C.liste, d: aujourdHui() };
+  DK().cartes.push(carteG); DK().carteChoisie = b.lundi; sauver();
+  setTimeout(() => revelerCarteSemaine(carteG), 700);
+  return true;
+}
+function revelerCarteSemaine(cg) {
+  const ed = EDITIONS.find(e => e.k === cg.ed) || EDITIONS[0];
+  feuille("Nouvelle carte !", (corps, f) => {
+    const svg = Bonhomme.mk("svg", { viewBox: "0 0 160 110", class: "sac-svg", "aria-hidden": "true" });
+    const s = Bonhomme.sacSol(svg, 80, 104, 1.5);
+    const c = carteJoueurNote(noteGenerale(), { carte: cg });
+    c.classList.add("carte-sort");
+    corps.append(el("section", { class: "carte lg note-tete" }, svg, c,
+      el("h2", { class: "centre", text: `Carte « ${ed.nom} » – semaine ${cg.num}` }),
+      el("p", { class: "aide centre", text: "Tu as fait tes retours et tes situations de match cette semaine. Elle rejoint ta collection et devient ta carte affichée." })),
+      bouton("Voir ma collection", () => { f.fermer(); ouvrirSection("note"); }, "btn btn-total lg"));
+    if (!MOUV_REDUIT.matches) { const k = s.querySelector(".sacsol-corps"); k.style.transformBox = "fill-box"; k.style.transformOrigin = "50% 100%"; k.animate([{ transform: "rotate(0)" }, { transform: "rotate(-9deg)" }, { transform: "rotate(8deg)" }, { transform: "rotate(0)" }], { duration: 520, iterations: 2 }); }
+  });
+  if (!MOUV_REDUIT.matches) setTimeout(() => confettis(), 400);
+}
+
+// ---------- Missions du jour + série ----------
+const DEFIS = ["30 jongles pied faible", "20 pompes (en plusieurs fois si besoin)", "3 × 30 s de gainage", "50 passes contre un mur", "10 minutes de conduite de balle", "3 × 10 squats", "20 touches de semelle de chaque pied", "5 minutes de corde à sauter (ou sauts sur place)", "10 frappes pied faible", "2 minutes de pas chassés"];
+function missionsDuJour(iso = aujourdHui()) {
+  const d = DK(), j = jourSemaine(iso), entr = d.jours.entr.includes(j), match = d.jours.match.includes(j);
+  const faites = d.missions[iso] || [];
+  const sitOk = ((d.sit[iso] || {}).faites || []).length >= 5;
+  const retourOk = d.retours.some(r => r.d === iso);
+  const seanceOk = (ETAT.entrainement.seances || []).some(s => s.debut && isoLocal(new Date(+s.debut)) === iso) || (ETAT.entrainement.tests || []).some(t => t.d === iso);
+  const n = parseInt(iso.replace(/-/g, ""), 10);
+  const m = [{ k: "sit", txt: "Fais tes 5 situations de match", ok: sitOk, act: () => lancerSituations() }];
+  if (entr || match) m.push({ k: "retour", txt: match ? "Après ton match, fais ton retour" : "Après ton entraînement, fais ton retour", ok: retourOk, act: () => ouvrirRetour(match ? "match" : "entr") });
+  else m.push({ k: "exo", txt: "Fais un exercice, une séance ou un test", ok: seanceOk || retourOk, act: () => allerVue("entrainement") });
+  m.push({ k: "defi", txt: "Défi : " + DEFIS[n % DEFIS.length], ok: faites.includes("defi"), act: () => { d.missions[iso] = [...new Set([...(d.missions[iso] || []), "defi"])]; sauver(); toast("Défi validé 💪"); toutRafraichir(); } });
+  return m;
+}
+const jourActif = iso => missionsDuJour(iso).some(m => m.ok);
+function serieMissions() {
+  let n = 0, iso = aujourdHui();
+  if (!jourActif(iso)) iso = ajouterJours(iso, -1); // la série tient jusqu'à ce soir
+  while (n < 400 && jourActif(iso)) { n++; iso = ajouterJours(iso, -1); }
+  return n;
+}
+
+// ---------- Carte « Ma semaine » (accueil) ----------
+function carteMaSemaine() {
+  const d = DK(), auj = aujourdHui(), j = jourSemaine(auj), lundi = lundiDe();
+  const box = el("section", { class: "carte lg ma-semaine" });
+  const serie = serieMissions();
+  box.append(el("div", { class: "carte-tete" }, el("h2", { text: "Ma semaine" }), el("span", { class: "puce serie" + (serie ? " on" : ""), text: `🔥 ${serie} jour${serie > 1 ? "s" : ""}` })));
+  if (!d.jours.entr.length && !d.jours.match.length) {
+    box.append(el("p", { class: "aide", text: "Dis-moi tes jours d'entraînement et de match : l'appli te rappellera de faire ton retour après chaque séance." }), bouton("Choisir mes jours", reglerJours, "mini"));
+  }
+  box.append(el("div", { class: "semaine-jours" }, JOURS_COURTS.map((nom, i) => {
+    const iso = ajouterJours(lundi, i), entr = d.jours.entr.includes(i), match = d.jours.match.includes(i);
+    const fait = d.retours.some(r => r.d === iso), actif = jourActif(iso);
+    return el("div", { class: `sj${i === j ? " auj" : ""}${actif ? " actif" : ""}`, title: JOURS_LONGS[i] },
+      el("span", { class: "sj-nom", text: nom }),
+      el("span", { class: "sj-pastille", "aria-hidden": "true", text: match ? "M" : entr ? "E" : actif ? "✓" : "" }),
+      el("span", { class: "sj-fait", text: fait ? "retour ✓" : "" }));
+  })), el("p", { class: "aide sj-legende", text: "E = entraînement · M = match" }));
+  // rappel du jour
+  if (d.jours.match.includes(j) || d.jours.entr.includes(j)) {
+    const match = d.jours.match.includes(j), fait = d.retours.some(r => r.d === auj);
+    box.append(el("div", { class: "rappel-jour" + (fait ? " fait" : "") },
+      el("b", { text: fait ? "Retour fait, bravo !" : match ? "Jour de match !" : "Jour d'entraînement !" }),
+      el("span", { text: fait ? "Tes notes de poste sont à jour." : "Après ta séance, réponds à quelques questions pour mettre à jour ta carte." }),
+      fait ? null : bouton(match ? "Faire mon retour de match" : "Faire mon retour", () => ouvrirRetour(match ? "match" : "entr"), "mini")));
+  }
+  // missions
+  const ms = missionsDuJour();
+  box.append(el("p", { class: "section-titre", text: `Missions du jour · ${ms.filter(m => m.ok).length}/${ms.length}` }),
+    el("ul", { class: "missions" }, ms.map(m => el("li", { class: m.ok ? "ok" : "" },
+      el("span", { class: "m-coche", "aria-hidden": "true", text: m.ok ? "✓" : "" }),
+      el("span", { class: "m-txt", text: m.txt }),
+      m.ok ? null : bouton(m.k === "defi" ? "Fait" : "Go", m.act, "mini")))));
+  // carte de la semaine
+  const b = bilanSemaine(), ed = editionDe(lundi);
+  const pc = Math.round((Math.min(b.retours, OBJ_SEMAINE.retours) + Math.min(b.situations, OBJ_SEMAINE.situations)) / (OBJ_SEMAINE.retours + OBJ_SEMAINE.situations) * 100);
+  box.append(el("div", { class: "obj-semaine", style: `--ed:${ed.c}` },
+    el("div", { class: "carte-tete" }, el("b", { text: b.gagnee ? `Carte « ${ed.nom} » gagnée ✓` : `Carte de la semaine : « ${ed.nom} »` }), el("span", { class: "muted petit", text: `${pc} %` })),
+    el("div", { class: "sac-jauge" }, el("span", { style: `width:${pc}%` })),
+    el("span", { class: "muted petit", text: b.gagnee ? "Une nouvelle carte arrive lundi." : `${Math.min(b.retours, OBJ_SEMAINE.retours)}/${OBJ_SEMAINE.retours} retours de séance · ${Math.min(b.situations, OBJ_SEMAINE.situations)}/${OBJ_SEMAINE.situations} jours de situations` })));
+  box.append(el("div", { class: "rangee" }, bouton("Situations du jour", lancerSituations, "mini"), bouton("Faire un retour", () => ouvrirRetour(), "mini gris"), bouton("Mes jours", reglerJours, "mini gris")));
+  return box;
+}
+function reglerJours() {
+  feuille("Mes jours", (corps, f) => {
+    const d = DK(), choix = { entr: new Set(d.jours.entr), match: new Set(d.jours.match) };
+    const ligne = (k, titre) => el("section", { class: "carte lg" }, el("h3", { text: titre }),
+      el("div", { class: "chips-choix" }, JOURS_LONGS.map((nom, i) => { const b = el("button", { class: "chip", type: "button", "aria-pressed": String(choix[k].has(i)) }, nom); b.addEventListener("click", () => { choix[k].has(i) ? choix[k].delete(i) : choix[k].add(i); b.setAttribute("aria-pressed", String(choix[k].has(i))); }); return b; })));
+    corps.append(ligne("entr", "Mes jours d'entraînement"), ligne("match", "Mes jours de match"),
+      el("p", { class: "aide", text: "Ces jours-là, l'appli te rappelle de faire ton retour après la séance (le rappel apparaît quand tu ouvres l'appli)." }),
+      bouton("Enregistrer", () => { d.jours = { entr: [...choix.entr].sort(), match: [...choix.match].sort() }; sauver(); f.fermer(); toutRafraichir(); toast("Jours enregistrés"); }, "btn btn-total lg"));
+  });
+}
+
+// ---------- Retour après une séance ou un match ----------
+const RESSENTIS_RETOUR = [["1", "😫", "Dur"], ["2", "😐", "Moyen"], ["3", "🙂", "Bien"], ["4", "😮", "Très bien"]];
+function ouvrirRetour(type) {
+  const g = groupePoste(ETAT.profil.poste), liste = NOTES_POSTE[g], auj = aujourdHui(), j = jourSemaine(auj), d = DK();
+  const r = { type: type || (d.jours.match.includes(j) ? "match" : "entr"), notes: {}, ressenti: "", bien: "", ameliorer: "", minutes: null };
+  feuille("Mon retour", (corps, f) => {
+    corps.append(el("section", { class: "carte lg" },
+      el("p", { class: "label-mini", text: "C'était…" }),
+      el("div", { class: "chips-choix" }, [["entr", "Un entraînement"], ["match", "Un match"]].map(([k, t]) => el("button", { class: "chip", type: "button", "aria-pressed": String(r.type === k), onclick: () => { r.type = k; f.refaire(); } }, t))),
+      r.type === "match" ? el("div", {}, el("p", { class: "label-mini", text: "Minutes jouées" }), el("div", { class: "chips-choix" }, [10, 20, 30, 45, 60, 70, 80, 90].map(n => el("button", { class: "chip", type: "button", "aria-pressed": String(r.minutes === n), onclick: () => { r.minutes = n; f.refaire(); } }, String(n))))) : null,
+      el("p", { class: "label-mini", text: "Comment tu te sens ?" }),
+      el("div", { class: "chips-choix" }, RESSENTIS_RETOUR.map(([k, e, t]) => el("button", { class: "chip", type: "button", "aria-pressed": String(r.ressenti === k), onclick: () => { r.ressenti = k; f.refaire(); } }, `${e} ${t}`)))));
+    corps.append(el("p", { class: "section-titre", text: `Tes notes de ${({ attaque: "attaquant", milieu: "milieu", defense: "défenseur", gardien: "gardien" })[g]} (sur 10)` }));
+    liste.forEach(([k, ab, nom, q]) => {
+      corps.append(el("section", { class: "carte lg retour-note" }, el("div", { class: "carte-tete" }, el("b", { text: nom }), el("span", { class: "puce", text: r.notes[k] ? `${r.notes[k]}/10` : "–" })),
+        el("p", { class: "aide", text: q }),
+        el("div", { class: "notes-10", role: "radiogroup", "aria-label": nom }, Array.from({ length: 10 }, (_, i) => i + 1).map(n => el("button", { class: "n10", type: "button", role: "radio", "aria-checked": String(r.notes[k] === n), "aria-label": `${n} sur 10`, onclick: () => { r.notes[k] = n; f.refaire(); } }, String(n))))));
+    });
+    const bien = el("textarea", { class: "champ", rows: "2", placeholder: "Ce que j'ai bien fait (facultatif)", "aria-label": "Ce que j'ai bien fait" }); bien.value = r.bien; bien.addEventListener("input", () => { r.bien = bien.value; });
+    const ameliorer = el("textarea", { class: "champ", rows: "2", placeholder: "Ce que je veux améliorer (facultatif)", "aria-label": "Ce que je veux améliorer" }); ameliorer.value = r.ameliorer; ameliorer.addEventListener("input", () => { r.ameliorer = ameliorer.value; });
+    corps.append(el("section", { class: "carte lg" }, bien, ameliorer));
+    const nb = Object.keys(r.notes).length;
+    corps.append(el("p", { class: "aide centre", text: nb < liste.length ? `Encore ${liste.length - nb} note${liste.length - nb > 1 ? "s" : ""} à donner. Sois honnête : c'est pour progresser, pas pour impressionner.` : "Toutes les notes sont données." }),
+      bouton("Enregistrer mon retour", () => {
+        if (nb < liste.length) { toast("Donne les 6 notes"); return; }
+        const avant = notesDuPoste();
+        d.retours.push({ id: uid(), d: auj, ts: Date.now(), type: r.type, g, notes: { ...r.notes }, ressenti: r.ressenti, minutes: r.minutes, bien: r.bien.trim().slice(0, 300), ameliorer: r.ameliorer.trim().slice(0, 300) });
+        while (d.retours.length > 150) d.retours.shift();
+        sauver(); f.fermer();
+        const apres = notesDuPoste();
+        toast(avant && avant.ovr != null && apres.ovr !== avant.ovr ? `Retour enregistré · note de poste ${avant.ovr} → ${apres.ovr}` : "Retour enregistré ✅");
+        if (!verifierCarteSemaine()) toutRafraichir(); else toutRafraichir();
+      }, "btn btn-total lg"));
+  });
+}
+
+// ---------- Situations de match ----------
+// terrain : 100 × 70, but adverse en haut. moi / partenaires (p) / adversaires (a) / ballon (b) / flèches (f)
+const SITUATIONS = [
+  { g: "attaque", id: "a1", q: "Tu reçois dos au but, un défenseur est collé à toi. Ton milieu arrive lancé à ta droite.", s: { moi: [50, 30], p: [[66, 40]], a: [[50, 24], [38, 20]], b: [50, 32] }, c: ["Te retourner et dribbler le défenseur", "Remiser en une touche pour ton milieu lancé", "Garder le ballon et attendre"], bon: 1, exp: "Dos au but et pris de près, la remise en une touche vers un partenaire lancé est le choix le plus sûr et le plus dangereux : le milieu arrive face au jeu." },
+  { g: "attaque", id: "a2", q: "Tu es seul face au gardien qui sort vers toi, à 12 m du but.", s: { moi: [50, 22], a: [[50, 12]], b: [50, 24] }, c: ["Frapper fort au milieu", "Placer à ras de terre sur le côté ou le contourner", "Revenir en arrière"], bon: 1, exp: "Quand le gardien sort, il ferme le milieu. Un tir placé à ras de terre près du poteau, ou un crochet pour le contourner, a beaucoup plus de chances." },
+  { g: "attaque", id: "a3", q: "Ton latéral a le ballon sur le côté, le défenseur central est devant toi.", s: { moi: [50, 26], p: [[86, 46]], a: [[48, 22], [62, 24]], b: [86, 48] }, c: ["Rester immobile devant le défenseur", "Faire un appel dans le dos du défenseur, côté premier poteau", "Venir chercher le ballon près du latéral"], bon: 1, exp: "Un appel dans le dos (ou au premier poteau) fait reculer le défenseur et ouvre une solution de centre. Immobile, tu es facile à marquer." },
+  { g: "attaque", id: "a4", q: "Le défenseur adverse a le ballon et relance vers son gardien.", s: { moi: [52, 22], a: [[46, 16], [50, 6]], b: [46, 17] }, c: ["Presser en courbe pour couper la passe vers l'autre défenseur", "Rester au milieu du terrain", "Courir tout droit sur le gardien"], bon: 0, exp: "Le bon pressing se fait en courbe : tu fermes une solution de passe avec ton corps et tu forces le jeu long ou l'erreur." },
+  { g: "attaque", id: "a5", q: "Tu dribbles sur le côté, un partenaire est seul au point de penalty, deux défenseurs reviennent.", s: { moi: [84, 20], p: [[50, 16]], a: [[70, 20], [60, 22]], b: [84, 22] }, c: ["Tenter de dribbler les deux défenseurs", "Centrer en retrait vers ton partenaire seul", "Frapper sans angle"], bon: 1, exp: "Le partenaire seul au point de penalty a une meilleure position que toi : le centre en retrait est la passe décisive la plus efficace." },
+  { g: "attaque", id: "a6", q: "Tu viens de rater une grosse occasion. Le ballon est perdu.", s: { moi: [48, 14], a: [[52, 18], [40, 28]], b: [52, 20] }, c: ["Râler et marcher", "Repartir tout de suite au pressing", "Demander le changement"], bon: 1, exp: "Les meilleurs attaquants pensent à l'action suivante. Presser juste après la perte, c'est souvent récupérer un ballon très haut." },
+  { g: "milieu", id: "m1", q: "Tu vas recevoir le ballon dans l'axe. Avant qu'il arrive…", s: { moi: [50, 42], p: [[50, 60], [24, 34], [76, 30]], a: [[50, 36]], b: [50, 58] }, c: ["Tu regardes seulement le ballon", "Tu jettes un coup d'œil par-dessus tes épaules", "Tu cours vers le ballon"], bon: 1, exp: "Regarder avant de recevoir (« scanner ») te dit si tu peux te retourner ou s'il faut jouer simple. C'est le geste n°1 des grands milieux." },
+  { g: "milieu", id: "m2", q: "Tu reçois, un adversaire arrive dans ton dos. Ton défenseur central est libre derrière toi.", s: { moi: [50, 44], p: [[48, 64]], a: [[52, 49]], b: [50, 46] }, c: ["Te retourner pour avancer", "Jouer en une touche vers ton défenseur", "Faire un grand pont"], bon: 1, exp: "Pressé dans le dos, la passe simple vers l'arrière garde le ballon. On repartira de l'autre côté." },
+  { g: "milieu", id: "m3", q: "Tu as le ballon face au jeu, il y a de l'espace devant toi.", s: { moi: [50, 46], p: [[30, 28], [72, 26]], a: [[50, 26], [38, 30]], b: [50, 44] }, c: ["Conduire le ballon pour attirer un adversaire", "Faire une passe en retrait", "Arrêter le ballon"], bon: 0, exp: "Avec de l'espace, avance balle au pied : un adversaire doit sortir sur toi, ce qui libère un partenaire." },
+  { g: "milieu", id: "m4", q: "Ton équipe perd le ballon au milieu, l'adversaire veut contre-attaquer.", s: { moi: [46, 40], a: [[52, 42], [60, 56]], p: [[30, 48]], b: [52, 44] }, c: ["Presser le porteur tout de suite ou couper la passe", "Attendre près de ton but", "Regarder ce qui se passe"], bon: 0, exp: "Les 5 secondes après la perte sont décisives : un pressing immédiat empêche la contre-attaque." },
+  { g: "milieu", id: "m5", q: "Ton ailier est démarqué de l'autre côté du terrain.", s: { moi: [30, 44], p: [[86, 30]], a: [[40, 38], [55, 36]], b: [30, 46] }, c: ["Jouer court vers le joueur à côté de toi", "Faire une transversale vers l'ailier", "Dribbler trois joueurs"], bon: 1, exp: "Changer le jeu vers le côté libre fait courir l'adversaire et met ton ailier en un-contre-un." },
+  { g: "milieu", id: "m6", q: "L'adversaire a le ballon dans son camp. Où te places-tu ?", s: { moi: [50, 44], a: [[50, 24], [34, 36], [66, 38]], p: [[30, 46], [70, 46]], b: [50, 26] }, c: ["Entre le porteur et son milieu à couvrir", "Collé à ton défenseur", "Loin sur le côté"], bon: 0, exp: "Bien placé entre le ballon et le milieu adverse, tu coupes la passe dans l'axe : l'adversaire doit jouer sur les côtés." },
+  { g: "defense", id: "d1", q: "Un attaquant rapide te fait face avec le ballon, à 30 m de ton but.", s: { moi: [50, 52], a: [[50, 42]], p: [[30, 56]], b: [50, 44] }, c: ["Plonger tout de suite au tacle", "Reculer en restant de côté et l'orienter vers l'extérieur", "Lui tourner le dos"], bon: 1, exp: "Tacler trop tôt, c'est se faire éliminer. Recule, place-toi de côté pour le pousser vers la touche, et attends qu'il pousse trop son ballon." },
+  { g: "defense", id: "d2", q: "Un long ballon arrive dans ton dos, l'attaquant part en même temps que toi.", s: { moi: [50, 50], a: [[56, 48]], b: [52, 30] }, c: ["Courir en regardant le ballon et protéger ta course avec ton corps", "T'arrêter pour lever le bras (hors-jeu)", "Attendre l'attaquant"], bon: 0, exp: "Sans certitude de hors-jeu, cours vers ton but en te plaçant entre l'attaquant et le ballon. Le bras levé ne remplace pas la course." },
+  { g: "defense", id: "d3", q: "Un centre arrive, ton attaquant adverse est au second poteau.", s: { moi: [44, 60], a: [[58, 60]], b: [86, 52] }, c: ["Regarder seulement le ballon", "Voir le ballon ET ton attaquant, rester entre lui et le but", "Sortir de la surface"], bon: 1, exp: "Sur un centre, garde l'attaquant et le ballon dans ton champ de vision, et reste côté but pour couper la reprise." },
+  { g: "defense", id: "d4", q: "Tu récupères le ballon, un attaquant te presse.", s: { moi: [50, 60], p: [[26, 56], [74, 54]], a: [[50, 52]], b: [50, 58] }, c: ["Dribbler dans l'axe devant ton but", "Relancer vers un latéral libre ou dégager si c'est dangereux", "Faire une passe en retrait au hasard"], bon: 1, exp: "Près de ton but, pas de risque : passe simple vers un partenaire libre, ou dégagement si personne n'est libre." },
+  { g: "defense", id: "d5", q: "L'attaquant adverse décroche pour recevoir au milieu.", s: { moi: [50, 56], a: [[50, 44]], p: [[30, 58], [70, 58]], b: [50, 30] }, c: ["Le suivre et le gêner avant qu'il se retourne", "Le laisser se retourner tranquillement", "Reculer jusqu'à ta ligne de but"], bon: 0, exp: "Gêner l'attaquant au moment du contrôle l'empêche de se retourner. Un partenaire doit couvrir l'espace que tu laisses." },
+  { g: "defense", id: "d6", q: "Ton coéquipier défenseur monte sur le porteur.", s: { moi: [40, 58], p: [[52, 52]], a: [[54, 46], [70, 50]], b: [54, 47] }, c: ["Monter aussi sur le porteur", "Couvrir derrière lui, en diagonale", "Rester loin sur ton côté"], bon: 1, exp: "Quand un partenaire sort, tu couvres en diagonale derrière lui : s'il est dribblé, tu es là." },
+  { g: "gardien", id: "g1", q: "Un attaquant arrive seul face à toi, à 15 m.", s: { moi: [50, 64], a: [[50, 48]], b: [50, 50] }, c: ["Rester collé à ta ligne", "Avancer pour réduire l'angle et rester sur tes appuis", "Plonger tout de suite"], bon: 1, exp: "Avancer réduit l'angle de tir. Arrête-toi stable, sur l'avant des pieds, au moment où il arme." },
+  { g: "gardien", id: "g2", q: "Un centre en cloche arrive au point de penalty, personne autour.", s: { moi: [50, 66], a: [[58, 54]], b: [80, 50] }, c: ["Sortir et capter haut en criant « Gardien ! »", "Rester sur ta ligne", "Boxer vers ton but"], bon: 0, exp: "Si tu peux l'atteindre, sors franchement, appelle-le fort et capte le ballon au point le plus haut." },
+  { g: "gardien", id: "g3", q: "Ton défenseur te fait une passe en retrait, un attaquant presse.", s: { moi: [50, 66], p: [[24, 60], [50, 56]], a: [[50, 58]], b: [50, 60] }, c: ["Garder le ballon longtemps", "Jouer vite vers le côté libre ou dégager", "Prendre le ballon à la main"], bon: 1, exp: "Passe en retrait = pas de main. Joue vite vers le côté libre, ou dégage loin si c'est dangereux." },
+  { g: "gardien", id: "g4", q: "Tir puissant à ras de terre près de ton poteau.", s: { moi: [50, 66], a: [[34, 50]], b: [36, 52] }, c: ["Plonger et repousser sur le côté, loin du but", "Repousser au milieu, devant toi", "Ne pas bouger"], bon: 0, exp: "Si tu ne peux pas capter, repousse vers le côté : un ballon repoussé au milieu est une occasion pour l'adversaire." },
+  { g: "gardien", id: "g5", q: "Corner adverse. Que fais-tu avant le coup de pied ?", s: { moi: [50, 66], a: [[46, 60], [56, 58]], p: [[42, 62], [60, 62]], b: [96, 68] }, c: ["Rien, tu attends", "Tu places tes défenseurs et tu annonces qui garde qui", "Tu sors de ta surface"], bon: 1, exp: "Le gardien voit tout : il organise sa défense avant le corner et parle tout le long." },
+  { g: "gardien", id: "g6", q: "Tu captes le ballon, ton ailier est seul devant toi, l'adversaire est encore haut.", s: { moi: [50, 64], p: [[80, 40]], a: [[54, 40], [40, 46]], b: [50, 62] }, c: ["Prendre ton temps et poser le ballon", "Relancer vite à la main vers ton ailier", "Dégager au hasard"], bon: 1, exp: "Une relance rapide à la main vers un partenaire libre peut lancer une contre-attaque avant que l'adversaire se replace." }
+];
+function situationSVG(s) {
+  const mk = Bonhomme.mk, svg = mk("svg", { viewBox: "0 0 100 70", class: "sit-terrain", role: "img", "aria-label": "Schéma de la situation" });
+  mk("rect", { x: 0, y: 0, width: 100, height: 70, rx: 6, fill: "#3fae5a" }, svg);
+  for (let i = 0; i < 7; i++) if (i % 2) mk("rect", { x: 0, y: i * 10, width: 100, height: 10, fill: "#46b862" }, svg);
+  const ligne = { fill: "none", stroke: "rgba(255,255,255,.85)", "stroke-width": .7 };
+  mk("rect", { x: 3, y: 3, width: 94, height: 64, rx: 2, ...ligne }, svg);
+  mk("rect", { x: 28, y: 3, width: 44, height: 16, ...ligne }, svg);
+  mk("rect", { x: 40, y: 3, width: 20, height: 6, ...ligne }, svg);
+  mk("rect", { x: 44, y: 0.6, width: 12, height: 2.6, fill: "#fff" }, svg);
+  mk("path", { d: "M40 19 A12 12 0 0 0 60 19", ...ligne }, svg);
+  if ((s.moi || [0, 0])[1] > 50 || (s.a || []).some(a => a[1] > 55)) { mk("rect", { x: 28, y: 51, width: 44, height: 16, ...ligne }, svg); mk("rect", { x: 44, y: 66.8, width: 12, height: 2.6, fill: "#fff" }, svg); }
+  const pion = (x, y, coul, txt) => { const g = mk("g", {}, svg); mk("circle", { cx: x, cy: y, r: 3.4, fill: coul, stroke: "#0b0b0b", "stroke-width": .7 }, g); if (txt) { const t = mk("text", { x, y: y + 7.6, "text-anchor": "middle", "font-size": 4, "font-weight": 800, fill: "#0b0b0b", "font-family": "system-ui, sans-serif" }, g); t.textContent = txt; } };
+  (s.a || []).forEach(([x, y]) => pion(x, y, "#e4413a"));
+  (s.p || []).forEach(([x, y]) => pion(x, y, "#3d8bff"));
+  if (s.moi) pion(s.moi[0], s.moi[1], "#ffd21f", "Toi");
+  if (s.b) { mk("circle", { cx: s.b[0] + 2.2, cy: s.b[1] - .5, r: 1.6, fill: "#fff", stroke: "#0b0b0b", "stroke-width": .5 }, svg); }
+  return svg;
+}
+function situationsDuJour(iso = aujourdHui()) {
+  const g = groupePoste(ETAT.profil.poste), toutes = SITUATIONS.filter(s => s.g === g);
+  const autres = SITUATIONS.filter(s => s.g !== g);
+  const n = parseInt(iso.replace(/-/g, ""), 10), choisies = [];
+  for (let i = 0; i < 4; i++) choisies.push(toutes[(n + i) % toutes.length]);
+  choisies.push(autres[n % autres.length]); // une situation d'un autre poste pour comprendre le jeu
+  return choisies;
+}
+function lancerSituations() {
+  const auj = aujourdHui(), d = DK(), liste = situationsDuJour();
+  d.sit[auj] = d.sit[auj] || { faites: [], bons: 0 };
+  let i = Math.min(d.sit[auj].faites.length, liste.length - 1), repondu = null;
+  if (d.sit[auj].faites.length >= liste.length) i = 0;
+  feuille("Situations du jour", (corps, f) => {
+    const s = liste[i], fini = d.sit[auj].faites.length >= liste.length;
+    corps.append(el("div", { class: "sit-prog" }, liste.map((x, k) => el("span", { class: (d.sit[auj].faites.includes(x.id) ? "fait" : "") + (k === i ? " cur" : "") }))));
+    corps.append(el("section", { class: "carte lg" }, el("p", { class: "label-mini", text: `Situation ${i + 1} sur ${liste.length}${s.g !== groupePoste(ETAT.profil.poste) ? " · bonus : un autre poste" : ""}` }), situationSVG(s.s),
+      el("p", { class: "sit-legende" }, el("span", { class: "pt jaune" }), "Toi ", el("span", { class: "pt bleu" }), "Partenaire ", el("span", { class: "pt rouge" }), "Adversaire"),
+      el("h3", { text: s.q }), el("p", { class: "aide", text: "Que fais-tu ?" })));
+    corps.append(el("div", { class: "sit-choix" }, s.c.map((t, k) => el("button", { class: "sit-btn" + (repondu != null ? (k === s.bon ? " bon" : k === repondu ? " faux" : "") : ""), type: "button", disabled: repondu != null, onclick: () => {
+      repondu = k;
+      if (!d.sit[auj].faites.includes(s.id)) { d.sit[auj].faites.push(s.id); if (k === s.bon) d.sit[auj].bons++; sauver(); }
+      vibrer(k === s.bon ? 12 : 30); f.refaire();
+    } }, t))));
+    if (repondu != null) {
+      corps.append(el("section", { class: "carte lg sit-exp" + (repondu === s.bon ? " ok" : "") }, el("b", { text: repondu === s.bon ? "Bon choix !" : "Pas le meilleur choix" }), el("p", { text: s.exp })));
+      const dernier = i >= liste.length - 1;
+      corps.append(bouton(dernier ? "Terminer" : "Situation suivante", () => {
+        if (dernier) { f.fermer(); const b = d.sit[auj].bons; toast(`Situations terminées : ${b}/${liste.length} bons choix`); if (!verifierCarteSemaine()) toutRafraichir(); else toutRafraichir(); }
+        else { i++; repondu = null; f.refaire(); }
+      }, "btn btn-total lg"));
+    } else if (fini) corps.append(el("p", { class: "aide centre", text: "Tu as déjà fait tes situations aujourd'hui : tu peux les revoir. Reviens demain pour de nouvelles." }));
+  });
+}
+
+// ---------- Collection des cartes (page Note générale) ----------
+function blocCartes() {
+  const d = DK(), box = carte(null, el("div", { class: "carte-tete" }, el("h2", { text: "Ma carte" }), bouton("Personnaliser", ficheCarte, "mini")));
+  const np = notesDuPoste();
+  box.append(el("p", { class: "aide", text: np ? `Les notes de ta carte viennent de tes ${np.nb} dernier${np.nb > 1 ? "s" : ""} retour${np.nb > 1 ? "s" : ""} de séance (${({ attaque: "attaquant", milieu: "milieu", defense: "défenseur", gardien: "gardien" })[np.g]}).` : "Fais ton premier retour de séance : ta carte affichera tes 6 notes de poste. En attendant, elle montre tes tests." }));
+  box.append(el("p", { class: "section-titre", text: `Ma collection · ${d.cartes.length + 1} carte${d.cartes.length ? "s" : ""}` }));
+  const N = noteGenerale();
+  const items = [{ sem: null, ed: null }, ...d.cartes.slice().reverse()];
+  box.append(el("div", { class: "collection" }, items.map(cg => {
+    const choisie = (d.carteChoisie || null) === cg.sem;
+    const ed = cg.ed ? EDITIONS.find(e => e.k === cg.ed) : null;
+    return el("button", { class: "coll-item" + (choisie ? " choisie" : ""), type: "button", "aria-pressed": String(choisie), "aria-label": ed ? `Carte ${ed.nom}, semaine ${cg.num}` : "Carte de base",
+      onclick: () => { d.carteChoisie = cg.sem; sauver(); rendreSection("note"); toast("Carte affichée changée"); } },
+      carteJoueurNote(N, { petite: true, carte: cg.sem ? cg : null }), el("span", { class: "coll-nom", text: ed ? `${ed.nom} · S${cg.num}` : "De base" }));
+  })));
+  box.append(el("p", { class: "aide", text: `Gagne une nouvelle carte chaque semaine : ${OBJ_SEMAINE.retours} retours de séance et ${OBJ_SEMAINE.situations} jours de situations de match. Touche une carte pour l'afficher.` }));
+  return box;
 }
 
 // =====================================================================
