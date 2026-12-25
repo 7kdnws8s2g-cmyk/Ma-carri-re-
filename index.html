@@ -12597,7 +12597,7 @@ const Fil = (() => {
     return amis;
   }
   async function chargerPosts() {
-    const { data, error } = await sb().from("posts").select("id, user_id, image, legende, created_at, profils_publics(pseudo), likes(count)").order("created_at", { ascending: false }).limit(40);
+    const { data, error } = await sb().from("posts").select("id, user_id, image, legende, created_at, profils_publics!posts_user_id_fkey(pseudo), likes(count)").order("created_at", { ascending: false }).limit(40);
     if (error) throw error;
     posts = (data || []).filter(p => !masques.has(p.id));
     const ids = posts.map(p => p.id);
