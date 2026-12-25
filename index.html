@@ -14,7 +14,8 @@
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
-<title>Mon Compteur de Buts</title>
+<title>Ma carrière</title>
+<meta name="claude:search" content="Appli de suivi de carrière pour jeune footballeur : matchs, buts, statistiques, compétitions, équipe et entraînements. Au démarrage, un petit joueur dessiné fait une retournée puis récupère le ballon. Pour créer son profil, il pose des questions et note les réponses dans son bloc-notes. Style sobre, fond bleu et écriture noire pour l'accueil.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: Liquid Glass — couches de verre sur un fond vivant, onglets en haut, une colonne */
@@ -1860,6 +1861,83 @@ h2 { letter-spacing: -.012em; }
 .prog-ligne.conseille { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent); }
 .prog-boutons { display: flex; gap: 6px; flex: none; }
 .prog-boutons .mini { padding: 9px 12px; }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap">
+<style>
+/* ----- Intro « MA CARRIÈRE » : fond bleu, écriture noire ----- */
+#intro { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 16px;
+  background: radial-gradient(120% 80% at 50% 20%, #8cc4ff 0%, #5aa9ff 45%, #3d8bff 100%); color: #0b0b0b; cursor: pointer; transition: opacity .45s ease, transform .45s ease; overflow: hidden; }
+#intro.part { opacity: 0; transform: scale(1.04); pointer-events: none; }
+.intro-scene { width: min(94vw, 460px); height: auto; overflow: visible; }
+.intro-titre { margin: 0; display: flex; justify-content: center; font: 900 clamp(2.5rem, 13vw, 4.6rem)/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: #0b0b0b; text-shadow: none !important; white-space: nowrap; }
+.intro-titre .l { display: inline-block; opacity: 0; transform: translateY(-42px) scale(.5) rotate(-8deg); }
+.intro-titre .esp { width: .32em; }
+.intro-titre.on .l { animation: lettre .62s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.intro-titre.on .l:nth-child(2) { animation-delay: .04s } .intro-titre.on .l:nth-child(3) { animation-delay: .08s } .intro-titre.on .l:nth-child(4) { animation-delay: .12s }
+.intro-titre.on .l:nth-child(5) { animation-delay: .16s } .intro-titre.on .l:nth-child(6) { animation-delay: .2s } .intro-titre.on .l:nth-child(7) { animation-delay: .24s }
+.intro-titre.on .l:nth-child(8) { animation-delay: .28s } .intro-titre.on .l:nth-child(9) { animation-delay: .32s } .intro-titre.on .l:nth-child(10) { animation-delay: .36s } .intro-titre.on .l:nth-child(11) { animation-delay: .4s }
+@keyframes lettre { to { opacity: 1; transform: none; } }
+.intro-sous { margin: 6px 0 0; font: 700 1.05rem -apple-system, system-ui, sans-serif; color: #0b0b0b; opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s; }
+.intro-sous.on { opacity: .8; transform: none; }
+.intro-passer { position: absolute; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); margin: 0; font: 600 .8rem system-ui, sans-serif; color: rgb(0 0 0 / .55); }
+@media (prefers-reduced-motion: reduce) { .intro-titre .l { opacity: 1; transform: none; animation: none !important; } }
+
+/* ----- Création du profil : fond bleu, écriture noire, style dessin ----- */
+body.onb-mode { --bg: #5aa9ff; --fg: #0b0b0b; --muted: rgb(0 0 0 / .62); background: linear-gradient(180deg, #7cbbff 0%, #5aa9ff 55%, #4598ff 100%) fixed !important; color: #0b0b0b; }
+body.onb-mode #fond { display: none; }
+body.onb-mode .onb-titre, body.onb-mode h1, body.onb-mode h2, body.onb-mode .onb-sous { color: #0b0b0b; text-shadow: none; }
+body.onb-mode .choix-role { background: #fff !important; color: #0b0b0b !important; border: 2.5px solid #0b0b0b !important; box-shadow: 4px 4px 0 #0b0b0b !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body.onb-mode .choix-role::before, body.onb-mode .choix-role::after { display: none; }
+body.onb-mode .choix-role .choix-txt span, body.onb-mode .choix-role .chev { color: rgb(0 0 0 / .6) !important; }
+body.onb-mode .onb-erreur { color: #8a0d12; }
+.acc-perso { width: 170px; margin: 4px auto -6px; outline-offset: 4px; }
+.acc-svg { width: 100%; height: auto; overflow: visible; display: block; }
+.acc-nom { text-align: center; font: 900 clamp(2.2rem, 11vw, 3rem)/1 -apple-system, system-ui, sans-serif; margin: 0; color: #0b0b0b; letter-spacing: .01em; }
+.entretien { display: flex; flex-direction: column; gap: 12px; padding-top: 6px; color: #0b0b0b; }
+.ent-tete { display: flex; align-items: center; gap: 10px; }
+.ent-retour { appearance: none; width: 40px; height: 40px; flex: none; border-radius: 50%; border: 2.5px solid #0b0b0b; background: #fff; color: #0b0b0b; font: 800 1.3rem system-ui; cursor: pointer; box-shadow: 2px 2px 0 #0b0b0b; }
+.ent-prog { flex: 1; height: 12px; border-radius: 99px; background: #fff; border: 2.5px solid #0b0b0b; overflow: hidden; }
+.ent-prog span { display: block; height: 100%; width: 0; background: #0b0b0b; transition: width .5s cubic-bezier(.3, 1.3, .5, 1); }
+.ent-compte { font: 800 .9rem system-ui; min-width: 3ch; text-align: right; }
+.ent-scene { display: grid; grid-template-columns: 40% 60%; align-items: end; gap: 4px; }
+.ent-perso { outline-offset: 4px; border-radius: 16px; }
+.ent-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.carnet { position: relative; align-self: stretch; min-height: 190px; max-height: 250px; overflow-y: auto; box-sizing: border-box;
+  padding: 26px 10px 10px 30px; border: 2.5px solid #0b0b0b; border-radius: 6px 6px 14px 14px; box-shadow: 4px 4px 0 #0b0b0b;
+  background: #fff8c4; background-image: linear-gradient(90deg, transparent 22px, #e2736b 22px, #e2736b 24px, transparent 24px), repeating-linear-gradient(transparent 0 27px, #a9c6f2 27px 28px);
+  background-attachment: local; font-family: "Caveat", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; font-size: 1.28rem; line-height: 28px; color: #17213a; }
+.carnet::before { content: ""; position: absolute; top: 6px; left: 12px; right: 12px; height: 10px; background: radial-gradient(circle, #0b0b0b 3px, transparent 3.5px) 0 0 / 18px 10px repeat-x; }
+.carnet-titre { margin: 0 0 0; font: 700 1.25rem/28px "Caveat", cursive; text-decoration: underline; color: #0b0b0b; }
+.carnet-lignes { list-style: none; margin: 0; padding: 0; }
+.carnet-ligne { overflow-wrap: anywhere; }
+.carnet-ligne b { font-weight: 700; }
+.carnet-ligne.ecrit { animation: ecrire 1s steps(26, end) both; }
+@keyframes ecrire { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.carnet.fini { animation: carnet-fin .6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes carnet-fin { 50% { transform: rotate(-2deg) scale(1.04); } }
+.ent-bulle { position: relative; margin-top: 8px; padding: 14px 16px; min-height: 3.2em; background: #fff; color: #0b0b0b; border: 2.5px solid #0b0b0b; border-radius: 20px; box-shadow: 4px 4px 0 #0b0b0b; font: 700 1.08rem/1.35 -apple-system, system-ui, sans-serif; }
+.ent-bulle::before { content: ""; position: absolute; top: -14px; left: 26%; width: 22px; height: 22px; background: #fff; border-left: 2.5px solid #0b0b0b; border-top: 2.5px solid #0b0b0b; transform: rotate(45deg) skew(8deg, 8deg); }
+.ent-reponse { display: flex; flex-direction: column; gap: 10px; transition: opacity .2s; }
+.ent-reponse.attente { opacity: .45; pointer-events: none; }
+html[data-style] body.onb-mode input.champ, html[data-style] body.onb-mode select.champ, html body.onb-mode .champ, .ent-champ { background: #fff !important; color: #0b0b0b !important; border: 2.5px solid #0b0b0b !important; border-radius: 14px !important; box-shadow: none !important; font: 700 1.1rem system-ui !important; padding: 12px 14px !important; }
+body.onb-mode .champ::placeholder { color: rgb(0 0 0 / .4); }
+body.onb-mode .chip { background: #fff !important; color: #0b0b0b !important; border: 2px solid #0b0b0b !important; box-shadow: none !important; font-weight: 700; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body.onb-mode .chip[aria-pressed="true"] { background: #0b0b0b !important; color: #fff !important; }
+body.onb-mode .chip::before, body.onb-mode .chip::after { display: none; }
+.ent-chips { gap: 8px; }
+.ent-valider { appearance: none; width: 100%; padding: 16px; border: 0; border-radius: 999px; background: #0b0b0b; color: #fff; font: 900 1.12rem system-ui; letter-spacing: .04em; cursor: pointer; box-shadow: 0 4px 0 rgb(0 0 0 / .25); touch-action: manipulation; }
+.ent-valider:active { transform: translateY(2px); box-shadow: 0 2px 0 rgb(0 0 0 / .25); }
+.ent-valider.petit { width: auto; padding: 12px 20px; }
+.ent-passer { appearance: none; align-self: center; background: none; border: 0; color: #0b0b0b; font: 700 .95rem system-ui; text-decoration: underline; cursor: pointer; padding: 8px; }
+.ent-stepper { display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; }
+.ent-pas { appearance: none; border: 2.5px solid #0b0b0b; border-radius: 14px; background: #fff; color: #0b0b0b; font: 900 1.5rem system-ui; cursor: pointer; }
+.ent-nombre { text-align: center; font-size: 1.5rem !important; }
+.ent-autre { display: flex; gap: 8px; }
+.ent-autre .champ { flex: 1; }
+.ent-apercu { margin: 0; text-align: center; font: 800 1.1rem system-ui; }
+.ent-photo .photo-bloc, .ent-code .form { background: #fff; border: 2.5px solid #0b0b0b; border-radius: 18px; padding: 14px; color: #0b0b0b; }
+body.onb-mode .ent-code .aide, body.onb-mode .ent-photo .aide { color: rgb(0 0 0 / .65); }
+@media (min-width: 560px) { .ent-scene { grid-template-columns: 36% 64%; } }
 </style>
 <script>
 
@@ -3827,7 +3905,7 @@ function rendreAccueil() {
   const nom = nomJoueur();
   const meta = ETAT.saisonsMeta[sa] || {};
   const club = meta.club || p.club;
-  const ag = age(p.naissance);
+  const ag = agePerso(p);
   v.append(el("header", { class: "top" }, el("h1", { text: "Ma carrière ⚽" }), el("div", { class: "rangee sans-retour" }, boutonCloche(), el("button", { class: "saison lg", type: "button", "aria-haspopup": "dialog", "aria-label": `Saison ${fmtSaison(sa)}`, onclick: e => ouvrirSaisons(e.currentTarget) }, el("span", { class: "saison-mot", text: "Saison " }), `${saisonCourte(sa)} `, el("span", { class: "chevron", "aria-hidden": "true", text: "▾" })))));
   v.append(carte(null,
     el("div", { class: "profil-tete" }, avatar(),
@@ -4276,7 +4354,7 @@ SECTIONS.carriere = v => {
     avatar(true),
     el("div", { class: "pro-nom", text: nom }),
     el("div", { class: "pro-sous", text: [p.poste, p.club].filter(Boolean).join(" — ") || "Poste — Club" }),
-    p.nat || p.naissance ? el("div", { class: "petit muted", text: [p.nat, p.nat2, age(p.naissance) != null ? `${age(p.naissance)} ans` : null, p.pied ? `Pied ${p.pied}` : null].filter(Boolean).join(" · ") }) : null,
+    p.nat || p.naissance || p.ageDeclare != null ? el("div", { class: "petit muted", text: [p.nat, p.nat2, agePerso(p) != null ? `${agePerso(p)} ans` : null, p.pied ? `Pied ${p.pied}` : null].filter(Boolean).join(" · ") }) : null,
     el("div", { class: "pro-chiffres" },
       [["⚽", tot.nbButs, "Buts"], ["🎯", tot.nbPasses, "Passes"], ["🏟️", tot.matchs, "Matchs"], ["🏆", tot.trophees, "Trophées"], ["⭐", tot.recompenses, "Récomp."]]
         .map(([i, n, l]) => el("div", {}, el("b", { text: `${n}` }), el("span", { text: `${i} ${l}` })))),
@@ -5390,9 +5468,9 @@ function rendreBienvenue(v) {
   if (onb && !onb.fini && onb.etape != null && onb.role && onb.vue === "etape") { rendreEtape(v); return; }
   const enCours = onb && !onb.fini && onb.role;
   const ecran = el("div", { class: "onb-ecran" });
-  ecran.append(el("div", { class: "onb-logo lg", "aria-hidden": "true", text: "⚽" }),
-    el("h1", { class: "onb-titre", text: "BIENVENUE" }),
-    el("p", { class: "onb-sous", text: "Créons ton profil football." }));
+  ecran.append(personnageAccueil(),
+    el("h1", { class: "acc-nom", text: "MA CARRIÈRE" }),
+    el("p", { class: "onb-sous", text: "Créons ton profil football. Touche le joueur !" }));
   if (enCours) {
     const nom = onb.d && onb.d.prenom;
     ecran.append(el("section", { class: "carte lg reprise" },
@@ -5425,9 +5503,9 @@ function demarrerOnboarding(role, recommencer) {
   const p = ETAT.profil, c = p.coach || {};
   const d = role === "COACH"
     ? { prenom: c.prenom || p.prenom || "", nom: c.nom || p.nom || "", naissance: c.naissance || "", photoData: c.photo && c.photo.d || null, club: c.club || p.club || "", equipe: c.equipe || "", categorie: c.categorie || "", role: c.role || "" }
-    : { prenom: p.prenom || "", nom: p.nom || "", naissance: p.naissance || "", photoData: p.photo && p.photo.d || null, club: p.club || "", equipeNom: p.equipeNom || "", numero: p.numero || "", poste: p.poste || "", poste2: p.poste2 || "", pied: p.pied || "",
+    : { prenom: p.prenom || "", nom: p.nom || "", naissance: p.naissance || "", age: agePerso(p), nat: p.nat || "", nbEquipesClub: p.nbEquipesClub || "", photoData: p.photo && p.photo.d || null, club: p.club || "", equipeNom: p.equipeNom || "", numero: p.numero || "", poste: p.poste || "", poste2: p.poste2 || "", pied: p.pied || "",
         taille: p.taille || "", poids: p.poids || "", saisonProfil: p.saisonProfil || saisonActuelle(), annees: p.annees || "", niveau: p.niveau || "", objectifs: p.objectifs || [] };
-  p.onb = { role, etape: 0, d, fini: false, vue: "etape", debut: maintenant() };
+  p.onb = { role, etape: 0, d, fini: false, vue: "etape", debut: maintenant(), entree: false };
   p.role = role;
   noter(recommencer ? "Création du profil recommencée" : "Création du profil", role === "COACH" ? "Entraîneur" : "Joueur");
   sauver();
@@ -5439,8 +5517,9 @@ function appliquerBrouillon() {
   const o = ETAT.profil.onb; if (!o) return;
   const d = o.d, p = ETAT.profil;
   if (o.role === "PLAYER") {
-    ["prenom", "nom", "naissance", "club", "equipeNom", "poste", "poste2", "pied", "niveau"].forEach(k => { if (d[k]) p[k] = d[k]; else delete p[k]; });
-    ["numero", "taille", "poids", "annees"].forEach(k => { const n = num(d[k]); if (n != null) p[k] = n; else delete p[k]; });
+    ["prenom", "nom", "naissance", "club", "equipeNom", "poste", "poste2", "pied", "niveau", "nat"].forEach(k => { if (d[k]) p[k] = d[k]; else delete p[k]; });
+    ["numero", "taille", "poids", "annees", "nbEquipesClub"].forEach(k => { const n = num(d[k]); if (n != null) p[k] = n; else delete p[k]; });
+    if (d.age != null && d.age !== "") { if (p.ageDeclare !== +d.age) { p.ageDeclare = +d.age; p.ageDate = aujourdHui(); } }
     if (d.saisonProfil) p.saisonProfil = d.saisonProfil;
     p.objectifs = d.objectifs || [];
     if (d.photoData) p.photo = { k: "photo", d: d.photoData };
@@ -5462,6 +5541,7 @@ function allerEtape(n) {
   window.scrollTo({ top: 0 });
 }
 function rendreEtape(v, depuis) {
+  if (ETAT.profil.onb && ETAT.profil.onb.role === "PLAYER") { rendreEntretien(v); return; }
   const o = ETAT.profil.onb, d = o.d, liste = ETAPES[o.role], cle = liste[o.etape];
   v.textContent = "";
   const ecran = el("div", { class: "onb-ecran etape" });
@@ -8464,7 +8544,7 @@ function carteGraphiques(f) {
 const PIEDS_TXT = { droit: "Droitier", gauche: "Gaucher", deux: "Ambidextre" };
 function ficheJoueurPro() {
   const p = ETAT.profil, sa = saisonActuelle(), meta = ETAT.saisonsMeta[sa] || {};
-  const tot = calculer({}), ag = age(p.naissance);
+  const tot = calculer({}), ag = agePerso(p);
   const numero = p.numero || meta.numero;
   return el("section", { class: "carte lg fiche-pro" },
     el("div", { class: "fiche-haut" }, avatar(true), numero ? el("span", { class: "fiche-numero", text: String(numero) }) : ""),
@@ -8473,7 +8553,7 @@ function ficheJoueurPro() {
     el("div", { class: "puces", style: "justify-content:center" },
       el("span", { class: "puce", text: `Saison ${fmtSaison(sa)}` }),
       p.pied ? el("span", { class: "puce", text: PIEDS_TXT[p.pied] || p.pied }) : "",
-      p.naissance ? el("span", { class: "puce", text: `${joli(p.naissance)}${ag != null ? ` (${ag} ans)` : ""}` }) : "",
+      p.naissance ? el("span", { class: "puce", text: `${joli(p.naissance)}${ag != null ? ` (${ag} ans)` : ""}` }) : ag != null ? el("span", { class: "puce", text: `${ag} ans` }) : "",
       p.taille ? el("span", { class: "puce", text: `${p.taille} cm` }) : "",
       p.nat ? el("span", { class: "puce", text: p.nat }) : ""),
     el("div", { class: "pro-chiffres" }, [["Matchs", tot.matchs], ["Buts", tot.nbButs], ["Passes", tot.nbPasses], ["Minutes", tot.min], ["Trophées", tot.trophees]].map(([l, x]) => el("div", {}, el("b", { text: String(x) }), el("span", { text: l })))),
@@ -8662,7 +8742,7 @@ const ACCENTS = [["", "Automatique"], ["#2f8cff", "Bleu"], ["#1fae63", "Vert"], 
 function appliquerAccent() { let a = ""; try { a = localStorage.getItem("accent") || ""; } catch (e) {} if (a) document.documentElement.style.setProperty("--accent", a); else document.documentElement.style.removeProperty("--accent"); }
 appliquerAccent();
 function blocsReglagesPlus(box) {
-  box.append(carteStyleAppli(), carteMateriauVerre());
+  box.append(carteStyleAppli(), carteMateriauVerre(), carte("Animation au démarrage", el("label", { class: "coche-ligne" }, (() => { const c = el("input", { type: "checkbox" }); c.checked = !Intro.off; c.addEventListener("change", () => { Intro.regler(c.checked); toast(c.checked ? "L'animation se jouera à l'ouverture" : "Plus d'animation à l'ouverture"); }); return c; })(), " Le petit joueur fait sa retournée quand j'ouvre l'appli"), bouton("Revoir l'animation", () => Intro.jouer(), "mini gris")));
   let a = ""; try { a = localStorage.getItem("accent") || ""; } catch (e) {}
   box.append(carte("🎨 Couleur de l'appli", el("div", { class: "chips-choix", role: "radiogroup", "aria-label": "Couleur" }, ACCENTS.map(([c, l]) => el("button", { class: "chip", type: "button", role: "radio", "aria-checked": String(a === c), "aria-pressed": String(a === c), onclick: () => { try { if (c) localStorage.setItem("accent", c); else localStorage.removeItem("accent"); } catch (e) {} appliquerAccent(); rafraichirFeuilles(); if (vueCourante === "section") rendreSection("reglages"); } }, c ? el("i", { class: "pastille", style: `background:${c}` }) : "", l)))));
   box.append(carte("🔔 Notifications",
@@ -8672,7 +8752,7 @@ function blocsReglagesPlus(box) {
     el("p", { class: "aide", style: "margin:0", text: "Exporte une copie de toute ta carrière, importe une sauvegarde ou restaure une copie automatique." }),
     el("div", { class: "rangee" }, bouton("💾 Sauvegarde, export, import", () => { pile.slice().forEach(x => x.fermer()); ouvrirSection("sauvegarde"); }, "mini gris"), bouton("🏠 Personnaliser l'accueil", personnaliserAccueil, "mini gris"))));
   box.append(carte("ℹ️ À propos",
-    el("p", { style: "margin:0", text: "Mon Compteur de Buts — ta carrière de footballeur : matchs, buts, stats, compétitions, équipe et entraînement." }),
+    el("p", { style: "margin:0", text: "Ma carrière — ta carrière de footballeur : matchs, buts, stats, compétitions, équipe et entraînement." }),
     el("details", {}, el("summary", { text: "Conditions d'utilisation" }), el("ul", { class: "consignes" },
       el("li", { text: "L'appli sert à suivre ta propre carrière. Les chiffres viennent de ce que tu saisis ou importes : vérifie-les." }),
       el("li", { text: "Elle n'est pas liée à la FFF ni à myFFF et ne récupère aucune donnée officielle." }),
@@ -11068,6 +11148,518 @@ function carteProgrammesEntr() {
   const N = noteGenerale();
   const faibles = ATTRS.map(a => a[0]).filter(k => N.attrs[k] != null).sort((a, b) => N.attrs[a] - N.attrs[b]).slice(0, 2);
   return carteProgresser(faibles);
+}
+
+
+// =====================================================================
+//  LE PETIT PERSONNAGE + INTRO « MA CARRIÈRE » + ENTRETIEN AU CARNET
+//  Un petit footballeur dessiné en SVG, avec un squelette (hanches,
+//  torse, tête, bras, avant-bras, cuisses, tibias) animé pose par pose.
+//  • Intro au démarrage : retournée, il récupère le ballon, puis le nom.
+//  • Création du profil joueur : il pose les questions et note chaque
+//    réponse dans son bloc-notes.
+//  • On peut toucher le personnage : il réagit.
+// =====================================================================
+const Bonhomme = (() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const TRAIT = "#0b0b0b";
+  const COUL = { peau: "#c68a5c", peauLoin: "#a8714a", maillot: "#ffffff", maillotLoin: "#d9dde4", short: "#111111", chaussette: "#ffffff", chaussetteLoin: "#d9dde4", chaussure: "#111111", accent: "#1f6fe6" };
+  const L = { epaule: -31, cou: -35, bras: 15, avb: 14, cuisse: 19, tibia: 19 };
+  const POSE0 = { x: 0, y: 0, r: 0, tr: 0, h: 0, bu1: 12, ba1: -18, bu2: -12, ba2: -18, ju1: 5, jt1: 3, ju2: -5, jt2: 3 };
+  const CLES = Object.keys(POSE0);
+  const mk = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; };
+  function membre(parent, long, coul, larg, cap, capLong) {
+    mk("line", { x1: 0, y1: 0, x2: 0, y2: long, stroke: TRAIT, "stroke-width": larg + 3.4, "stroke-linecap": "round" }, parent);
+    mk("line", { x1: 0, y1: 0, x2: 0, y2: long, stroke: coul, "stroke-width": larg, "stroke-linecap": "round" }, parent);
+    if (cap) mk("line", { x1: 0, y1: 0, x2: 0, y2: capLong, stroke: cap, "stroke-width": larg + .3, "stroke-linecap": "round" }, parent);
+  }
+  // matrices 2D [a b c d e f]
+  const mul = (m, n) => [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]];
+  const T = (x, y) => [1, 0, 0, 1, x, y];
+  const R = a => { const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [c, s, -s, c, 0, 0]; };
+  const S = k => [k, 0, 0, k, 0, 0];
+  const app = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+  const EASE = {
+    lin: p => p,
+    inout: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+    out: p => 1 - Math.pow(1 - p, 3),
+    in: p => p * p * p,
+    ressort: p => 1 - Math.cos(p * Math.PI * 2.5) * Math.exp(-5 * p)
+  };
+
+  function creer(parent, { x = 0, y = 0, echelle = 1, carnet = false } = {}) {
+    const racine = mk("g", { class: "bh" }, parent);
+    const jambe = loin => {
+      const u = mk("g", {}, racine);
+      membre(u, L.cuisse, loin ? COUL.peauLoin : COUL.peau, 7, COUL.short, 8);
+      const t = mk("g", {}, u);
+      membre(t, L.tibia, loin ? COUL.chaussetteLoin : COUL.chaussette, 6.5);
+      mk("path", { d: "M-4.5 16.5 h10 a4.2 4.2 0 0 1 0 7.5 h-12 a3 3 0 0 1 2 -7.5z", fill: COUL.chaussure, stroke: TRAIT, "stroke-width": 1.6, "stroke-linejoin": "round" }, t);
+      return { u, t };
+    };
+    const j1 = jambe(true);
+    const torse = mk("g", {}, racine);
+    const bras = loin => {
+      const u = mk("g", {}, torse);
+      membre(u, L.bras, loin ? COUL.peauLoin : COUL.peau, 6, loin ? COUL.maillotLoin : COUL.maillot, 7);
+      const a = mk("g", {}, u);
+      membre(a, L.avb, loin ? COUL.peauLoin : COUL.peau, 5.5);
+      mk("circle", { cx: 0, cy: L.avb + 1, r: 3.8, fill: loin ? COUL.peauLoin : COUL.peau, stroke: TRAIT, "stroke-width": 1.8 }, a);
+      return { u, a };
+    };
+    const b1 = bras(true);
+    mk("rect", { x: -11, y: -37, width: 22, height: 40, rx: 8, fill: COUL.maillot, stroke: TRAIT, "stroke-width": 3 }, torse);
+    mk("line", { x1: -9.5, y1: -26, x2: 9.5, y2: -26, stroke: COUL.accent, "stroke-width": 3.2 }, torse);
+    mk("rect", { x: -11, y: -5, width: 22, height: 9, rx: 4, fill: COUL.short, stroke: TRAIT, "stroke-width": 2.4 }, torse);
+    const tete = mk("g", {}, torse);
+    mk("circle", { cx: 1.5, cy: -11.5, r: 11.5, fill: COUL.peau, stroke: TRAIT, "stroke-width": 2.6 }, tete);
+    mk("path", { d: "M-10.2 -10 C-12 -22 4 -27 12.6 -15.5 C8 -18.5 2 -18.2 -1.2 -15 C-3.6 -12.8 -6.5 -9.5 -10.2 -10z", fill: "#111", stroke: TRAIT, "stroke-width": 1.4, "stroke-linejoin": "round" }, tete);
+    mk("circle", { cx: -2.2, cy: -10, r: 2.6, fill: COUL.peau, stroke: TRAIT, "stroke-width": 1.4 }, tete);
+    const oeil = mk("ellipse", { cx: 7.4, cy: -12.2, rx: 1.7, ry: 2, fill: TRAIT }, tete);
+    mk("path", { d: "M5 -5.6 q3.2 2.6 6.6 -.6", fill: "none", stroke: TRAIT, "stroke-width": 1.7, "stroke-linecap": "round" }, tete);
+    const b2 = bras(false);
+    const j2 = jambe(false);
+    // carnet (main loin) et crayon (main près)
+    let bloc = null, stylo = null;
+    if (carnet) {
+      bloc = mk("g", {}, b1.a);
+      mk("rect", { x: -7, y: 9, width: 20, height: 25, rx: 2, fill: "#fff6b8", stroke: TRAIT, "stroke-width": 2.2 }, bloc);
+      [16, 21, 26].forEach(yy => mk("line", { x1: -3.5, y1: yy, x2: 9.5, y2: yy, stroke: "#7fa8e8", "stroke-width": 1.3 }, bloc));
+      mk("line", { x1: -6, y1: 11.5, x2: 12, y2: 11.5, stroke: "#c0392b", "stroke-width": 1.8 }, bloc);
+      stylo = mk("g", {}, b2.a);
+      mk("line", { x1: 0, y1: 13, x2: 9, y2: 25, stroke: TRAIT, "stroke-width": 4.4, "stroke-linecap": "round" }, stylo);
+      mk("line", { x1: 0, y1: 13, x2: 9, y2: 25, stroke: "#f4c430", "stroke-width": 2.4, "stroke-linecap": "round" }, stylo);
+      // le carnet passe devant le torse : on le remet au premier plan à chaque pose
+    }
+    let pose = { ...POSE0 }, jeton = 0, respire = false, tRespire = 0;
+    function poser(p) {
+      pose = { ...pose, ...p };
+      const q = pose, br = q.y + (respire ? Math.sin(tRespire / 520) * .6 : 0);
+      racine.setAttribute("transform", `translate(${(x + q.x).toFixed(2)} ${(y + br).toFixed(2)}) scale(${echelle}) rotate(${q.r.toFixed(2)})`);
+      torse.setAttribute("transform", `rotate(${q.tr.toFixed(2)})`);
+      tete.setAttribute("transform", `translate(0 ${L.cou}) rotate(${q.h.toFixed(2)})`);
+      b1.u.setAttribute("transform", `translate(-1 ${L.epaule}) rotate(${q.bu1.toFixed(2)})`);
+      b1.a.setAttribute("transform", `translate(0 ${L.bras}) rotate(${q.ba1.toFixed(2)})`);
+      b2.u.setAttribute("transform", `translate(2 ${L.epaule}) rotate(${q.bu2.toFixed(2)})`);
+      b2.a.setAttribute("transform", `translate(0 ${L.bras}) rotate(${q.ba2.toFixed(2)})`);
+      j1.u.setAttribute("transform", `rotate(${q.ju1.toFixed(2)})`);
+      j1.t.setAttribute("transform", `translate(0 ${L.cuisse}) rotate(${q.jt1.toFixed(2)})`);
+      j2.u.setAttribute("transform", `rotate(${q.ju2.toFixed(2)})`);
+      j2.t.setAttribute("transform", `translate(0 ${L.cuisse}) rotate(${q.jt2.toFixed(2)})`);
+    }
+    // position dans le dessin d'un point du corps (pour placer le ballon)
+    function point(quoi, q = pose) {
+      const base = mul(mul(T(x + q.x, y + q.y), S(echelle)), R(q.r));
+      if (quoi === "pied2" || quoi === "pied1") { const n = quoi === "pied2" ? 2 : 1; const m = mul(mul(mul(base, R(q["ju" + n])), T(0, L.cuisse)), R(q["jt" + n])); return app(m, 3, 20); }
+      const main = n => { const m = mul(mul(mul(mul(mul(base, R(q.tr)), T(n === 2 ? 2 : -1, L.epaule)), R(q["bu" + n])), T(0, L.bras)), R(q["ba" + n])); return app(m, 0, L.avb + 1); };
+      if (quoi === "main1") return main(1);
+      if (quoi === "main2") return main(2);
+      if (quoi === "mains") { const a = main(1), b = main(2); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+      if (quoi === "tete") return app(mul(mul(mul(base, R(q.tr)), T(0, L.cou)), R(q.h)), 1.5, -11.5);
+      return app(base, 0, 0);
+    }
+    // images clés : [{ t (ms), ...pose partielle, e: easing }]
+    function poseA(images, temps) {
+      let prec = { ...images[0] };
+      const pleines = images.map(k => (prec = { ...prec, ...k }));
+      if (temps <= pleines[0].t) return pleines[0];
+      for (let i = 1; i < pleines.length; i++) {
+        const a = pleines[i - 1], b = pleines[i];
+        if (temps <= b.t) {
+          const p = (EASE[b.e] || EASE.inout)((temps - a.t) / Math.max(1, b.t - a.t)), o = {};
+          CLES.forEach(k => { o[k] = a[k] + (b[k] - a[k]) * p; });
+          return o;
+        }
+      }
+      return pleines[pleines.length - 1];
+    }
+    function jouer(images, { surImage, vitesse = 1 } = {}) {
+      const mon = ++jeton;
+      const imgs = [{ ...pose, t: 0 }, ...images.map(k => ({ ...k }))];
+      if (images[0] && images[0].t === 0) imgs.shift();
+      const duree = imgs[imgs.length - 1].t;
+      if (MOUV_REDUIT.matches) { poser(poseA(imgs, duree)); if (surImage) surImage(duree, poseA(imgs, duree)); return Promise.resolve(); }
+      return new Promise(res => {
+        const t0 = performance.now();
+        const boucle = now => {
+          if (mon !== jeton || !racine.isConnected) return res();
+          const tt = Math.min(duree, (now - t0) * vitesse);
+          const q = poseA(imgs, tt); poser(q);
+          if (surImage) surImage(tt, q);
+          if (tt < duree) requestAnimationFrame(boucle); else res();
+        };
+        requestAnimationFrame(boucle);
+      });
+    }
+    function cligner() { oeil.animate && !MOUV_REDUIT.matches && oeil.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(.1)" }, { transform: "scaleY(1)" }], { duration: 180, easing: "ease-in-out" }); }
+    // petite vie : respiration + clignements
+    let vie = 0;
+    function vivant(on) {
+      respire = on && !MOUV_REDUIT.matches;
+      cancelAnimationFrame(vie);
+      if (!respire) return;
+      let prochain = performance.now() + 1500;
+      const boucle = now => {
+        if (!racine.isConnected) return;
+        tRespire = now; poser({});
+        if (now > prochain) { cligner(); prochain = now + 2200 + Math.random() * 2600; }
+        vie = requestAnimationFrame(boucle);
+      };
+      vie = requestAnimationFrame(boucle);
+    }
+    oeil.style.transformBox = "fill-box"; oeil.style.transformOrigin = "center";
+    poser(POSE0);
+    return { racine, poser, jouer, point, vivant, cligner, get pose() { return { ...pose }; }, bloc, stylo, stop() { jeton++; } };
+  }
+  function ballon(parent, r = 8.5) {
+    const g = mk("g", { class: "bh-ballon" }, parent);
+    mk("circle", { cx: 0, cy: 0, r, fill: "#fff", stroke: TRAIT, "stroke-width": 2.2 }, g);
+    const k = r / 8.5;
+    mk("path", { d: `M0 ${-3 * k} L${2.9 * k} ${-0.9 * k} L${1.8 * k} ${2.5 * k} L${-1.8 * k} ${2.5 * k} L${-2.9 * k} ${-0.9 * k}Z`, fill: TRAIT }, g);
+    [[0, -8.2, 0, -3], [7.8, -2.6, 2.9, -.9], [4.8, 6.9, 1.8, 2.5], [-4.8, 6.9, -1.8, 2.5], [-7.8, -2.6, -2.9, -.9]].forEach(([a, b, c, d]) => mk("line", { x1: a * k, y1: b * k, x2: c * k, y2: d * k, stroke: TRAIT, "stroke-width": 1.4 }, g));
+    let pos = [0, 0, 0];
+    const placer = (x, y, rot = pos[2]) => { pos = [x, y, rot]; g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${rot.toFixed(1)})`); };
+    return { g, placer, get pos() { return pos; } };
+  }
+  return { creer, ballon, POSE0, EASE, mk };
+})();
+
+// Réaction quand on touche le personnage (il est « cliquable »)
+function rendreCliquable(perso, zone, apres) {
+  zone.style.cursor = "pointer";
+  zone.setAttribute("role", "button");
+  zone.setAttribute("aria-label", "Toucher le personnage");
+  zone.tabIndex = 0;
+  let n = 0;
+  const reagir = () => {
+    vibrer(12);
+    const base = perso.pose, k = n++ % 3;
+    const sauts = [
+      [{ t: 140, y: base.y + 5, ju1: -30, jt1: 55, ju2: -32, jt2: 58, e: "out" }, { t: 330, y: base.y - 26, bu1: -170, ba1: 0, bu2: -165, ba2: 0, ju1: -10, jt1: 25, ju2: -12, jt2: 30, h: -15, e: "out" }, { t: 560, y: base.y, ...pick(base), e: "in" }],
+      [{ t: 160, h: 18, e: "out" }, { t: 320, h: -10 }, { t: 480, h: 14 }, { t: 640, h: base.h }],
+      [{ t: 180, r: base.r - 12, bu2: -150, ba2: -40, e: "out" }, { t: 360, bu2: -160, ba2: -70 }, { t: 540, bu2: -150, ba2: -35 }, { t: 760, r: base.r, ...pick(base) }]
+    ][k];
+    perso.jouer(sauts).then(() => { if (apres) apres(); });
+  };
+  const pick = b => ({ tr: b.tr, h: b.h, bu1: b.bu1, ba1: b.ba1, bu2: b.bu2, ba2: b.ba2, ju1: b.ju1, jt1: b.jt1, ju2: b.ju2, jt2: b.jt2 });
+  zone.addEventListener("click", reagir);
+  zone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reagir(); } });
+}
+
+// ---------- Intro au démarrage ----------
+const Intro = (() => {
+  let introOff = false;
+  try { introOff = localStorage.getItem("intro-off") === "1"; } catch (e) {}
+  function jouer() {
+    if (document.getElementById("intro")) return;
+    const ecran = el("div", { id: "intro", role: "img", "aria-label": "Ma carrière : un petit joueur fait une retournée puis récupère le ballon" });
+    const svg = Bonhomme.mk("svg", { viewBox: "0 0 360 300", class: "intro-scene", "aria-hidden": "true" });
+    const ECH = 1.95, K = ECH / 1.55, G = 272, X0 = 172, Y0 = G - 42 * ECH;
+    const ombre = Bonhomme.mk("ellipse", { cx: X0, cy: G + 3, rx: 30, ry: 5, fill: "rgba(0,0,0,.22)" }, svg);
+    Bonhomme.mk("line", { x1: 30, y1: G + 3, x2: 330, y2: G + 3, stroke: "#0b0b0b", "stroke-width": 3, "stroke-linecap": "round", opacity: ".85" }, svg);
+    const perso = Bonhomme.creer(svg, { x: X0, y: Y0, echelle: ECH });
+    const balle = Bonhomme.ballon(svg, 13);
+    const titre = el("h1", { class: "intro-titre", "aria-hidden": "true" }, [..."MA CARRIÈRE"].map(c => el("span", { class: "l" + (c === " " ? " esp" : ""), text: c === " " ? " " : c })));
+    const sous = el("p", { class: "intro-sous", text: "Ton foot · Tes stats · Ta progression" });
+    const passer = el("p", { class: "intro-passer", text: "Touche l'écran pour passer" });
+    ecran.append(svg, titre, sous, passer);
+    document.body.append(ecran);
+    // chorégraphie : pose par pose (temps en ms)
+    const P = Bonhomme.POSE0;
+    const images = [
+      { t: 0, ...P, ju2: -18, jt2: 8 },
+      { t: 300, ju2: -30, jt2: 45, tr: 8, bu1: 25, bu2: -35, e: "inout" },
+      { t: 430, ju2: -80, jt2: 60, bu1: -40, ba1: -10, bu2: 35, ba2: -10, e: "out" },
+      { t: 660, y: 8, tr: 18, ju1: -40, jt1: 78, ju2: -45, jt2: 82, bu1: 45, ba1: -30, bu2: 45, ba2: -30, h: -18 },
+      { t: 860, y: -48, r: -45, tr: 0, ju1: -130, jt1: 30, ju2: -20, jt2: 40, bu1: -120, ba1: 0, bu2: -100, ba2: 0, h: -10, e: "out" },
+      { t: 1060, y: -100, r: -120, ju2: -178, jt2: -4, ju1: -28, jt1: 38, bu1: -70, ba1: -10, bu2: -40, ba2: -20, h: 16, e: "out" },
+      { t: 1320, y: -86, r: -250, tr: 15, ju1: -110, jt1: 120, ju2: -120, jt2: 122, bu1: -60, ba1: -90, bu2: -60, ba2: -90, h: 10 },
+      { t: 1580, y: 10, r: -360, tr: 22, ju1: -55, jt1: 95, ju2: -50, jt2: 96, bu1: -60, ba1: -40, bu2: -50, ba2: -40, h: 0, e: "in" },
+      { t: 1880, y: 0, tr: 0, ju1: P.ju1, jt1: P.jt1, ju2: P.ju2, jt2: P.jt2, bu1: P.bu1, ba1: P.ba1, bu2: P.bu2, ba2: P.ba2, h: -10, e: "out" },
+      { t: 2120, h: -32, bu1: -150, ba1: -10, bu2: -140, ba2: -15 },
+      { t: 2400, bu1: -168, ba1: -26, bu2: -160, ba2: -30, y: 4, ju1: -12, jt1: 22, ju2: -14, jt2: 24, e: "out" },
+      { t: 2580, y: 0, ju1: P.ju1, jt1: P.jt1, ju2: P.ju2, jt2: P.jt2 },
+      { t: 2950, bu1: -38, ba1: -92, bu2: -26, ba2: -100, h: -4, tr: -4, e: "inout" },
+      { t: 4200, h: -4 }
+    ].map(k => (k.y != null ? { ...k, y: k.y * K } : k));
+    // poses complètes pour calculer où est le pied au moment de la frappe
+    const pleine = tt => { let prec = { ...P }; const pl = images.map(k => (prec = { ...prec, ...k })); let a = pl[0]; for (const b of pl) { if (b.t >= tt) return b.t === tt ? b : a; a = b; } return a; };
+    const piedFrappe = perso.point("pied2", pleine(1060));
+    const ballSol = [X0 + 27 * K, G - 13];
+    const arc = (a, b, h, p) => [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p - h * 4 * p * (1 - p)];
+    let rot = 0, finie = false;
+    const surImage = (tt, q) => {
+      // ombre
+      const haut = Math.max(0, -q.y);
+      ombre.setAttribute("cx", (X0 + q.x).toFixed(1)); ombre.setAttribute("rx", (30 * (1 - Math.min(1, haut / 170) * .55)).toFixed(1));
+      // ballon
+      let pos;
+      if (tt < 430) pos = ballSol;
+      else if (tt < 1060) { const p = (tt - 430) / 630; pos = arc(ballSol, [piedFrappe[0] + 4, piedFrappe[1] - 6], 175, p); rot += 6; }
+      else if (tt < 1400) { const p = (tt - 1060) / 340; pos = arc([piedFrappe[0] + 4, piedFrappe[1] - 6], [-60, -70], 30, Bonhomme.EASE.out(p)); rot -= 22; }
+      else if (tt < 1950) pos = [-80, -80];
+      else if (tt < 2400) { const p = (tt - 1950) / 450, fin = perso.point("mains", q); pos = [X0 + 32 + (fin[0] - X0 - 32) * p, -40 + (fin[1] - 9 + 40) * p * p]; rot += 9; }
+      else { const m = perso.point("mains", q); pos = tt < 2950 ? [m[0] + 2, m[1] - 11 * K] : [m[0] + 11 * K, m[1] - 4]; }
+      balle.placer(pos[0], pos[1], rot);
+      if (tt >= 2500 && !titre.classList.contains("on")) titre.classList.add("on");
+      if (tt >= 3050 && !sous.classList.contains("on")) sous.classList.add("on");
+    };
+    balle.placer(ballSol[0], ballSol[1]);
+    const fermer = () => {
+      if (finie) return; finie = true; perso.stop();
+      ecran.classList.add("part");
+      setTimeout(() => ecran.remove(), 480);
+    };
+    ecran.addEventListener("click", fermer);
+    if (MOUV_REDUIT.matches) { titre.classList.add("on"); sous.classList.add("on"); perso.poser(images[images.length - 2]); balle.placer(...perso.point("mains").map((v, i) => v + (i ? -3 : 9))); setTimeout(fermer, 1800); return; }
+    perso.jouer(images.slice(1), { surImage }).then(() => setTimeout(fermer, 150));
+  }
+  return { jouer, get off() { return introOff; }, regler(on) { introOff = !on; try { localStorage.setItem("intro-off", on ? "0" : "1"); } catch (e) {} } };
+})();
+if (!Intro.off && !/[?&]sansintro\b/.test(location.search)) Intro.jouer();
+
+// ---------- Entretien : création du profil joueur au carnet ----------
+const PAYS = ["France", "Maroc", "Algérie", "Tunisie", "Sénégal", "Mali", "Côte d'Ivoire", "Cameroun", "Portugal", "Espagne", "Italie", "Belgique", "Suisse", "Turquie"];
+const CATEGORIES_EQ = ["U7", "U9", "U11", "U13", "U14", "U15", "U16", "U17", "U18", "U19", "Seniors"];
+const QUESTIONS_J = [
+  { k: "prenom", lab: "Prénom", type: "texte", q: () => "Salut ! Je vais créer ta fiche de joueur. Je note tout dans mon carnet. Comment tu t'appelles ?", ph: "Ton prénom", max: 40, auto: "given-name", oblig: "Écris ton prénom." },
+  { k: "nom", lab: "Nom", type: "texte", q: d => `Enchanté ${d.prenom} ! Et ton nom de famille ?`, ph: "Ton nom", max: 40, auto: "family-name", passer: "Je préfère ne pas le dire" },
+  { k: "age", lab: "Âge", type: "nombre", q: () => "Tu as quel âge ?", min: 5, max: 70, chips: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17], fmt: v => `${v} ans`, oblig: "Dis-moi ton âge." },
+  { k: "nat", lab: "Pays", type: "choix", q: () => "C'est quoi ton pays ?", options: PAYS.map(p => [p, p]), autre: "Un autre pays", oblig: "Choisis ou écris ton pays." },
+  { k: "club", lab: "Club", type: "texte", q: () => "Tu joues dans quel club ?", ph: "Ex. FC La Sure", max: 60, liste: () => clubsConnus(), passer: "Je n'ai pas de club" },
+  { k: "nbEquipesClub", lab: "Équipes", type: "nombre", si: d => !!d.club, q: d => `Il y a combien d'équipes dans ${d.club} ?`, min: 1, max: 99, chips: [2, 4, 6, 8, 10, 12, 15, 20], fmt: v => `${v} équipe${v > 1 ? "s" : ""}`, passer: "Je ne sais pas" },
+  { k: "equipeNom", lab: "Équipe", type: "equipe", q: d => d.club ? "Tu joues dans quelle équipe ?" : "Tu joues dans quelle catégorie ?", passer: "Je n'ai pas d'équipe" },
+  { k: "poste", lab: "Poste", type: "choix", q: () => "Quel est ton poste ?", options: POSTES.map(p => [p, p]), oblig: "Choisis ton poste." },
+  { k: "numero", lab: "Numéro", type: "nombre", q: () => "Tu portes quel numéro ?", min: 1, max: 99, chips: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11], fmt: v => `n° ${v}`, passer: "Pas de numéro fixe" },
+  { k: "pied", lab: "Pied fort", type: "choix", q: () => "C'est quoi ton pied fort ?", options: [["droit", "Droit"], ["gauche", "Gauche"], ["deux", "Les deux"]], oblig: "Choisis ton pied fort." },
+  { k: "objectifs", lab: "À travailler", type: "multi", q: () => "Qu'est-ce que tu veux améliorer ? Tu peux en choisir plusieurs.", options: () => OBJECTIFS, oblig: "Choisis au moins une chose." },
+  { k: "photoData", lab: "Photo", type: "photo", q: () => "Tu veux mettre une photo sur ta fiche ? Elle reste privée.", passer: "Pas maintenant" },
+  { k: "code", lab: "Code équipe", type: "code", q: () => "Dernière question : ton coach t'a donné un code d'équipe ?", passer: "Plus tard" }
+];
+ETAPES.PLAYER = QUESTIONS_J.map(x => x.k);
+const valeurNote = (x, d) => {
+  const v = d[x.k];
+  if (x.k === "code") return EQ.monJoueur && EQ.monJoueur.equipe ? "demande envoyée" : null;
+  if (v == null || v === "" || (Array.isArray(v) && !v.length)) return null;
+  if (x.type === "photo") return "ajoutée";
+  if (x.type === "multi") return v.map(k => (OBJECTIFS.find(o => o[0] === k) || [k, k])[1]).join(", ");
+  if (x.k === "pied") return { droit: "droit", gauche: "gauche", deux: "les deux" }[v] || v;
+  return x.fmt ? x.fmt(v) : String(v);
+};
+function rendreEntretien(v) {
+  const o = ETAT.profil.onb, d = o.d;
+  d.objectifs = d.objectifs || [];
+  if (d.age == null && ETAT.profil.ageDeclare != null) d.age = agePerso(ETAT.profil);
+  if (d.age == null && d.naissance) d.age = age(d.naissance);
+  if (!d.nat && ETAT.profil.nat) d.nat = ETAT.profil.nat;
+  if (d.nbEquipesClub == null && ETAT.profil.nbEquipesClub) d.nbEquipesClub = ETAT.profil.nbEquipesClub;
+  v.textContent = "";
+  const ecran = el("div", { class: "entretien" });
+  const prog = el("div", { class: "ent-prog", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(QUESTIONS_J.length) }, el("span"));
+  const retour = bouton("‹", () => { const p = precedente(o.etape); if (p >= 0) aller(p, true); else { o.vue = "choix"; sauver(); rendreBienvenue(v); } }, "ent-retour");
+  retour.setAttribute("aria-label", "Question précédente");
+  ecran.append(el("div", { class: "ent-tete" }, retour, prog, el("span", { class: "ent-compte" })));
+  // scène : personnage + carnet
+  const svg = Bonhomme.mk("svg", { viewBox: "0 0 150 190", class: "ent-svg", "aria-hidden": "true" });
+  Bonhomme.mk("ellipse", { cx: 70, cy: 183, rx: 26, ry: 4, fill: "rgba(0,0,0,.2)" }, svg);
+  const perso = Bonhomme.creer(svg, { x: 70, y: 183 - 42 * 1.75, echelle: 1.75, carnet: true });
+  const zonePerso = el("div", { class: "ent-perso" }); zonePerso.append(svg);
+  const lignes = el("ol", { class: "carnet-lignes" });
+  const carnet = el("div", { class: "carnet", "aria-label": "Carnet du recruteur" }, el("h3", { class: "carnet-titre", text: "FICHE JOUEUR" }), lignes);
+  ecran.append(el("div", { class: "ent-scene" }, zonePerso, carnet));
+  const bulle = el("div", { class: "ent-bulle", "aria-live": "polite" });
+  const zone = el("div", { class: "ent-reponse" });
+  const erreur = el("p", { class: "onb-erreur ent-erreur", role: "alert" });
+  ecran.append(bulle, zone, erreur);
+  v.append(ecran);
+  // pose avec le carnet
+  const POSE_C = { bu1: -58, ba1: -62, bu2: -30, ba2: -78, h: 6, tr: 2 };
+  const dejaVu = o.entree;
+  if (!dejaVu && !MOUV_REDUIT.matches) {
+    o.entree = true;
+    const pas = [];
+    for (let i = 0; i <= 6; i++) pas.push({ t: 140 * i + 140, x: -110 + (110 * (i + 1)) / 7, y: i % 2 ? -2 : 0, ju1: i % 2 ? 24 : -22, jt1: i % 2 ? 8 : 30, ju2: i % 2 ? -22 : 24, jt2: i % 2 ? 30 : 8, bu2: -20, ba2: -60, bu1: -50, ba1: -60, e: "lin" });
+    perso.poser({ x: -110 });
+    perso.jouer([...pas, { t: 1200, x: 0, y: 0, ...Bonhomme.POSE0, x: 0, ...POSE_C, e: "out" }]).then(() => perso.vivant(true));
+  } else { perso.poser(POSE_C); perso.vivant(true); }
+  rendreCliquable(perso, zonePerso, () => perso.jouer([{ t: 300, ...POSE_C }]));
+
+  const visible = i => { const x = QUESTIONS_J[i]; return x && (!x.si || x.si(d)); };
+  const suivante = i => { let j = i + 1; while (j < QUESTIONS_J.length && !visible(j)) j++; return j; };
+  const precedente = i => { let j = Math.min(i, QUESTIONS_J.length) - 1; while (j >= 0 && !visible(j)) j--; return j; };
+  function dessinerCarnet(nouvelle) {
+    lignes.textContent = "";
+    QUESTIONS_J.forEach((x, i) => {
+      if (i >= o.etape && x.k !== nouvelle) return;
+      if (!visible(i)) return;
+      const val = valeurNote(x, d);
+      if (val == null && i >= o.etape) return;
+      const li = el("li", { class: "carnet-ligne" + (x.k === nouvelle ? " ecrit" : "") }, el("b", { text: x.lab + " : " }), el("span", { text: val == null ? "—" : val }));
+      lignes.append(li);
+    });
+    if (nouvelle) { const l = lignes.querySelector(".ecrit"); if (l) l.scrollIntoView({ block: "nearest" }); }
+    else lignes.lastElementChild && lignes.lastElementChild.scrollIntoView({ block: "nearest" });
+  }
+  let ecritEnCours = false;
+  function ecrire() {
+    const base = { ...POSE_C, h: 20 };
+    const imgs = [{ t: 140, ...base, e: "out" }];
+    for (let i = 1; i <= 7; i++) imgs.push({ t: 140 + i * 105, ba2: i % 2 ? -66 : -84, bu2: i % 2 ? -26 : -33, e: "inout" });
+    imgs.push({ t: 1000, ...POSE_C, h: 4 });
+    return perso.jouer(imgs);
+  }
+  function taper(txt) {
+    bulle.textContent = "";
+    if (MOUV_REDUIT.matches) { bulle.textContent = txt; return; }
+    let i = 0; const id = setInterval(() => { i += 2; bulle.textContent = txt.slice(0, i); if (i >= txt.length) clearInterval(id); }, 16);
+  }
+  async function valider(x, valeur) {
+    if (ecritEnCours) return;
+    ecritEnCours = true; zone.classList.add("attente");
+    d[x.k] = valeur;
+    if (x.k === "club" && !valeur) { delete d.nbEquipesClub; }
+    appliquerBrouillon(); sauver();
+    dessinerCarnet(x.k); vibrer(8);
+    await ecrire();
+    ecritEnCours = false; zone.classList.remove("attente");
+    aller(suivante(QUESTIONS_J.indexOf(x)));
+  }
+  function aller(i, enArriere) {
+    o.etape = i; o.vue = "etape"; sauver();
+    if (o.role === "PLAYER") syncJoueurEquipe();
+    dessinerCarnet();
+    poser();
+  }
+  function fin() {
+    zone.textContent = ""; erreur.textContent = "";
+    prog.firstChild.style.width = "100%";
+    ecran.querySelector(".ent-compte").textContent = "✓";
+    taper(`C'est noté ${d.prenom || ""} ! Ta fiche est prête. Bienvenue dans Ma carrière !`.replace("  ", " "));
+    perso.jouer([{ t: 260, bu1: -160, ba1: -20, bu2: -150, ba2: -10, h: -10, y: -14, e: "out" }, { t: 520, y: 0, e: "in" }, { t: 900, ...POSE_C, h: 0 }]);
+    carnet.classList.add("fini");
+    zone.append(el("button", { class: "ent-valider", type: "button", onclick: terminerOnboarding }, "COMMENCER"));
+    if (!MOUV_REDUIT.matches) setTimeout(() => confettis(), 300);
+  }
+  function poser() {
+    const i = o.etape;
+    erreur.textContent = ""; zone.textContent = "";
+    if (i >= QUESTIONS_J.length) { fin(); return; }
+    if (!visible(i)) { aller(suivante(i)); return; }
+    const x = QUESTIONS_J[i], vis = QUESTIONS_J.filter((_, j) => visible(j)), rang = vis.indexOf(x) + 1;
+    prog.firstChild.style.width = `${Math.round((rang - 1) / vis.length * 100)}%`;
+    prog.setAttribute("aria-valuenow", String(rang - 1)); prog.setAttribute("aria-valuemax", String(vis.length));
+    ecran.querySelector(".ent-compte").textContent = `${rang}/${vis.length}`;
+    retour.style.visibility = "visible";
+    taper(x.q(d));
+    const err = t => { erreur.textContent = t; erreur.classList.remove("secoue"); void erreur.offsetWidth; erreur.classList.add("secoue"); };
+    const boutonOk = (txt, f) => el("button", { class: "ent-valider", type: "button", onclick: f }, txt);
+    const boutonPasser = () => x.passer ? el("button", { class: "ent-passer", type: "button", onclick: () => valider(x, x.type === "multi" ? [] : (x.type === "photo" ? null : "")) }, x.passer) : null;
+    if (x.type === "texte") {
+      const id = "ent-" + x.k;
+      const inp = el("input", { class: "champ ent-champ", id, type: "text", maxlength: String(x.max || 60), placeholder: x.ph || "", autocomplete: x.auto || "off", "aria-label": x.lab });
+      inp.value = d[x.k] || "";
+      let dl = null;
+      if (x.liste) { dl = el("datalist", { id: id + "-l" }); x.liste().forEach(c => dl.append(el("option", { value: c }))); inp.setAttribute("list", id + "-l"); }
+      const ok = () => { const val = inp.value.trim(); if (!val && x.oblig) return err(x.oblig); if (!val && !x.passer) return err("Écris ta réponse."); valider(x, val); };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); ok(); } });
+      zone.append(inp, dl || "", boutonOk("VALIDER", ok), boutonPasser() || "");
+      if (!("ontouchstart" in window)) setTimeout(() => inp.focus({ preventScroll: true }), 300);
+    } else if (x.type === "nombre") {
+      let val = d[x.k] != null && d[x.k] !== "" ? +d[x.k] : null;
+      const inp = el("input", { class: "champ ent-champ ent-nombre", type: "number", inputmode: "numeric", min: String(x.min), max: String(x.max), "aria-label": x.lab, placeholder: "?" });
+      if (val != null) inp.value = String(val);
+      const chips = el("div", { class: "chips-choix ent-chips" }, x.chips.map(n => { const b = el("button", { class: "chip", type: "button", "aria-pressed": String(val === n) }, String(n)); b.addEventListener("click", () => { inp.value = String(n); valider(x, n); }); return b; }));
+      const moins = el("button", { class: "ent-pas", type: "button", "aria-label": "Moins 1", onclick: () => { inp.value = String(Math.max(x.min, (+inp.value || x.min + 1) - 1)); } }, "−");
+      const plus = el("button", { class: "ent-pas", type: "button", "aria-label": "Plus 1", onclick: () => { inp.value = String(Math.min(x.max, (+inp.value || x.min - 1) + 1)); } }, "+");
+      const ok = () => { const n = parseInt(inp.value, 10); if (!isFinite(n)) return err(x.oblig || "Choisis un nombre."); if (n < x.min || n > x.max) return err(`Entre ${x.min} et ${x.max}.`); valider(x, n); };
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); ok(); } });
+      zone.append(chips, el("div", { class: "ent-stepper" }, moins, inp, plus), boutonOk("VALIDER", ok), boutonPasser() || "");
+    } else if (x.type === "choix") {
+      const opts = typeof x.options === "function" ? x.options() : x.options;
+      const box = el("div", { class: "chips-choix ent-chips", role: "radiogroup", "aria-label": x.lab });
+      opts.forEach(([k, t]) => { const b = el("button", { class: "chip", type: "button", role: "radio", "aria-checked": String(d[x.k] === k), "aria-pressed": String(d[x.k] === k) }, t); b.addEventListener("click", () => valider(x, k)); box.append(b); });
+      zone.append(box);
+      if (x.autre) {
+        const autre = el("input", { class: "champ ent-champ", type: "text", maxlength: "40", placeholder: x.autre, "aria-label": x.autre });
+        if (d[x.k] && !opts.some(([k]) => k === d[x.k])) autre.value = d[x.k];
+        const ok = () => { const val = autre.value.trim(); if (!val) return err(x.oblig); valider(x, val.charAt(0).toUpperCase() + val.slice(1)); };
+        autre.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); ok(); } });
+        zone.append(el("div", { class: "ent-autre" }, autre, el("button", { class: "ent-valider petit", type: "button", onclick: ok }, "OK")));
+      }
+      if (x.passer) zone.append(boutonPasser());
+    } else if (x.type === "multi") {
+      const choix = new Set(d[x.k] || []);
+      const box = el("div", { class: "chips-choix ent-chips", role: "group", "aria-label": x.lab });
+      x.options().forEach(([k, t]) => { const b = el("button", { class: "chip", type: "button", "aria-pressed": String(choix.has(k)) }, t); b.addEventListener("click", () => { choix.has(k) ? choix.delete(k) : choix.add(k); b.setAttribute("aria-pressed", String(choix.has(k))); }); box.append(b); });
+      zone.append(box, boutonOk("VALIDER", () => { if (!choix.size) return err(x.oblig); valider(x, [...choix]); }));
+    } else if (x.type === "equipe") {
+      const cur = d.equipeNom || "";
+      const m = cur.match(/^(U\d+|Seniors)\b/i);
+      let cat = m ? m[1].toUpperCase().replace("SENIORS", "Seniors") : "";
+      let num = (cur.match(/[ÉE]quipe\s*(\d+)/i) || [])[1] || "";
+      const apercu = el("p", { class: "ent-apercu" });
+      const maj = () => { apercu.textContent = cat ? `${cat}${num ? " – Équipe " + num : ""}` : "Choisis ta catégorie"; };
+      const cats = el("div", { class: "chips-choix ent-chips", role: "radiogroup", "aria-label": "Catégorie" }, CATEGORIES_EQ.map(c => { const b = el("button", { class: "chip", type: "button", "aria-pressed": String(cat === c) }, c); b.addEventListener("click", () => { cat = c; cats.querySelectorAll(".chip").forEach(z => z.setAttribute("aria-pressed", String(z === b))); maj(); }); return b; }));
+      const nums = el("div", { class: "chips-choix ent-chips", role: "radiogroup", "aria-label": "Numéro d'équipe" }, ["1", "2", "3", "4"].map(n => { const b = el("button", { class: "chip", type: "button", "aria-pressed": String(num === n) }, `Équipe ${n}`); b.addEventListener("click", () => { num = num === n ? "" : n; nums.querySelectorAll(".chip").forEach(z => z.setAttribute("aria-pressed", String(z === b && num === n))); maj(); }); return b; }));
+      maj();
+      zone.append(el("p", { class: "label-mini", text: "Catégorie" }), cats, el("p", { class: "label-mini", text: "Équipe (facultatif)" }), nums, apercu,
+        boutonOk("VALIDER", () => { if (!cat) return err("Choisis ta catégorie."); valider(x, `${cat}${num ? " – Équipe " + num : ""}`); }), boutonPasser());
+    } else if (x.type === "photo") {
+      zone.append(el("div", { class: "ent-photo" }, blocPhoto(() => d.photoData, val => { d.photoData = val; appliquerBrouillon(); sauver(); })),
+        boutonOk("VALIDER", () => valider(x, d.photoData || null)), boutonPasser());
+    } else if (x.type === "code") {
+      const box = el("div", { class: "ent-code" });
+      const redessiner = () => { box.textContent = ""; box.append(blocRejoindreJoueur(redessiner)); };
+      redessiner();
+      zone.append(box, boutonOk(EQ.monJoueur && EQ.monJoueur.equipe ? "TERMINER" : "VALIDER", () => valider(x, EQ.monJoueur && EQ.monJoueur.equipe ? "ok" : "")), boutonPasser());
+    }
+  }
+  dessinerCarnet();
+  poser();
+}
+// âge : date de naissance si on l'a, sinon l'âge donné (qui avance chaque année)
+function agePerso(p) {
+  const a = age(p.naissance);
+  if (a != null) return a;
+  if (p.ageDeclare == null) return null;
+  const depuis = p.ageDate ? Math.floor((Date.now() - new Date(p.ageDate + "T12:00:00").getTime()) / (365.25 * 864e5)) : 0;
+  return p.ageDeclare + Math.max(0, depuis);
+}
+
+// ---------- Écran d'accueil (joueur ou entraîneur) avec le personnage ----------
+function personnageAccueil() {
+  const svg = Bonhomme.mk("svg", { viewBox: "0 0 160 150", class: "acc-svg", "aria-hidden": "true" });
+  Bonhomme.mk("ellipse", { cx: 72, cy: 142, rx: 24, ry: 4, fill: "rgba(0,0,0,.2)" }, svg);
+  const perso = Bonhomme.creer(svg, { x: 72, y: 142 - 42 * 1.6, echelle: 1.6 });
+  const balle = Bonhomme.ballon(svg, 9);
+  const sol = () => { const p = perso.point("pied2"); return [p[0] + 15, 133]; };
+  balle.placer(...sol());
+  const zone = el("div", { class: "acc-perso" }); zone.append(svg);
+  perso.vivant(true);
+  // toucher : il jongle deux fois et récupère le ballon sous le pied
+  let occupe = false;
+  zone.style.cursor = "pointer"; zone.setAttribute("role", "button"); zone.setAttribute("aria-label", "Toucher le personnage : il jongle"); zone.tabIndex = 0;
+  const jongler = () => {
+    if (occupe) return; occupe = true; vibrer(10);
+    const P = Bonhomme.POSE0, depart = sol();
+    let rot = 0;
+    const imgs = [
+      { t: 180, ju2: -70, jt2: 55, bu1: -30, bu2: 30, e: "out" }, { t: 420, ...P },
+      { t: 640, ju2: -70, jt2: 55, bu1: -30, bu2: 30, e: "out" }, { t: 880, ...P },
+      { t: 1100, ju2: -40, jt2: 30, e: "out" }, { t: 1300, ...P }
+    ];
+    perso.jouer(imgs, { surImage: tt => {
+      const haut = (a, b, h, p) => [depart[0], depart[1] - h * 4 * p * (1 - p)];
+      let pos = depart;
+      if (tt > 180 && tt < 640) pos = haut(0, 0, 60, (tt - 180) / 460);
+      else if (tt >= 640 && tt < 1100) pos = haut(0, 0, 60, (tt - 640) / 460);
+      if (tt > 180 && tt < 1100) rot += 8;
+      balle.placer(pos[0], pos[1], rot);
+    } }).then(() => { occupe = false; balle.placer(...sol()); });
+  };
+  zone.addEventListener("click", jongler);
+  zone.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jongler(); } });
+  return zone;
 }
 
 // =====================================================================
