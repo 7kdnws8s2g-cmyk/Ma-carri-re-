@@ -12625,7 +12625,7 @@ const Fil = (() => {
     try {
       if (!(await monProfil())) { zone.textContent = ""; zone.append(cartePseudo()); tete.querySelector(".rangee").remove(); return; }
       await Promise.all([chargerPosts(), chargerAmis()]);
-    } catch (e) { zone.textContent = ""; zone.append(carte(null, el("p", { text: "Le fil n'est pas encore prêt." }), el("p", { class: "aide", text: /relation|does not exist|schema cache/i.test(e.message || "") ? "Il manque les tables du fil dans Supabase : lance le texte SQL du fil dans le SQL Editor." : "Erreur : " + (e.message || e) }), bouton("Réessayer", () => rendre(v), "mini gris"))); return; }
+    } catch (e) { zone.textContent = ""; zone.append(carte(null, el("p", { text: "Le fil n'est pas encore prêt." }), el("p", { class: "aide", text: /relation|does not exist|schema cache/i.test(e.message || "") ? "Supabase ne trouve pas encore les tables du fil (lance « notify pgrst, 'reload schema'; » dans le SQL Editor, puis réessaie)." : "Un problème est survenu." }), el("p", { class: "aide fil-erreur", text: "Détail : " + (e.message || e) + (e.details ? " · " + e.details : "") + (e.hint ? " · " + e.hint : "") }), bouton("Réessayer", () => rendre(v), "mini gris"))); return; }
     zone.textContent = "";
     if (amis.recues.length) zone.append(el("button", { class: "fil-demandes", type: "button", onclick: ouvrirAmis }, `${amis.recues.length} demande${amis.recues.length > 1 ? "s" : ""} d'ami à accepter ›`));
     if (!posts.length) {
