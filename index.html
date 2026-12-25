@@ -2173,13 +2173,15 @@ html[data-style] body .rappel-jour .mini { align-self: flex-start; background: #
 </style>
 <style>
 /* ----- Le fil façon TikTok : onglets internes, compte, activité ----- */
-.tt-barre { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; gap: 4px; padding: 6px; border-radius: 22px; background: var(--surface, #fff); box-shadow: 0 4px 16px var(--shadow, rgb(0 0 0 / .08)); position: sticky; top: calc(84px + env(safe-area-inset-top, 0px)); z-index: 5; }
+.tt-barre { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; gap: 4px; padding: 6px; border-radius: 22px; background: var(--surface, #fff); box-shadow: 0 4px 16px var(--shadow, rgb(0 0 0 / .08)); position: relative; z-index: 2; margin-top: 4px; }
 .tt-onglet { appearance: none; border: 0; background: none; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 16px; font: 700 .72rem var(--ui); color: var(--muted); cursor: pointer; }
-.tt-onglet .tt-ico { font-size: 1.25rem; line-height: 1; filter: grayscale(1); opacity: .7; }
-.tt-onglet.on { color: var(--fg); background: var(--surface2, rgb(0 0 0 / .05)); }
-.tt-onglet.on .tt-ico { filter: none; opacity: 1; }
+.tt-onglet .tt-ico { display: flex; line-height: 1; opacity: .55; }
+.tt-ico svg { display: block; }
+.tt-onglet.on { color: #fff; background: #0b0b0b; }
+.tt-onglet.on .tt-ico { opacity: 1; }
 .tt-badge { position: absolute; top: 2px; right: 18%; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: #ff2d55; color: #fff; font: 800 .68rem/18px system-ui; }
-.tt-plus { appearance: none; justify-self: center; width: 54px; height: 38px; border-radius: 12px; border: 0; cursor: pointer; font: 900 1.5rem/1 system-ui; color: #fff; background: #0b0b0b; box-shadow: -3px 0 0 #3d8bff, 3px 0 0 #ff2d55; }
+.tt-plus { appearance: none; justify-self: center; display: flex; align-items: center; justify-content: center; width: 52px; height: 40px; border-radius: 14px; border: 0; cursor: pointer; color: #fff; background: var(--primary, #3d8bff); box-shadow: 0 4px 12px rgb(61 139 255 / .4); }
+.tt-plus .tt-ico { opacity: 1; }
 .tt-contenu { display: flex; flex-direction: column; gap: 12px; }
 .fil-auteur { appearance: none; border: 0; background: none; color: #fff; font: 800 1rem var(--ui); padding: 0; cursor: pointer; text-align: left; }
 .fil-flux.plein { height: 100dvh; border-radius: 0; min-height: 0; }
@@ -2200,7 +2202,10 @@ html[data-style] body .rappel-jour .mini { align-self: flex-start; background: #
 .tt-case img, .tt-case video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .tt-case-ico { position: absolute; top: 6px; right: 8px; color: #fff; font-size: .8rem; text-shadow: 0 1px 3px #000; }
 .tt-case-likes { position: absolute; left: 6px; bottom: 5px; color: #fff; font: 800 .75rem system-ui; text-shadow: 0 1px 3px #000; }
-.tt-activite .item { cursor: default; }
+.tt-activite { min-width: 0; padding: 0; margin: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.tt-activite .item { cursor: default; overflow: hidden; max-width: 100%; box-sizing: border-box; }
+.tt-activite .i-txt span { overflow-wrap: anywhere; }
+.tt-act-ico.coeur { color: #ff2d55; display: flex; justify-content: center; }
 .tt-activite .item.nouveau { box-shadow: inset 3px 0 0 #3d8bff; }
 .tt-act-ico { font-size: 1.4rem; width: 32px; text-align: center; flex: none; }
 .tt-mini { appearance: none; border: 0; padding: 0; width: 44px; height: 58px; border-radius: 10px; overflow: hidden; flex: none; background: #0b0b0b; cursor: pointer; }
@@ -12712,7 +12717,7 @@ const Fil = (() => {
         sb().from("reactions").select("post_id, user_id, emoji, created_at, profils_publics(pseudo)").in("post_id", mesIds).neq("user_id", uid()).order("created_at", { ascending: false }).limit(60)]);
       if (l.error) throw l.error;
       if (rc.error) throw rc.error;
-      (l.data || []).forEach(x => activite.push({ t: x.created_at, qui: x.profils_publics && x.profils_publics.pseudo, quoi: "a aimé ton post", ico: "❤", post: x.post_id, id: x.user_id }));
+      (l.data || []).forEach(x => activite.push({ t: x.created_at, qui: x.profils_publics && x.profils_publics.pseudo, quoi: "a aimé ton post", ico: "coeur", post: x.post_id, id: x.user_id }));
       (rc.data || []).forEach(x => activite.push({ t: x.created_at, qui: x.profils_publics && x.profils_publics.pseudo, quoi: `a réagi ${x.emoji} à ton post`, ico: x.emoji, post: x.post_id, id: x.user_id }));
     }
     activite.sort((a, b) => new Date(b.t) - new Date(a.t));
@@ -12752,11 +12757,13 @@ const Fil = (() => {
     }
     zone.textContent = "";
     const nl = nonLus();
+    const nav = document.querySelector(".onglets");
+    if (nav) document.documentElement.style.setProperty("--nav-h", nav.offsetHeight + "px");
     const tab = (k, nom, ico) => el("button", { class: "tt-onglet" + (onglet === k ? " on" : ""), type: "button", "aria-pressed": String(onglet === k), onclick: () => { onglet = k; if (k === "profil") profilVu = null; rendre(v); } },
-      el("span", { class: "tt-ico", text: ico }), el("span", { text: nom }), k === "activite" && nl && onglet !== "activite" ? el("span", { class: "tt-badge", text: String(nl) }) : null);
-    zone.append(el("nav", { class: "tt-barre", "aria-label": "Le fil" }, tab("fil", "Fil", "🏠"), tab("amis", "Amis", "👥"),
-      el("button", { class: "tt-plus", type: "button", "aria-label": "Créer un post ou une story", onclick: () => creer() }, "＋"),
-      tab("activite", "Activité", "🔔"), tab("profil", "Profil", "👤")));
+      icoTT(ico), el("span", { text: nom }), k === "activite" && nl && onglet !== "activite" ? el("span", { class: "tt-badge", text: String(nl) }) : null);
+    zone.append(el("nav", { class: "tt-barre", "aria-label": "Le fil" }, tab("fil", "Pour toi", "fil"), tab("amis", "Amis", "amis"),
+      el("button", { class: "tt-plus", type: "button", "aria-label": "Créer un post ou une story", onclick: () => creer() }, icoTT("plus")),
+      tab("activite", "Activité", "activite"), tab("profil", "Profil", "profil")));
     const contenu = el("div", { class: "tt-contenu" });
     zone.append(contenu);
     if (onglet === "fil") vueFil(contenu);
@@ -12764,6 +12771,15 @@ const Fil = (() => {
     else if (onglet === "activite") vueActivite(contenu);
     else vueProfil(contenu, profilVu || uid());
   }
+  // icônes dessinées pour la barre du fil (style Ma carrière : pleines, arrondies)
+  const TT_ICO = {
+    fil: '<path d="M5 4.5A2.5 2.5 0 0 1 7.5 2h9A2.5 2.5 0 0 1 19 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19.5Z" opacity=".25"/><path d="M10 8.3v7.4a.8.8 0 0 0 1.2.7l5.6-3.7a.8.8 0 0 0 0-1.4l-5.6-3.7a.8.8 0 0 0-1.2.7Z"/>',
+    amis: '<circle cx="9" cy="8" r="3.6"/><path d="M2.5 19.2C2.5 15.8 5.4 13.5 9 13.5s6.5 2.3 6.5 5.7c0 .7-.5 1.3-1.2 1.3H3.7c-.7 0-1.2-.6-1.2-1.3Z"/><circle cx="17" cy="9" r="2.8" opacity=".55"/><path d="M16.5 13.6c3 .1 5 2 5 4.6 0 .6-.4 1.1-1 1.1h-3.4c.1-2.3-.2-4-.6-5.7Z" opacity=".55"/>',
+    activite: '<path d="M12 2.5a6.3 6.3 0 0 0-6.3 6.3v3.5L4 15.4c-.5.9.1 2 1.1 2h13.8c1 0 1.6-1.1 1.1-2l-1.7-3.1V8.8A6.3 6.3 0 0 0 12 2.5Z"/><path d="M9.2 19h5.6a2.8 2.8 0 0 1-5.6 0Z"/>',
+    profil: '<circle cx="12" cy="7.8" r="4.3"/><path d="M3.8 19.6c0-4 3.7-6.8 8.2-6.8s8.2 2.8 8.2 6.8c0 .8-.6 1.4-1.4 1.4H5.2c-.8 0-1.4-.6-1.4-1.4Z"/>',
+    plus: '<rect x="10.4" y="4" width="3.2" height="16" rx="1.6"/><rect x="4" y="10.4" width="16" height="3.2" rx="1.6"/>',
+    coeur: '<path d="M12 20.6 4.6 13.4A5 5 0 0 1 12 6.6a5 5 0 0 1 7.4 6.8Z"/>' };
+  function icoTT(k) { const s = el("span", { class: "tt-ico", "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">${TT_ICO[k]}</svg>`; return s; }
   function vueFil(zone) {
     zone.append(barreStories());
     if (amis.recues.length) zone.append(el("button", { class: "fil-demandes", type: "button", onclick: () => { onglet = "amis"; rendre(vueRacine); } }, `${amis.recues.length} demande${amis.recues.length > 1 ? "s" : ""} d'ami à accepter ›`));
@@ -12803,7 +12819,7 @@ const Fil = (() => {
     zone.append(el("ul", { class: "liste tt-activite" }, activite.slice(0, 60).map(a => {
       const p = recents.find(x => x.id === a.post);
       return el("li", { class: "item" + (new Date(a.t).getTime() > vu ? " nouveau" : "") },
-        el("span", { class: "tt-act-ico", text: a.ico }),
+        a.ico === "coeur" ? el("span", { class: "tt-act-ico coeur" }, icoTT("coeur")) : el("span", { class: "tt-act-ico", text: a.ico }),
         el("span", { class: "i-txt" }, el("b", { text: "@" + (a.qui || "joueur") }), el("span", { text: `${a.quoi} · ${depuis(a.t)}` })),
         p ? el("button", { class: "tt-mini", type: "button", "aria-label": "Voir le post", onclick: () => lecteurPosts([p], 0) }, vignette(p)) : null);
     })));
