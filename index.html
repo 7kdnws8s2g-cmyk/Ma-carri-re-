@@ -15,7 +15,7 @@
 </head>
 <body>
 <title>Ma carrière</title>
-<meta name="claude:search" content="Appli pour jeune footballeur qui veut progresser : matchs, buts, statistiques, entraînements, jours d'entraînement et de match, retour après chaque séance avec 6 notes selon le poste, situations de match du jour, missions, série de jours et carte joueur aux couleurs du pays avec une nouvelle carte à gagner chaque semaine. Un petit joueur dessiné fait une retournée au démarrage et crée le profil avec un bloc-notes. Couleurs bleu et noir, formes arrondies.">
+<meta name="claude:search" content="Appli pour jeune footballeur qui veut progresser : matchs, buts, statistiques, entraînements, jours d'entraînement et de match, retour après chaque séance avec 6 notes selon le poste, situations de match du jour, missions, série de jours et carte joueur aux couleurs du pays avec une nouvelle carte à gagner chaque semaine. Un petit joueur dessiné fait une retournée au démarrage et crée le profil avec un bloc-notes. Couleurs bleu et noir, formes arrondies. Sur le site, connexion avec un compte Google pour retrouver sa carrière sur tous ses téléphones.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: Liquid Glass — couches de verre sur un fond vivant, onglets en haut, une colonne */
@@ -2087,6 +2087,12 @@ html[data-style] body .rappel-jour .mini { align-self: flex-start; background: #
 .ent-carte { display: flex; justify-content: center; padding: 6px 0; }
 .ent-astuce { margin: 0; text-align: center; font: 600 .9rem system-ui; color: rgb(0 0 0 / .7); }
 .ent-ecusson { text-decoration: none !important; background: #fff; border: 2.5px solid #0b0b0b; border-radius: 999px; padding: 12px 18px !important; align-self: center; }
+</style>
+<style>
+.btn-google { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px; align-self: stretch; width: 100%; padding: 14px 18px; border-radius: 999px; border: 2px solid #0b0b0b; background: #fff; color: #0b0b0b; font: 800 1rem system-ui, sans-serif; cursor: pointer; }
+.g-logo { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 900 1rem system-ui; color: #fff; background: conic-gradient(#ea4335 0 25%, #fbbc05 0 50%, #34a853 0 75%, #4285f4 0); }
+.compte-bienvenue { display: flex; flex-direction: column; gap: 8px; align-items: center; margin-top: 6px; }
+.compte-bienvenue:empty { display: none; }
 </style>
 <script>
 
@@ -5638,6 +5644,7 @@ function rendreBienvenue(v) {
   ecran.append(carteRole("PLAYER", "⚽", "JE SUIS JOUEUR", "Ma carrière, mes stats, mes entraînements"),
     carteRole("COACH", "🧑‍🏫", "JE SUIS ENTRAÎNEUR", "Mon équipe, mes séances, mon cahier d'entraînement"));
   if (ETAT.buts.length || ETAT.matchs.length) ecran.append(el("p", { class: "note", text: "Tes buts, matchs et statistiques déjà enregistrés sont conservés." }));
+  ecran.append(Compte.blocBienvenue());
   v.append(ecran);
 }
 function choisirRole(role) {
@@ -7586,6 +7593,7 @@ SECTIONS.reglages = v => { v.append(blocReglages()); };
 function ouvrirReglages() { feuille("Réglages", corps => corps.append(blocReglages())); }
 function blocReglages() {
   const box = el("div", { class: "form" });
+  const cc = Compte.carteCompte(); if (cc) box.append(cc);
   const niv = NiveauVerre.choix;
   box.append(carte("✨ Effets visuels",
     el("div", { class: "chips-choix", role: "radiogroup", "aria-label": "Effets visuels" }, [["auto", "Automatique"], ["1", "Liquid Glass complet"], ["2", "Allégé"], ["3", "Simple"]].map(([k, l]) => el("button", { class: "chip", type: "button", role: "radio", "aria-checked": String(niv === k), "aria-pressed": String(niv === k), onclick: () => { NiveauVerre.regler(k); toast("Effets : " + l); rafraichirFeuilles(); if (vueCourante === "section") rendreSection("reglages"); } }, l))),
@@ -12392,6 +12400,119 @@ function blocCartes() {
   box.append(el("p", { class: "aide", text: `Gagne une nouvelle carte chaque semaine : ${OBJ_SEMAINE.retours} retours de séance et ${OBJ_SEMAINE.situations} jours de situations de match. Touche une carte pour l'afficher.` }));
   return box;
 }
+
+
+// =====================================================================
+//  COMPTE GOOGLE (site web seulement, via Supabase)
+//  Dans Claude, l'appli utilise déjà le compte Claude : rien à faire.
+//  Sur le site, on se connecte avec Google ; la carrière est enregistrée
+//  dans la table « carrieres » (une ligne par joueur, protégée par RLS :
+//  chacun ne lit et n'écrit que la sienne). La clé ci-dessous est la clé
+//  publique du projet, faite pour être dans le site.
+// =====================================================================
+const Compte = (() => {
+  const URL_SB = "https://qouswklykvqtpscycsnu.supabase.co";
+  const CLE_SB = "sb_publishable_-pylfukovdVs-z5yz6hXsA_2WD9LXMC";
+  const LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js";
+  const actif = !window.claude?.use && /^https?:$/.test(location.protocol);
+  let sb = null, session = null, etat = actif ? "chargement" : "absent", erreur = "", envoiT = 0, envoiEnCours = false, dernierEnvoi = 0;
+  const stamp = () => { try { return +localStorage.getItem("carriere-maj") || 0; } catch (e) { return 0; } };
+  const marquer = () => { try { localStorage.setItem("carriere-maj", String(Date.now())); } catch (e) {} };
+  function charger() {
+    if (!actif) return Promise.resolve(null);
+    if (window.supabase?.createClient) return Promise.resolve(window.supabase);
+    return new Promise((res, rej) => { const s = document.createElement("script"); s.src = LIB; s.onload = () => res(window.supabase); s.onerror = () => rej(new Error("lib")); document.head.append(s); });
+  }
+  async function demarrer() {
+    if (!actif) return;
+    try {
+      const lib = await charger();
+      sb = lib.createClient(URL_SB, CLE_SB, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } });
+      const { data } = await sb.auth.getSession();
+      session = data.session;
+      sb.auth.onAuthStateChange((ev, s) => { const avant = !!session; session = s; if (!!s !== avant) { etat = s ? "connecte" : "deconnecte"; maj(); if (s) synchroniserDepart(); } });
+      etat = session ? "connecte" : "deconnecte";
+      if (session) await synchroniserDepart();
+    } catch (e) { etat = "erreur"; erreur = "Connexion impossible pour le moment (pas d'internet ?)."; }
+    maj();
+  }
+  function maj() { try { if (vueCourante === "section" && sectionCourante === "reglages") rendreSection("reglages"); const z = document.querySelector(".compte-bienvenue"); if (z) z.replaceWith(blocBienvenue()); } catch (e) {} }
+  // Au démarrage connecté : comparer le téléphone et le compte
+  async function synchroniserDepart() {
+    try {
+      const { data, error } = await sb.from("carrieres").select("data, updated_at").eq("user_id", session.user.id).maybeSingle();
+      if (error) throw error;
+      const localVide = !ETAT.profil.joueurOk && !ETAT.profil.coachOk && !ETAT.matchs.length && !ETAT.buts.length;
+      if (!data) { if (!localVide) await envoyer(); return; }
+      const distant = new Date(data.updated_at).getTime();
+      if (localVide) { restaurer(data.data); return; }
+      if (Math.abs(distant - stamp()) < 5000) return;
+      if (distant > stamp()) choisir(data.data, distant); else await envoyer();
+    } catch (e) { erreur = "Impossible de lire ton compte : " + (e.message || e); maj(); }
+  }
+  function restaurer(obj) {
+    try { localStorage.setItem(CLE_LOCALE, JSON.stringify(obj)); localStorage.setItem("carriere-maj", String(Date.now())); } catch (e) {}
+    location.reload();
+  }
+  function choisir(obj, distant) {
+    feuille("Quelle carrière garder ?", (corps, f) => {
+      corps.append(el("section", { class: "carte lg" },
+        el("p", { text: `Ton compte a une version plus récente de ta carrière (enregistrée le ${new Date(distant).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}) que celle de ce téléphone.` }),
+        el("p", { class: "aide", text: "Si tu as joué sur un autre téléphone, prends celle du compte." })),
+        bouton("Prendre celle du compte", () => restaurer(obj), "btn btn-total lg"),
+        bouton("Garder celle de ce téléphone", async () => { f.fermer(); await envoyer(); toast("Ton compte est à jour"); }, "mini gris"));
+    }, { critique: true });
+  }
+  async function envoyer() {
+    if (!sb || !session || envoiEnCours) return;
+    envoiEnCours = true;
+    try {
+      const maintenantISO = new Date().toISOString();
+      const { error } = await sb.from("carrieres").upsert({ user_id: session.user.id, data: etatComplet(), updated_at: maintenantISO });
+      if (error) throw error;
+      try { localStorage.setItem("carriere-maj", String(new Date(maintenantISO).getTime())); } catch (e) {}
+      dernierEnvoi = Date.now(); erreur = "";
+    } catch (e) { erreur = "Sauvegarde du compte impossible : " + (e.message || e); }
+    envoiEnCours = false;
+  }
+  function planifier() { marquer(); if (!session) return; clearTimeout(envoiT); envoiT = setTimeout(envoyer, 2500); }
+  async function connecter() {
+    if (!sb) { toast("Connexion pas encore prête, réessaie dans un instant"); return; }
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + location.pathname } });
+    if (error) toast("Connexion Google impossible : " + error.message);
+  }
+  async function deconnecter() { await envoyer(); await sb.auth.signOut(); session = null; etat = "deconnecte"; toast("Déconnecté. Ta carrière reste sur ce téléphone."); maj(); }
+  const boutonGoogle = () => el("button", { class: "btn-google", type: "button", onclick: connecter },
+    el("span", { class: "g-logo", "aria-hidden": "true", text: "G" }), "Se connecter avec Google");
+  // Carte dans les réglages
+  function carteCompte() {
+    if (!actif) return null;
+    const c = carte("Mon compte");
+    if (etat === "chargement") c.append(el("p", { class: "aide", text: "Connexion en cours…" }));
+    else if (etat === "erreur") c.append(el("p", { class: "aide", text: erreur }), bouton("Réessayer", () => { etat = "chargement"; maj(); demarrer(); }, "mini gris"));
+    else if (session) {
+      const u = session.user, nom = u.user_metadata?.full_name || u.email;
+      c.append(el("p", { text: `Connecté avec Google : ${nom}` }),
+        el("p", { class: "aide", text: dernierEnvoi ? `Ta carrière est enregistrée dans ton compte (dernière sauvegarde à ${new Date(dernierEnvoi).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}). Sur un autre téléphone, connecte-toi avec le même compte Google pour la retrouver.` : "Ta carrière est enregistrée dans ton compte à chaque modification." }),
+        erreur ? el("p", { class: "onb-erreur", text: erreur }) : null,
+        el("div", { class: "rangee" }, bouton("Sauvegarder maintenant", async () => { await envoyer(); toast(erreur ? "Échec de la sauvegarde" : "Sauvegardé dans ton compte ✅"); maj(); }, "mini"), bouton("Se déconnecter", deconnecter, "mini gris")));
+    } else c.append(el("p", { class: "aide", text: "Connecte-toi avec Google pour sauvegarder ta carrière dans ton compte et la retrouver sur n'importe quel téléphone." }), boutonGoogle());
+    return c;
+  }
+  // Sur l'écran d'accueil (nouveau téléphone)
+  function blocBienvenue() {
+    const z = el("div", { class: "compte-bienvenue" });
+    if (!actif || session) return z;
+    z.append(el("p", { class: "onb-sous", text: "Tu as déjà un compte ?" }), boutonGoogle());
+    return z;
+  }
+  return { demarrer, planifier, envoyer, carteCompte, blocBienvenue, get actif() { return actif; }, get connecte() { return !!session; } };
+})();
+
+// chaque sauvegarde part aussi vers le compte (si connecté)
+const sauverSansCompte = sauver;
+sauver = function () { const res = sauverSansCompte.apply(this, arguments); try { Compte.planifier(); } catch (e) {} return res; };
+if (Compte.actif) addEventListener("load", () => setTimeout(() => Compte.demarrer(), 300));
 
 // =====================================================================
 //  Démarrage : profil local tout de suite, puis compte en ligne,
