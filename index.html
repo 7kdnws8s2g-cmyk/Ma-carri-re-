@@ -1617,7 +1617,7 @@ h2 { letter-spacing: -.012em; }
   <!-- ============ PLUS ============ -->
   <section class="vue" id="v-plus" aria-label="Mon profil" hidden></section>
   <section class="vue" id="v-competitions" aria-label="Compétitions" hidden></section>
-  <section class="vue" id="v-fil" aria-label="Le fil" hidden></section>
+  <section class="vue" id="v-fil" aria-label="Le vestiaire" hidden></section>
   <section class="vue" id="v-equipe-j" aria-label="Mon équipe" hidden></section>
 
   <!-- ============ SECTIONS DU MENU ============ -->
@@ -2173,7 +2173,7 @@ html[data-style] body .rappel-jour .mini { align-self: flex-start; background: #
 </style>
 <style>
 /* ----- Le fil façon TikTok : onglets internes, compte, activité ----- */
-.tt-barre { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; gap: 4px; padding: 6px; border-radius: 22px; background: var(--surface, #fff); box-shadow: 0 4px 16px var(--shadow, rgb(0 0 0 / .08)); position: relative; z-index: 2; margin-top: 4px; }
+.tt-barre { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; gap: 4px; padding: 6px; border-radius: 22px; background: var(--surface, #fff); box-shadow: 0 4px 16px var(--shadow, rgb(0 0 0 / .08)); position: sticky; top: var(--tt-top, calc(env(safe-area-inset-top, 0px) + 90px)); z-index: 35; margin-top: 4px; }
 .tt-onglet { appearance: none; border: 0; background: none; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; border-radius: 16px; font: 700 .72rem var(--ui); color: var(--muted); cursor: pointer; }
 .tt-onglet .tt-ico { display: flex; line-height: 1; opacity: .55; }
 .tt-ico svg { display: block; }
@@ -6083,7 +6083,7 @@ const NAV = {
   PLAYER: [
     ["accueil", "Accueil", '<path fill="currentColor" d="M12 3.2 2.6 11a1 1 0 0 0 1.3 1.5l.9-.8V20a1.5 1.5 0 0 0 1.5 1.5H9.5V15h5v6.5h3.2A1.5 1.5 0 0 0 19.2 20v-8.3l.9.8A1 1 0 0 0 21.4 11Z"/>'],
     ["matchs", "Matchs", '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="m12 7.2 3.4 2.5-1.3 4h-4.2l-1.3-4Z"/><path stroke="currentColor" stroke-width="1.6" fill="none" d="M12 3v4.2M15.4 9.7l4.1-1.4M14.1 13.7l2.6 3.6M9.9 13.7l-2.6 3.6M8.6 9.7 4.5 8.3"/>'],
-    ["fil", "Fil", '<rect fill="currentColor" x="5" y="2.5" width="14" height="19" rx="3.5" opacity=".3"/><path fill="currentColor" d="M10 8.3v7.4c0 .6.7 1 1.2.7l5.6-3.7a.8.8 0 0 0 0-1.4l-5.6-3.7c-.5-.3-1.2 0-1.2.7Z"/>'],
+    ["fil", "Vestiaire", '<rect fill="currentColor" x="5" y="2.5" width="14" height="19" rx="3.5" opacity=".3"/><path fill="currentColor" d="M10 8.3v7.4c0 .6.7 1 1.2.7l5.6-3.7a.8.8 0 0 0 0-1.4l-5.6-3.7c-.5-.3-1.2 0-1.2.7Z"/>'],
     ["competitions", "Compét.", '<path fill="currentColor" d="M7 3h10v2h3v2.5a4.5 4.5 0 0 1-4.1 4.5A5 5 0 0 1 13 14.8V18h3.5v3h-9v-3H11v-3.2A5 5 0 0 1 8.1 12 4.5 4.5 0 0 1 4 7.5V5h3Zm-1 4v.5a2.5 2.5 0 0 0 1.4 2.2A7 7 0 0 1 7 7Zm12 0h-1a7 7 0 0 1-.4 2.7A2.5 2.5 0 0 0 18 7.5Z"/>'],
     ["plus", "Profil", '<circle fill="currentColor" cx="12" cy="8" r="4.2"/><path fill="currentColor" d="M3.8 20.2c0-4.3 3.7-7.2 8.2-7.2s8.2 2.9 8.2 7.2v.8H3.8Z"/>']
   ],
@@ -12740,8 +12740,8 @@ const Fil = (() => {
     vueRacine = v;
     v.textContent = "";
     if (observateur) { observateur.disconnect(); observateur = null; }
-    if (!Compte.actif) { v.append(el("header", { class: "top fil-tete" }, el("h1", { text: "Le fil" })), carte(null, el("p", { text: "Le fil marche sur ton site Ma carrière, connecté avec ton compte Google : c'est là que tes amis voient tes posts, tes vidéos et ton compte." }), el("p", { class: "aide", text: "Ouvre ton site, puis Profil › Réglages › Mon compte." }))); return; }
-    if (!Compte.connecte) { v.append(el("header", { class: "top fil-tete" }, el("h1", { text: "Le fil" })), carte(null, el("p", { text: "Connecte-toi avec Google pour avoir ton compte, voir les posts de tes amis et publier les tiens." }), bouton("Se connecter", () => ouvrirSection("reglages"), "mini"))); return; }
+    if (!Compte.actif) { v.append(el("header", { class: "top fil-tete" }, el("h1", { text: "Le vestiaire" })), carte(null, el("p", { text: "Le vestiaire marche sur ton site Ma carrière, connecté avec ton compte Google : c'est là que tes amis voient tes posts, tes vidéos et ton compte." }), el("p", { class: "aide", text: "Ouvre ton site, puis Profil › Réglages › Mon compte." }))); return; }
+    if (!Compte.connecte) { v.append(el("header", { class: "top fil-tete" }, el("h1", { text: "Le vestiaire" })), carte(null, el("p", { text: "Connecte-toi avec Google pour avoir ton compte, voir les posts de tes amis et publier les tiens." }), bouton("Se connecter", () => ouvrirSection("reglages"), "mini"))); return; }
     const zone = el("div", { class: "fil-zone" }, el("p", { class: "aide centre", text: "Chargement…" }));
     v.append(zone);
     try {
@@ -12750,18 +12750,18 @@ const Fil = (() => {
       await chargerActivite();
     } catch (e) {
       zone.textContent = "";
-      zone.append(carte(null, el("p", { text: "Le fil n'est pas encore prêt." }),
+      zone.append(carte(null, el("p", { text: "Le vestiaire n'est pas encore prêt." }),
         el("p", { class: "aide", text: /column|reactions|bio|created_at|type|story/i.test(e.message || "") ? "Il manque la dernière mise à jour du fil dans Supabase : lance le nouveau texte SQL dans le SQL Editor." : /schema cache|does not exist|relation/i.test(e.message || "") ? "Supabase ne trouve pas encore les tables (lance « notify pgrst, 'reload schema'; » dans le SQL Editor, puis réessaie)." : "Un problème est survenu." }),
         el("p", { class: "aide fil-erreur", text: "Détail : " + (e.message || e) + (e.hint ? " · " + e.hint : "") }), bouton("Réessayer", () => rendre(v), "mini gris")));
       return;
     }
     zone.textContent = "";
+    zone.append(el("header", { class: "top fil-tete" }, el("h1", { text: { fil: "Le vestiaire", amis: "Mes amis", activite: "Activité", profil: "Mon compte" }[onglet] || "Le vestiaire" })));
     const nl = nonLus();
-    const nav = document.querySelector(".onglets");
-    if (nav) document.documentElement.style.setProperty("--nav-h", nav.offsetHeight + "px");
+    suivreBarre();
     const tab = (k, nom, ico) => el("button", { class: "tt-onglet" + (onglet === k ? " on" : ""), type: "button", "aria-pressed": String(onglet === k), onclick: () => { onglet = k; if (k === "profil") profilVu = null; rendre(v); } },
       icoTT(ico), el("span", { text: nom }), k === "activite" && nl && onglet !== "activite" ? el("span", { class: "tt-badge", text: String(nl) }) : null);
-    zone.append(el("nav", { class: "tt-barre", "aria-label": "Le fil" }, tab("fil", "Pour toi", "fil"), tab("amis", "Amis", "amis"),
+    zone.append(el("nav", { class: "tt-barre", "aria-label": "Le vestiaire" }, tab("fil", "Pour toi", "fil"), tab("amis", "Amis", "amis"),
       el("button", { class: "tt-plus", type: "button", "aria-label": "Créer un post ou une story", onclick: () => creer() }, icoTT("plus")),
       tab("activite", "Activité", "activite"), tab("profil", "Profil", "profil")));
     const contenu = el("div", { class: "tt-contenu" });
@@ -12780,6 +12780,23 @@ const Fil = (() => {
     plus: '<rect x="10.4" y="4" width="3.2" height="16" rx="1.6"/><rect x="4" y="10.4" width="16" height="3.2" rx="1.6"/>',
     coeur: '<path d="M12 20.6 4.6 13.4A5 5 0 0 1 12 6.6a5 5 0 0 1 7.4 6.8Z"/>' };
   function icoTT(k) { const s = el("span", { class: "tt-ico", "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">${TT_ICO[k]}</svg>`; return s; }
+  // la barre du vestiaire reste collée juste SOUS la barre bleue de l'appli, où qu'elle soit
+  let suiviPose = false;
+  function placerBarre() {
+    const nav = document.querySelector(".onglets");
+    let haut = 8;
+    if (nav && getComputedStyle(nav).display !== "none") { const r = nav.getBoundingClientRect(); if (r.bottom > 0) haut = Math.max(haut, r.bottom + 8); }
+    document.documentElement.style.setProperty("--tt-top", Math.round(haut) + "px");
+  }
+  function suivreBarre() {
+    placerBarre(); requestAnimationFrame(placerBarre); setTimeout(placerBarre, 400);
+    if (suiviPose) return; suiviPose = true;
+    let att = false;
+    const maj = () => { if (att) return; att = true; requestAnimationFrame(() => { att = false; placerBarre(); }); };
+    addEventListener("scroll", maj, { passive: true }); addEventListener("resize", maj);
+    const nav = document.querySelector(".onglets"); if (nav && window.ResizeObserver) new ResizeObserver(maj).observe(nav);
+    setInterval(() => { if (vueCourante === "fil") placerBarre(); }, 700);
+  }
   function vueFil(zone) {
     zone.append(barreStories());
     if (amis.recues.length) zone.append(el("button", { class: "fil-demandes", type: "button", onclick: () => { onglet = "amis"; rendre(vueRacine); } }, `${amis.recues.length} demande${amis.recues.length > 1 ? "s" : ""} d'ami à accepter ›`));
