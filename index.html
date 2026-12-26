@@ -2500,6 +2500,37 @@ body.vs-ouvert { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .vs-defile span, .vs-disque { animation: none; } }
 </style>
+<style>
+/* ----- Objectifs de club (profil) ----- */
+.oc-grille { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 560px) { .oc-grille { grid-template-columns: 1fr 1fr; } }
+.oc-tuile { appearance: none; border: 0; cursor: pointer; text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 20px; background: var(--surface2, #f3f5f9); position: relative; overflow: hidden; }
+.oc-label { font: 800 .72rem var(--ui); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.oc-ligne { display: flex; align-items: center; gap: 12px; }
+.oc-txt { display: flex; flex-direction: column; min-width: 0; }
+.oc-txt b { font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oc-txt span { font-size: .85rem; color: var(--muted); }
+.oc-ecusson { width: var(--t); height: var(--t); flex: none; border-radius: 50%; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; background: #fff; box-shadow: 0 0 0 2px rgb(0 0 0 / .06), 0 4px 12px rgb(0 0 0 / .1); font: 900 calc(var(--t) * .42) var(--num); color: #3d8bff; }
+.oc-ecusson img { width: 100%; height: 100%; object-fit: cover; }
+.oc-etapes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.oc-etapes i { height: 6px; border-radius: 6px; background: rgb(61 139 255 / .18); }
+.oc-etapes i.fait { background: #3d8bff; }
+.oc-prochaine.signe .oc-etapes i.fait { background: #18b26b; }
+.oc-etape { font-size: .82rem; font-weight: 700; }
+.oc-pourquoi { font-size: .82rem; font-style: italic; color: var(--muted); }
+.oc-vide { align-items: center; text-align: center; justify-content: center; min-height: 120px; border: 2px dashed rgb(61 139 255 / .35); background: transparent; }
+.oc-vide span:last-child { font-size: .82rem; color: var(--muted); }
+.oc-plus { width: 38px; height: 38px; border-radius: 50%; background: #3d8bff; color: #fff; font: 900 1.5rem/38px var(--num); }
+.oc-reve { background: linear-gradient(140deg, #ffe08a, #ffb12e 55%, #ff8a2c); color: #2b1600; }
+.oc-reve .oc-label, .oc-reve .oc-txt span { color: rgb(43 22 0 / .7); }
+.oc-maillot { position: absolute; right: -6px; top: 8px; width: 86px; height: 92px; display: flex; flex-direction: column; align-items: center; padding-top: 18px; color: rgb(255 255 255 / .95); background: rgb(43 22 0 / .14); clip-path: polygon(22% 0, 38% 6%, 62% 6%, 78% 0, 100% 16%, 90% 34%, 82% 30%, 82% 100%, 18% 100%, 18% 30%, 10% 34%, 0 16%); pointer-events: none; }
+.oc-nom { font: 800 .55rem var(--ui); letter-spacing: .06em; }
+.oc-num { font: 900 2rem/1 var(--num); }
+.oc-reve .oc-ligne, .oc-reve .oc-etape { padding-right: 70px; }
+.oc-ecusson-choix { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.oc-etapes-choix { display: flex; flex-wrap: wrap; gap: 6px; }
+.oc-deux { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+</style>
 <script>
 
 // =====================================================================
@@ -4772,6 +4803,7 @@ function rendrePlus() {
   });
   const reste = MENU.filter(m => !vus.has(m[0]));
   if (reste.length) v.append(el("p", { class: "section-titre", text: "Autres" }), el("div", { class: "menu" }, reste.map(([k, ico, nom]) => el("button", { class: "lg", type: "button", onclick: () => ouvrirSection(k) }, el("span", { class: "ico", text: ico }), nom))));
+  v.append(el("p", { class: "section-titre", text: "Mes objectifs de club" }), carteObjectifsClub());
 }
 function ouvrirSection(nom) {
   if (nom === "capture") { lancerImportCapture(); return; }
@@ -9183,6 +9215,99 @@ function carteFavoris() {
   ];
   return carte("⭐ Mes favoris", items.length ? el("div", { class: "puces" }, items) : el("p", { class: "aide", style: "margin:0", text: "Touche ☆ à côté d'un club, d'une compétition ou d'un joueur pour le retrouver ici." }),
     clubsConnus().length ? el("div", { class: "puces" }, clubsConnus().filter(c => !f.clubs.includes(c)).slice(0, 6).map(c => el("button", { class: "chip", type: "button", onclick: () => basculerFavori("clubs", c) }, `☆ ${c}`))) : "");
+}
+// =====================================================================
+//  OBJECTIFS DE CLUB (en bas du profil) : ma prochaine équipe, mon équipe de rêve
+//  Gardé seulement dans ta carrière (privé), avec l'écusson en photo si tu veux.
+// =====================================================================
+const ETAPES_CLUB = [["objectif", "Objectif fixé"], ["travail", "Je me prépare"], ["contact", "Contact pris"], ["essai", "Essai / détection"], ["signe", "Signé !"]];
+function objClub() { if (!ETAT.profil.objClub) ETAT.profil.objClub = {}; return ETAT.profil.objClub; }
+function saisonsSuivantes(n) {
+  const d = parseInt(String(saisonActuelle()).slice(0, 4), 10) || new Date().getFullYear();
+  return Array.from({ length: n }, (_, i) => `${d + i}-${String((d + i + 1) % 100).padStart(2, "0")}`);
+}
+function ecussonObj(o, taille) {
+  const d = el("span", { class: "oc-ecusson", style: `--t:${taille}px`, "aria-hidden": "true" });
+  if (o && o.ecusson) d.append(el("img", { src: o.ecusson, alt: "" }));
+  else d.append(el("span", { text: ((o && o.club) || "?").trim().slice(0, 1).toUpperCase() }));
+  return d;
+}
+function carteObjectifsClub() {
+  const oc = objClub(), pr = oc.prochaine, rv = oc.reve;
+  const tuileProchaine = pr && pr.club
+    ? (() => {
+      const i = Math.max(0, ETAPES_CLUB.findIndex(e => e[0] === (pr.etape || "objectif")));
+      return el("button", { class: "oc-tuile oc-prochaine" + (pr.etape === "signe" ? " signe" : ""), type: "button", onclick: () => editerProchaine() },
+        el("span", { class: "oc-label" }, "🎯 Prochaine équipe"),
+        el("span", { class: "oc-ligne" }, ecussonObj(pr, 52), el("span", { class: "oc-txt" }, el("b", { text: pr.club }), el("span", { text: [pr.niveau, pr.saison ? "saison " + fmtSaison(pr.saison) : ""].filter(Boolean).join(" · ") || "Touche pour compléter" }))),
+        el("span", { class: "oc-etapes", "aria-label": `Étape : ${ETAPES_CLUB[i][1]}` }, ETAPES_CLUB.map((e, k) => el("i", { class: k <= i ? "fait" : "" }))),
+        el("span", { class: "oc-etape", text: `${ETAPES_CLUB[i][1]}${i < ETAPES_CLUB.length - 1 ? ` · prochaine étape : ${ETAPES_CLUB[i + 1][1].toLowerCase()}` : " 🎉"}` }),
+        pr.pourquoi ? el("span", { class: "oc-pourquoi", text: `« ${pr.pourquoi} »` }) : null);
+    })()
+    : el("button", { class: "oc-tuile oc-vide", type: "button", onclick: () => editerProchaine() }, el("span", { class: "oc-plus", text: "+" }), el("b", { text: "Ma prochaine équipe" }), el("span", { text: "Le club où tu veux jouer la saison prochaine" }));
+  const tuileReve = rv && rv.club
+    ? el("button", { class: "oc-tuile oc-reve", type: "button", onclick: () => editerReve() },
+      el("span", { class: "oc-label" }, "⭐ Équipe de rêve"),
+      el("span", { class: "oc-ligne" }, ecussonObj(rv, 52), el("span", { class: "oc-txt" }, el("b", { text: rv.club }), el("span", { text: `Toi${rv.numero ? " · n°" + rv.numero : ""}${rv.poste ? " · " + rv.poste : ""}` }))),
+      el("span", { class: "oc-maillot", "aria-hidden": "true" }, el("span", { class: "oc-nom", text: (ETAT.profil.nom || ETAT.profil.prenom || "MOI").toUpperCase().slice(0, 12) }), el("span", { class: "oc-num", text: rv.numero || "10" })),
+      el("span", { class: "oc-etape", text: rv.message || "Un jour, je jouerai ici." }))
+    : el("button", { class: "oc-tuile oc-vide", type: "button", onclick: () => editerReve() }, el("span", { class: "oc-plus", text: "+" }), el("b", { text: "Mon équipe de rêve" }), el("span", { text: "Le club de tes rêves, avec ton numéro" }));
+  return carte("🏁 Mes objectifs de club", el("div", { class: "oc-grille" }, tuileProchaine, tuileReve));
+}
+function champEcusson(o, id, apres) {
+  const apercu = el("div", { class: "oc-apercu" });
+  const maj = () => { apercu.textContent = ""; apercu.append(ecussonObj(o, 64)); };
+  maj();
+  const inp = el("input", { type: "file", accept: "image/*", class: "fichier-cache", id, tabindex: "-1" });
+  inp.addEventListener("change", async () => { const fi = inp.files[0]; inp.value = ""; if (!fi) return; const d = await petiteImage(fi, 160); if (d) { o.ecusson = d; maj(); if (apres) apres(); } });
+  return el("div", { class: "oc-ecusson-choix" }, apercu, inp, el("div", { class: "rangee" },
+    el("label", { for: id, class: "mini", role: "button", tabindex: "0" }, o.ecusson ? "Changer l'écusson" : "Ajouter l'écusson (photo)"),
+    o.ecusson ? bouton("Enlever", () => { delete o.ecusson; maj(); }, "mini gris") : null));
+}
+function editerProchaine() {
+  const oc = objClub(), o = { etape: "objectif", ...(oc.prochaine || {}) };
+  feuille("🎯 Ma prochaine équipe", (corps, f) => {
+    const club = el("input", { class: "champ", id: "oc-club", maxlength: "40", placeholder: "Ex. GF38, FC Échirolles…", "aria-label": "Club" }); club.value = o.club || "";
+    const niveau = el("input", { class: "champ", id: "oc-niveau", maxlength: "30", placeholder: "Ex. U15 R1, U16 Nationaux…", "aria-label": "Catégorie et niveau" }); niveau.value = o.niveau || "";
+    const saisons = el("div", { class: "puces-choix" }, saisonsSuivantes(3).map(s => el("button", { class: "chip", type: "button", "aria-pressed": String(o.saison === s), onclick: e => { o.saison = o.saison === s ? null : s; saisons.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget && !!o.saison))); } }, fmtSaison(s))));
+    const etapes = el("div", { class: "puces-choix oc-etapes-choix" }, ETAPES_CLUB.map(([k, l], i) => el("button", { class: "chip", type: "button", "aria-pressed": String(o.etape === k), onclick: e => { o.etape = k; etapes.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); } }, `${i + 1}. ${l}`)));
+    const pourquoi = el("input", { class: "champ", id: "oc-pourquoi", maxlength: "90", placeholder: "Pourquoi ce club ? (ex. jouer à un plus haut niveau)", "aria-label": "Pourquoi" }); pourquoi.value = o.pourquoi || "";
+    corps.append(
+      el("section", { class: "carte lg" }, el("label", { class: "label-mini", for: "oc-club", text: "Club" }), club, el("label", { class: "label-mini", for: "oc-niveau", text: "Catégorie / niveau" }), niveau, champEcusson(o, "oc-ec-p")),
+      el("section", { class: "carte lg" }, el("p", { class: "label-mini", text: "Pour quelle saison ?" }), saisons),
+      el("section", { class: "carte lg" }, el("p", { class: "label-mini", text: "Où tu en es" }), etapes, el("label", { class: "label-mini", for: "oc-pourquoi", text: "Ma motivation" }), pourquoi,
+        el("p", { class: "aide", text: "Astuce : pour un essai ou une détection, c'est tes parents ou ton éducateur qui contactent le club." })),
+      bouton("Enregistrer", () => {
+        if (!club.value.trim()) { toast("Écris le nom du club"); return; }
+        const avant = oc.prochaine && oc.prochaine.etape;
+        oc.prochaine = { ...o, club: club.value.trim(), niveau: niveau.value.trim() || null, pourquoi: pourquoi.value.trim() || null, maj: aujourdHui() };
+        sauver(); f.fermer(); rendrePlus();
+        if (o.etape === "signe" && avant !== "signe") { confettis(); toast(`🎉 Bravo ! Tu as signé à ${oc.prochaine.club} !`, 3500); }
+        else toast("Objectif enregistré 🎯");
+      }, "btn btn-total lg"),
+      oc.prochaine ? bouton("Supprimer cet objectif", () => confirmer("Supprimer ta prochaine équipe ?", () => { delete oc.prochaine; sauver(); f.fermer(); rendrePlus(); }), "lien danger") : null);
+  });
+}
+function editerReve() {
+  const oc = objClub(), o = { ...(oc.reve || {}) };
+  feuille("⭐ Mon équipe de rêve", (corps, f) => {
+    const club = el("input", { class: "champ", id: "oc-reve-club", maxlength: "40", placeholder: "Ex. Real Madrid, PSG, OM…", "aria-label": "Club de rêve" }); club.value = o.club || "";
+    const num = el("input", { class: "champ", id: "oc-reve-num", type: "number", min: "1", max: "99", inputmode: "numeric", placeholder: "10", "aria-label": "Numéro de rêve" }); num.value = o.numero || ETAT.profil.numero || "";
+    const poste = el("select", { class: "champ", id: "oc-reve-poste", "aria-label": "Poste de rêve" }, el("option", { value: "", text: "—" }), POSTES.map(p => el("option", { value: p, text: p })));
+    poste.value = o.poste || ETAT.profil.poste || "";
+    const msg = el("input", { class: "champ", id: "oc-reve-msg", maxlength: "60", placeholder: "Un jour, je jouerai ici.", "aria-label": "Ma phrase" }); msg.value = o.message || "";
+    corps.append(
+      el("section", { class: "carte lg" }, el("label", { class: "label-mini", for: "oc-reve-club", text: "Club de rêve" }), club, champEcusson(o, "oc-ec-r")),
+      el("section", { class: "carte lg" }, el("div", { class: "oc-deux" }, el("div", {}, el("label", { class: "label-mini", for: "oc-reve-num", text: "Numéro" }), num), el("div", {}, el("label", { class: "label-mini", for: "oc-reve-poste", text: "Poste" }), poste)),
+        el("label", { class: "label-mini", for: "oc-reve-msg", text: "Ma phrase de motivation" }), msg),
+      bouton("Enregistrer", () => {
+        if (!club.value.trim()) { toast("Écris le nom du club"); return; }
+        const n = parseInt(num.value, 10);
+        oc.reve = { ...o, club: club.value.trim(), numero: n >= 1 && n <= 99 ? String(n) : null, poste: poste.value || null, message: msg.value.trim() || null };
+        sauver(); f.fermer(); rendrePlus(); toast("Équipe de rêve enregistrée ⭐");
+      }, "btn btn-total lg"),
+      oc.reve ? bouton("Supprimer", () => confirmer("Supprimer ton équipe de rêve ?", () => { delete oc.reve; sauver(); f.fermer(); rendrePlus(); }), "lien danger") : null);
+  });
 }
 function carteObjectifs() {
   const o = ETAT.profil.objectifs || [];
