@@ -22,5 +22,11 @@
     assets: { upload: async b => { const id = uid(), v = { b: await b.arrayBuffer(), t: b.type }; await run('files', s => s.put(v, id)); add(id, v); return { id, url: FILES.get(id) }; },
       delete: async id => { await run('files', s => s.delete(id)); URL.revokeObjectURL(FILES.get(id)); FILES.delete(id); BLOBS.delete(id); return { deleted: true }; } } };
   window.claude = { use: async n => { await ready; return api[n] || null; } };
+  /* sauvegarde : longueur de l'en-tête (4 octets), en-tête JSON, puis tous les fichiers à la suite */
+  window.STORE = {
+    dump: async me => { await ready; const F = [...BLOBS], h = new TextEncoder().encode(JSON.stringify({ chagritok: 2, me, docs: [...docs], files: F.map(([id, b]) => [id, b.type, b.size]) })); return new Blob([new Uint32Array([h.length]), h, ...F.map(f => f[1])], { type: 'application/octet-stream' }); },
+    load: async f => { const n = new Uint32Array(await f.slice(0, 4).arrayBuffer())[0]; if (!n || n > f.size) throw 0; const h = JSON.parse(await f.slice(4, 4 + n).text()); if (h.chagritok !== 2 || !Array.isArray(h.docs) || !Array.isArray(h.files) || 4 + n + h.files.reduce((a, x) => a + x[2], 0) !== f.size) throw 0;
+      await run('docs', s => { s.clear(); for (const [k, v] of h.docs) if (typeof k === 'string' && v && typeof v === 'object') s.put(v, k); }); await run('files', s => s.clear());
+      let o = 4 + n; for (const [id, t, z] of h.files) { const b = await f.slice(o, o + z).arrayBuffer(); o += z; if (/^[\w-]{4,64}$/.test(id) && /^(image|video|audio)\/[\w.+-]+$/.test(t) && !/svg/.test(t)) await run('files', s => s.put({ b, t }, id)); } return h.me; } };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
