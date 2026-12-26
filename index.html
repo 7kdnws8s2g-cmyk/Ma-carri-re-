@@ -2305,7 +2305,9 @@ body.vs-ouvert { overflow: hidden; }
 @keyframes vsRoue { to { transform: rotate(360deg); } }
 .vs-vide { display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, #10213f, #000); }
 .vs-vide-in { max-width: 300px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; color: #fff; padding: 20px; }
-.vs-vide-in h2 { margin: 0; } .vs-vide-in p { opacity: .8; margin: 0; }
+.vs-vide-in h2 { margin: 0; color: #fff !important; } .vs-vide-in p { opacity: .8; margin: 0; color: #fff; }
+.vs-vide-in .vs-diag { font-size: .72rem; opacity: .5; }
+.vs[hidden] { display: none !important; }
 .vs-btn { appearance: none; border: 0; border-radius: 10px; padding: 10px 18px; font: 800 .9rem system-ui, sans-serif; cursor: pointer; background: #ff2350; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .vs-btn.gris { background: var(--surface, #fff); color: var(--fg, #0b0b0b); box-shadow: inset 0 0 0 1px var(--border, rgb(0 0 0 / .1)); }
 .vs-btn.blanc { background: #fff; color: #0b0b0b; }
@@ -13161,7 +13163,8 @@ const Fil = (() => {
   function verrouiller(v) {
     document.body.classList.add("vs-ouvert");
     if (gardien) return;
-    gardien = new MutationObserver(() => { if (v.hidden) { document.body.classList.remove("vs-ouvert"); pauserTout(); } else document.body.classList.add("vs-ouvert"); });
+    // le vestiaire est posé directement sur <body> (sinon l'animation des pages le décale et il ne couvre pas tout l'écran)
+    gardien = new MutationObserver(() => { const cache = v.hidden; if (racine) racine.hidden = cache; document.body.classList.toggle("vs-ouvert", !cache); if (cache) pauserTout(); });
     gardien.observe(v, { attributes: true, attributeFilter: ["hidden"] });
   }
   function nouvellePage(titre, retourFn) {
@@ -13175,10 +13178,11 @@ const Fil = (() => {
     vueRacine = v;
     v.textContent = "";
     verrouiller(v);
+    document.querySelectorAll("body > .vs:not(.vs-lecteur)").forEach(x => x.remove());
     racine = el("div", { class: "vs" + (onglet === "fil" ? " sombre" : "") });
     const main = el("div", { class: "vs-main" });
     racine.append(main);
-    v.append(racine);
+    document.body.append(racine);
     const messagePage = (titre, ...contenu) => { const pg = nouvellePage(titre); pg.append(...contenu); main.append(pg); };
     if (!Compte.actif) { messagePage("Le vestiaire", carte(null, el("p", { text: "Le vestiaire marche sur ton site Ma carrière, connecté avec ton compte Google : c'est là que tes amis voient tes posts, tes vidéos et ton compte." }), el("p", { class: "aide", text: "Ouvre ton site, puis Profil › Réglages › Mon compte." }))); racine.classList.remove("sombre"); return; }
     if (!Compte.connecte) { messagePage("Le vestiaire", carte(null, el("p", { text: "Connecte-toi avec Google pour avoir ton compte, voir les posts de tes amis et publier les tiens." }), bouton("Se connecter", () => ouvrirSection("reglages"), "mini"))); racine.classList.remove("sombre"); return; }
@@ -13202,6 +13206,7 @@ const Fil = (() => {
     pauserTout();
     racine.textContent = "";
     racine.className = "vs" + (onglet === "fil" ? " sombre" : "");
+    racine.hidden = !!(vueRacine && vueRacine.hidden);
     const main = el("div", { class: "vs-main" });
     racine.append(main, barreBas());
     if (onglet === "fil") vueFeed(main);
@@ -13269,7 +13274,9 @@ const Fil = (() => {
         el("div", { class: "vs-vide-in" }, flux === "abonnements"
           ? [el("h2", { text: "Personne à suivre pour l'instant" }), el("p", { text: "Suis tes amis (le + sur leur photo) ou le compte de ton club pour voir leurs posts ici." }), bouton("Trouver mes amis", () => aller("amis"), "vs-btn blanc")]
           : [el("h2", { text: amis.ok.length ? "Pas encore de post" : "Ajoute tes amis" }), el("p", { text: amis.ok.length ? "Publie le premier : ton but en vidéo, ta carte joueur, ton terrain…" : "Ajoute tes amis avec leur pseudo pour voir leurs photos et vidéos." }),
-             el("div", { class: "rangee" }, bouton("Ajouter un ami", () => aller("amis"), "vs-btn blanc"), bouton("＋ Créer", () => creer(), "vs-btn"))]))), haut);
+             el("div", { class: "rangee" }, bouton("Ajouter un ami", () => aller("amis"), "vs-btn blanc"), bouton("＋ Créer", () => creer(), "vs-btn")),
+             masques.size ? bouton(`Réafficher les ${masques.size} post${masques.size > 1 ? "s" : ""} masqué${masques.size > 1 ? "s" : ""}`, () => { masques.clear(); garderMasques(); recharger(); }, "vs-btn blanc") : null,
+             el("p", { class: "vs-diag", text: `Détail : ${recents.length} post${recents.length > 1 ? "s" : ""} reçu${recents.length > 1 ? "s" : ""} (30 j), ${recents.filter(p => p.story).length} story, ${lite.posts.length} en tout (120 j), ${amis.ok.length} ami${amis.ok.length > 1 ? "s" : ""}, ${masques.size} masqué${masques.size > 1 ? "s" : ""}` })]))), haut);
       return;
     }
     const f = construireFlux(items, { cle: flux });
