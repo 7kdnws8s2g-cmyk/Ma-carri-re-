@@ -2211,6 +2211,185 @@ html[data-style] body .rappel-jour .mini { align-self: flex-start; background: #
 .tt-mini { appearance: none; border: 0; padding: 0; width: 44px; height: 58px; border-radius: 10px; overflow: hidden; flex: none; background: #0b0b0b; cursor: pointer; }
 .tt-mini img, .tt-mini video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 </style>
+<style>
+/* ===== Le vestiaire plein écran (façon TikTok, aux couleurs de Ma carrière) ===== */
+body.vs-ouvert { overflow: hidden; }
+.vs { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; background: var(--bg, #eaf3ff); color: var(--fg, #0b0b0b); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.vs.sombre { background: #000; color: #fff; }
+.vs-lecteur { z-index: 55; }
+.vs-main { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.vs-svg { display: inline-flex; width: 1em; height: 1em; flex: none; }
+.vs-svg svg { width: 100%; height: 100%; display: block; }
+.vs-flux { position: absolute; inset: 0; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; background: #000; outline: none; }
+.vs-flux::-webkit-scrollbar { display: none; }
+.vs-post { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; background: #000; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.vs-fond { position: absolute; inset: -40px; background: #111 center / cover no-repeat; filter: blur(28px) brightness(.55); }
+.vs-media { position: absolute; left: 50%; top: 50%; max-width: none; max-height: none; width: 100%; height: 100%; object-fit: contain; transform: translate(-50%, -50%); pointer-events: none; }
+.vs-calque { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.vs-sticker { position: absolute; transform: translate(-50%, -50%); font-size: 3rem; line-height: 1; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .4)); }
+.vs-haut { position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 14px; background: linear-gradient(rgb(0 0 0 / .45), transparent); pointer-events: none; }
+.vs-haut > * { pointer-events: auto; }
+.vs-rond { appearance: none; border: 0; width: 40px; height: 40px; border-radius: 50%; background: rgb(0 0 0 / .3); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; padding: 0; }
+.vs-rond .vs-svg { width: 22px; height: 22px; }
+.vs-rond.clair { background: var(--surface, #fff); color: var(--fg, #0b0b0b); box-shadow: 0 2px 8px rgb(0 0 0 / .08); }
+.vs-rond-vide { width: 40px; }
+.vs-onglets-flux { display: flex; gap: 20px; }
+.vs-of { appearance: none; border: 0; background: none; color: rgb(255 255 255 / .62); font: 800 1.02rem system-ui, sans-serif; padding: 6px 0 8px; position: relative; cursor: pointer; text-shadow: 0 1px 4px rgb(0 0 0 / .45); }
+.vs-of.on { color: #fff; }
+.vs-of.on::after { content: ""; position: absolute; left: 28%; right: 28%; bottom: 0; height: 3px; border-radius: 3px; background: #fff; }
+.vs-actions { position: absolute; right: 8px; bottom: 26px; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.vs-act { appearance: none; border: 0; background: none; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 2px; font: 800 .78rem system-ui, sans-serif; cursor: pointer; padding: 0; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .55)); -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.vs-act .vs-svg { width: 36px; height: 36px; }
+.vs-coeur .vs-c-ico { transition: transform .55s ease; }
+.vs-coeur.on .vs-c-ico { color: #ff2350; }
+.vs-coeur.pop .vs-c-ico { animation: vsPop .45s cubic-bezier(.3, 1.8, .5, 1); }
+.vs-coeur.appui .vs-c-ico { transform: scale(.8); }
+.vs-rep.on .vs-svg { color: #2ee59d; }
+.vs-rep.pop .vs-svg { animation: vsTourne .5s ease; }
+.vs-emoji { font-size: 30px; line-height: 36px; height: 36px; }
+.vs-sourire { color: #ffd23f; }
+.vs-av-bloc { position: relative; margin-bottom: 6px; }
+.vs-av-btn { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; position: relative; display: inline-flex; flex: none; color: inherit; }
+.vs-suivre-plus { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50%; border: 0; background: #ff2350; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; box-shadow: 0 2px 6px rgb(0 0 0 / .3); }
+.vs-suivre-plus .vs-svg { width: 14px; height: 14px; }
+.vs-suivre-plus.fait { background: #fff; color: #ff2350; animation: vsPop .4s ease; }
+.vs-av { width: var(--t); height: var(--t); border-radius: 50%; background: var(--c, #3d8bff); color: #fff; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; flex: none; font: 900 calc(var(--t) * .42) system-ui, sans-serif; box-shadow: 0 0 0 2px #fff; }
+.vs-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vs-av.anneau { box-shadow: 0 0 0 3px var(--bg, #fff), 0 0 0 6px #ff2350; }
+.vs-bas { position: absolute; left: 0; right: 76px; bottom: 0; z-index: 3; padding: 80px 14px 20px; color: #fff; background: linear-gradient(transparent, rgb(0 0 0 / .62)); display: flex; flex-direction: column; align-items: flex-start; gap: 5px; text-shadow: 0 1px 3px rgb(0 0 0 / .5); pointer-events: none; }
+.vs-bas > * { pointer-events: auto; }
+.vs-par { display: inline-flex; align-items: center; gap: 6px; font: 800 .78rem system-ui, sans-serif; padding: 3px 10px; border-radius: 99px; background: rgb(255 255 255 / .2); }
+.vs-par .vs-svg { width: 14px; height: 14px; }
+.vs-auteur { appearance: none; border: 0; background: none; color: #fff; padding: 0; font: 800 1.05rem system-ui, sans-serif; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; text-shadow: inherit; }
+.vs-nom { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.vs-nom.gras { font-weight: 800; }
+.vs-club { width: 16px; height: 16px; color: #3d8bff; }
+.vs-legende { margin: 0; font-size: .95rem; line-height: 1.3; }
+.vs-date { font-size: .75rem; opacity: .75; }
+.vs-reacs { display: flex; gap: 6px; flex-wrap: wrap; }
+.vs-reacs:empty { display: none; }
+.vs-reacs span { font-size: .8rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgb(255 255 255 / .2); }
+.vs-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; z-index: 4; cursor: pointer; display: flex; align-items: flex-end; }
+.vs-prog i { display: block; height: 3px; width: 0; background: rgb(255 255 255 / .85); border-radius: 0 3px 3px 0; }
+.vs-pause-ico { position: absolute; left: 50%; top: 50%; width: 78px; height: 78px; color: rgb(255 255 255 / .85); opacity: 0; transform: translate(-50%, -50%) scale(.6); transition: opacity .2s, transform .2s; pointer-events: none; z-index: 2; filter: drop-shadow(0 2px 8px rgb(0 0 0 / .4)); }
+.vs-pause-ico .vs-svg { width: 100%; height: 100%; }
+.vs-post.en-pause .vs-pause-ico { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.vs-boum { position: absolute; z-index: 6; width: 112px; height: 105px; pointer-events: none; opacity: 0; transform: translate(-50%, -60%) rotate(var(--r)) scale(.2); animation: vsBoum 1s cubic-bezier(.2, .8, .3, 1) forwards; filter: drop-shadow(0 6px 18px rgb(255 35 80 / .45)); }
+.vs-boum svg { width: 100%; height: 100%; display: block; }
+@keyframes vsBoum { 0% { opacity: 0; transform: translate(-50%, -60%) rotate(var(--r)) scale(.2); } 14% { opacity: 1; transform: translate(-50%, -60%) rotate(var(--r)) scale(1.25); } 28% { transform: translate(-50%, -60%) rotate(var(--r)) scale(.92); } 40% { transform: translate(-50%, -60%) rotate(var(--r)) scale(1.04); } 70% { opacity: 1; transform: translate(-50%, -72%) rotate(var(--r)) scale(1); } 100% { opacity: 0; transform: translate(-50%, -170%) rotate(var(--r)) scale(.7); } }
+.vs-eclat { position: absolute; z-index: 6; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 3px; background: #ff5f8f; pointer-events: none; opacity: 0; animation: vsEclat .7s ease-out var(--d) forwards; }
+.vs-eclat.rond { border-radius: 50%; background: #ffd23f; width: 8px; height: 8px; }
+@keyframes vsEclat { 0% { opacity: 1; transform: translate(0, 0) scale(.4) rotate(45deg); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(45deg); } }
+@keyframes vsPop { 0% { transform: scale(.6); } 60% { transform: scale(1.22); } 100% { transform: scale(1); } }
+@keyframes vsTourne { from { transform: rotate(-180deg) scale(.7); } to { transform: none; } }
+.vs-barre { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--surface, #fff); border-top: 1px solid var(--border, rgb(0 0 0 / .08)); position: relative; z-index: 6; }
+.vs.sombre .vs-barre { background: #000; border-top-color: rgb(255 255 255 / .12); }
+.vs-tab { appearance: none; border: 0; background: none; color: var(--muted, #8a93a3); display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 .68rem system-ui, sans-serif; cursor: pointer; position: relative; padding: 4px 0; }
+.vs-tab .vs-svg { width: 26px; height: 26px; }
+.vs-tab.on { color: var(--fg, #0b0b0b); }
+.vs.sombre .vs-tab { color: rgb(255 255 255 / .6); }
+.vs.sombre .vs-tab.on { color: #fff; }
+.vs-badge { position: absolute; top: 0; left: calc(50% + 5px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: #ff2350; color: #fff; font: 800 .66rem/18px system-ui, sans-serif; }
+.vs-creer { appearance: none; border: 0; background: none; justify-self: center; cursor: pointer; padding: 0; }
+.vs-creer-in { display: flex; align-items: center; justify-content: center; width: 50px; height: 34px; border-radius: 11px; background: #fff; color: #0b0b0b; box-shadow: -3px 0 0 #3d8bff, 3px 0 0 #ff2350; }
+.vs:not(.sombre) .vs-creer-in { background: #0b0b0b; color: #fff; }
+.vs-creer-in .vs-svg { width: 22px; height: 22px; }
+.vs-page { position: absolute; inset: 0; overflow-y: auto; padding: calc(env(safe-area-inset-top, 0px) + 8px) 14px 28px; display: flex; flex-direction: column; gap: 12px; background: var(--bg, #eaf3ff); color: var(--fg, #0b0b0b); overscroll-behavior: contain; }
+.vs-page > * { flex-shrink: 0; }
+.vs-demande { flex-wrap: wrap; }
+.vs-demande .vs-choix { width: 100%; }
+.vs-page-tete { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 8px; }
+.vs-page-tete h1 { margin: 0; text-align: center; font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs-chargement { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.vs-roue { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgb(127 127 127 / .3); border-top-color: #ff2350; animation: vsRoue .8s linear infinite; }
+@keyframes vsRoue { to { transform: rotate(360deg); } }
+.vs-vide { display: flex; align-items: center; justify-content: center; background: linear-gradient(160deg, #10213f, #000); }
+.vs-vide-in { max-width: 300px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; color: #fff; padding: 20px; }
+.vs-vide-in h2 { margin: 0; } .vs-vide-in p { opacity: .8; margin: 0; }
+.vs-btn { appearance: none; border: 0; border-radius: 10px; padding: 10px 18px; font: 800 .9rem system-ui, sans-serif; cursor: pointer; background: #ff2350; color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.vs-btn.gris { background: var(--surface, #fff); color: var(--fg, #0b0b0b); box-shadow: inset 0 0 0 1px var(--border, rgb(0 0 0 / .1)); }
+.vs-btn.blanc { background: #fff; color: #0b0b0b; }
+.vs-btn.carre { padding: 10px 12px; }
+.vs-btn .vs-svg { width: 18px; height: 18px; }
+.vs-btn.petit { padding: 7px 12px; font-size: .8rem; flex: none; }
+.vs-profil { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding-top: 4px; }
+.vs-av-btn.grand { margin-bottom: 4px; }
+.vs-pseudo { margin: 2px 0 0; font-size: 1.15rem; }
+.vs-stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 340px; }
+.vs-stat { display: flex; flex-direction: column; } .vs-stat b { font: 900 1.2rem system-ui, sans-serif; } .vs-stat span { font-size: .75rem; color: var(--muted, #6b7280); }
+.vs-boutons { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.vs-puce-ami { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; background: rgb(61 139 255 / .14); color: #1f5fff; font: 800 .85rem system-ui, sans-serif; }
+.vs-puce-ami .vs-svg { width: 18px; height: 18px; }
+.vs-bio { margin: 0; max-width: 330px; font-size: .92rem; }
+.vs-ma-flamme { margin: 0; display: inline-flex; align-items: center; gap: 6px; font: 700 .85rem system-ui, sans-serif; padding: 4px 12px; border-radius: 99px; background: rgb(255 120 40 / .13); }
+.vs-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border, rgb(0 0 0 / .1)); }
+.vs-ptab { appearance: none; border: 0; background: none; padding: 10px; color: var(--muted, #8a93a3); cursor: pointer; border-bottom: 2px solid transparent; display: flex; justify-content: center; }
+.vs-ptab .vs-svg { width: 22px; height: 22px; }
+.vs-ptab.on { color: var(--fg, #0b0b0b); border-bottom-color: var(--fg, #0b0b0b); }
+.vs-grille { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0 -14px; }
+.vs-case { appearance: none; border: 0; padding: 0; position: relative; aspect-ratio: 3 / 4; background: #111; overflow: hidden; cursor: pointer; }
+.vs-case img, .vs-case video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.vs-case-ico { position: absolute; top: 6px; right: 6px; color: #fff; width: 16px; height: 16px; filter: drop-shadow(0 1px 2px #000); }
+.vs-case-ico .vs-svg { width: 16px; height: 16px; }
+.vs-case-n { position: absolute; left: 6px; bottom: 5px; color: #fff; display: inline-flex; align-items: center; gap: 3px; font: 800 .75rem system-ui, sans-serif; text-shadow: 0 1px 3px #000; }
+.vs-case-n .vs-svg { width: 13px; height: 13px; }
+.vs-flamme-ico { display: inline-flex; width: 1.05em; height: 1.22em; flex: none; }
+.vs-flamme-ico svg { width: 100%; height: 100%; display: block; }
+.vs-flamme-ico.gros { width: 38px; height: 44px; } .vs-flamme-ico.geant { width: 96px; height: 112px; }
+.vs-flamme { display: inline-flex; align-items: center; gap: 2px; font: 900 .85rem system-ui, sans-serif; }
+.vs-flamme.petit { font-size: .78rem; }
+.vs-flamme.risque .vs-flamme-ico { animation: vsVacille 1.2s ease-in-out infinite; }
+@keyframes vsVacille { 50% { opacity: .45; transform: scale(.88); } }
+.vs-sablier { font-size: .8em; }
+.vs-flammes h3 { display: flex; align-items: center; gap: 6px; margin: 0; }
+.vs-flammes .liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.vs-flamme-ligne { gap: 12px; cursor: default; }
+.vs-flamme-grosse { display: flex; flex-direction: column; align-items: center; width: 44px; flex: none; font-size: 28px; line-height: 1; }
+.vs-flamme-grosse b { font: 900 .9rem system-ui, sans-serif; margin-top: 2px; }
+.vs-flamme-ligne.risque { box-shadow: inset 3px 0 0 #ff9d2e; }
+.vs-record { font-size: .72rem; color: var(--muted, #6b7280); }
+.vs-alerte-flamme { display: flex; flex-direction: row !important; align-items: center; gap: 12px; }
+.vs-alerte-flamme > div { flex: 1; min-width: 0; }
+.vs-alerte-flamme p { margin: 4px 0 0; }
+.vs-celebre { position: absolute; left: 50%; top: 42%; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 28px; border-radius: 28px; background: rgb(0 0 0 / .74); color: #fff; text-align: center; pointer-events: none; opacity: 0; animation: vsCelebre 2.6s ease forwards; }
+.vs-celebre b { font: 900 1.6rem system-ui, sans-serif; }
+@keyframes vsCelebre { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } 20%, 85% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
+.vs-activite { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.vs-activite .item, .vs-page .liste .item { cursor: default; overflow: hidden; }
+.vs-activite .item.nouveau { box-shadow: inset 3px 0 0 #ff2350; }
+.vs-act-ico { position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 1px 4px rgb(0 0 0 / .2); }
+.vs-act-ico .vs-svg { width: 14px; height: 14px; }
+.vs-act-ico.coeur { color: #ff2350; } .vs-act-ico.rep { color: #18b26b; } .vs-act-ico.suivi { color: #3d8bff; }
+.vs-mini { appearance: none; border: 0; padding: 0; width: 44px; height: 58px; border-radius: 8px; overflow: hidden; flex: none; background: #111; cursor: pointer; }
+.vs-mini img, .vs-mini video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; display: block; }
+.lien-nu { appearance: none; border: 0; background: none; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; }
+.vs-cherche { display: flex; gap: 8px; } .vs-cherche .champ { flex: 1; min-width: 0; }
+.vs-resultat:empty { display: none; }
+.vs-choix { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.vs-story-av { position: relative; display: inline-flex; border-radius: 50%; padding: 3px; background: var(--border, #ccd3de); }
+.vs-story-av.neuf { background: conic-gradient(#ff2350, #ff9d2e, #3d8bff, #ff2350); }
+.vs-story-av .vs-av { box-shadow: 0 0 0 3px var(--bg, #fff); }
+.vs-stories { padding: 4px 2px 8px; }
+.vs-stories .story-nom { display: inline-flex; align-items: center; justify-content: center; gap: 2px; }
+.story-lecteur { z-index: 57; }
+.story-entete { align-items: center; }
+.story-media { position: relative; }
+.vs-cadre { position: relative; width: min(100%, 300px); margin: 0 auto; aspect-ratio: 9 / 16; border-radius: 22px; overflow: hidden; background: #0b0b0b; display: flex; align-items: center; justify-content: center; }
+.vs-cadre .fil-choisir { aspect-ratio: auto; height: 100%; width: 100%; max-height: none; border-radius: 22px; background: var(--surface2, #eef3fb); text-align: center; padding: 20px; }
+.vs-cadre-fond { position: absolute; inset: -30px; background: #222 center / cover no-repeat; filter: blur(24px) brightness(.6); }
+.vs-cadre-fond.video { background: linear-gradient(160deg, #1a2a4a, #000); filter: none; inset: 0; }
+.vs-cadre-media { position: absolute; left: 50%; top: 50%; max-width: none; max-height: none; transform: translate(-50%, -50%); pointer-events: none; user-select: none; -webkit-user-select: none; }
+.vs-outils { display: flex; flex-direction: column; gap: 8px; }
+.vs-range { width: 100%; accent-color: #ff2350; }
+.vs-ligne-t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.vs-temps { font: 800 .85rem system-ui, sans-serif; }
+.vs-av-cadre { position: relative; margin: 0 auto; border-radius: 20px; overflow: hidden; background: #111; touch-action: none; cursor: grab; }
+.vs-av-masque { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at center, transparent 0, transparent 128px, rgb(0 0 0 / .55) 130px); }
+.vs-av-apercu { display: flex; justify-content: center; }
+.vs-edit-photo { align-items: center; text-align: center; }
+.vs-attention { color: #b54708; }
+@media (prefers-reduced-motion: reduce) { .vs-eclat { display: none; } .vs-flamme.risque .vs-flamme-ico { animation: none; } }
+</style>
 <script>
 
 // =====================================================================
@@ -10293,7 +10472,7 @@ const svgIcone = cle => {
   return s;
 };
 // zones où les émojis restent (messages écrits par les joueurs, réactions, champs de saisie)
-const ZONES_LIBRES = ".msg-txt, .msg-extrait, .reponse-a, .reaction, .barre-reactions, .reactions, textarea, input, [contenteditable], pre, .texte-lu, .via-demande, #confettis, .fil-zone, .story-lecteur, .reac-choix, .creer-outils, .creer-scene, .stories, .tt-barre, .tt-activite, .tt-profil, .tt-grille";
+const ZONES_LIBRES = ".msg-txt, .msg-extrait, .reponse-a, .reaction, .barre-reactions, .reactions, textarea, input, [contenteditable], pre, .texte-lu, .via-demande, #confettis, .fil-zone, .story-lecteur, .reac-choix, .creer-outils, .creer-scene, .stories, .tt-barre, .tt-activite, .tt-profil, .tt-grille, .vs, .vs-outils, .vs-cadre, .stickers-choix";
 function remplacerEmojis(racine) {
   const w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, { acceptNode: n => {
     RE_EMOJI.lastIndex = 0;
@@ -12638,295 +12817,723 @@ if (Compte.actif) addEventListener("load", () => setTimeout(() => Compte.demarre
 
 
 // =====================================================================
-//  LE FIL : photos et vidéos de foot entre amis
-//  Idées de Snapchat et TikTok, en version sûre pour des jeunes :
-//  • Fil plein écran à faire défiler (vidéos en lecture auto, son au toucher)
-//  • Stories 24 h en haut (ronds), lecteur plein écran avec barres
-//  • Appareil photo : texte + autocollants foot posés sur la photo
-//  • Cœur (double-tap) + réactions emoji ; flammes 🔥 avec chaque ami
-//  • Amis seulement par code ami : pas de chat, pas de commentaires,
-//    pas d'inconnus, pas de localisation. Signaler / masquer / retirer.
+//  LE VESTIAIRE : photos et vidéos de foot entre amis (façon TikTok)
+//  • Plein écran : « Abonnements | Pour toi », on swipe vers le haut
+//  • Double-tap = cœur dessiné qui apparaît là où on tape
+//  • Cœur : toucher = j'aime, appui long = republier
+//  • Photo de profil, abonnements (suivre), comptes club, flammes
+//  • Amis par pseudo EXACT (pas de liste d'inconnus), demande à accepter,
+//    bloquer, pas de messages privés, pas de commentaires, pas de position.
 //  Disponible sur le site, connecté avec Google (Supabase + RLS).
 // =====================================================================
 const Fil = (() => {
   const EMOJIS = ["🔥", "⚽", "👏", "😂", "😮", "💪"];
   const STICKERS = ["⚽", "🔥", "🏆", "💪", "🥅", "👟", "⭐", "🎯", "👑", "🚀"];
-  let onglet = "fil", profilVu = null, activite = [], vueRacine = null;
-  let moi = null, posts = [], stories = [], recents = [], aimes = new Set(), mesReac = {}, urls = {}, amis = { ok: [], recues: [], envoyees: [] };
-  const masques = (() => { try { return new Set(JSON.parse(localStorage.getItem("fil-masques") || "[]")); } catch (e) { return new Set(); } })();
-  const garderMasques = () => { try { localStorage.setItem("fil-masques", JSON.stringify([...masques])); } catch (e) {} };
-  const vues = (() => { try { return new Set(JSON.parse(localStorage.getItem("fil-stories-vues") || "[]")); } catch (e) { return new Set(); } })();
-  const garderVues = () => { try { localStorage.setItem("fil-stories-vues", JSON.stringify([...vues].slice(-300))); } catch (e) {} };
-  const sb = () => Compte.client, uid = () => Compte.utilisateur && Compte.utilisateur.id;
+  const JOUR = 864e5;
+  const lireLS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const ecrireLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const masques = new Set(lireLS("fil-masques", [])), vues = new Set(lireLS("fil-stories-vues", [])), vusPosts = new Set(lireLS("vs-vus", [])), autoSuivi = new Set(lireLS("vs-autosuivi", []));
+  const garderMasques = () => ecrireLS("fil-masques", [...masques]), garderVues = () => ecrireLS("fil-stories-vues", [...vues].slice(-300));
+  const garderVus = () => ecrireLS("vs-vus", [...vusPosts].slice(-600)), garderAuto = () => ecrireLS("vs-autosuivi", [...autoSuivi]);
+  let onglet = lireLS("vs-onglet", "fil"); if (!["fil", "amis", "activite", "profil"].includes(onglet)) onglet = "fil";
+  let flux = lireLS("vs-flux", "pourtoi") === "abonnements" ? "abonnements" : "pourtoi";
+  let profilVu = null, ongletProfil = "posts", vueRacine = null, racine = null, sonOn = false, chargeA = 0;
+  let moi = null, posts = [], stories = [], recents = [], extra = new Map(), reposts = [], suivis = new Set(), abonnesAmis = [], profils = new Map();
+  let aimes = new Set(), mesReposts = new Set(), mesReac = {}, urls = {}, amis = { ok: [], recues: [], envoyees: [], bloques: [] }, activite = [];
+  let lite = { posts: [], likes: [], reacs: [] }, flammes = new Map(), maFlamme = { n: 0, auj: false }, aCelebrer = [];
+  const positions = { pourtoi: 0, abonnements: 0 };
+  const sb = () => Compte.client, monId = () => Compte.utilisateur && Compte.utilisateur.id;
   const LETTRES = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const nouveauCode = () => Array.from({ length: 6 }, () => LETTRES[Math.floor(Math.random() * LETTRES.length)]).join("");
-  const pseudoDe = p => (p && p.profils_publics && p.profils_publics.pseudo) || (p && p.user_id === uid() && moi ? moi.pseudo : "joueur");
+  const SEL_POST = "id, user_id, image, type, story, texte, legende, reglages, created_at, profils_publics!posts_user_id_fkey(pseudo, avatar, type), likes(count), reactions(emoji, user_id), reposts(count)";
   const isoJour = d => isoLocal(new Date(d));
+  const ilYa = n => new Date(Date.now() - n * JOUR).toISOString();
+  const depuis = iso => { const s = (Date.now() - new Date(iso).getTime()) / 1000; return s < 3600 ? `${Math.max(1, Math.round(s / 60))} min` : s < 86400 ? `${Math.round(s / 3600)} h` : `${Math.round(s / 86400)} j`; };
+  const nb = (p, k) => (p && p[k] && p[k][0] && p[k][0].count) || 0;
+  const svg = (inner, vb = "0 0 24 24", cls = "") => { const s = el("span", { class: "vs-svg " + cls, "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="${vb}" fill="currentColor">${inner}</svg>`; return s; };
+  // ---------- profils ----------
+  const profilDe = id => id === monId() && moi ? moi : profils.get(id) || {};
+  const pseudoDe = id => profilDe(id).pseudo || "joueur";
+  const estClub = id => profilDe(id).type === "club";
+  const estAmi = id => amis.ok.some(a => a.id === id);
+  const peutSuivre = id => id && id !== monId() && (estAmi(id) || estClub(id));
+  function noterProfil(id, pp) { if (id && pp) profils.set(id, { ...(profils.get(id) || {}), ...pp, user_id: id }); }
+  const COULEURS_AV = ["#3d8bff", "#ff5a5f", "#18b26b", "#ff9f1c", "#8a5cff", "#00a8b5", "#e84393", "#0b0b0b"];
+  function avatarEl(id, taille = 48, anneau = false) {
+    const p = profilDe(id), nom = p.pseudo || "?";
+    const h = [...nom].reduce((s, c) => s + c.charCodeAt(0), 0);
+    const d = el("span", { class: "vs-av" + (anneau ? " anneau" : ""), style: `--t:${taille}px;--c:${COULEURS_AV[h % COULEURS_AV.length]}`, "aria-hidden": "true" });
+    if (p.avatar && urls[p.avatar]) d.append(el("img", { src: urls[p.avatar], alt: "", draggable: "false" }));
+    else d.append(el("span", { text: nom.slice(0, 1).toUpperCase() }));
+    return d;
+  }
+  const badgeClub = () => { const s = svg('<path d="M12 1.8 3.5 5v6.4c0 5.1 3.6 9.3 8.5 10.8 4.9-1.5 8.5-5.7 8.5-10.8V5Z"/><path d="m8 12 2.7 2.7L16.2 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>', "0 0 24 24", "vs-club"); s.setAttribute("aria-hidden", "false"); s.setAttribute("role", "img"); s.setAttribute("aria-label", "Compte club"); return s; };
+  const nomAvecBadge = (id, cls = "") => el("span", { class: "vs-nom " + cls }, "@" + pseudoDe(id), estClub(id) ? badgeClub() : null);
+  // ---------- flammes (dessinées) ----------
+  const NIV_FLAMME = [[0, "#aeb7c6", "#7d8799", "#e3e8f0"], [1, "#ff5a1f", "#ffb02e", "#ffe27a"], [7, "#e0122c", "#ff6a1f", "#ffd23f"], [30, "#1f5fff", "#3db8ff", "#d8f1ff"], [100, "#7b2cff", "#ff4fd8", "#fff2a8"]];
+  function flammeSVG(n, cls = "") {
+    let k = 0; NIV_FLAMME.forEach((v, i) => { if (n >= v[0]) k = i; });
+    const [, c1, c2, c3] = NIV_FLAMME[k];
+    const s = el("span", { class: "vs-flamme-ico niv" + k + " " + cls, "aria-hidden": "true" });
+    s.innerHTML = `<svg viewBox="0 0 24 28"><defs><linearGradient id="vsF${k}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path d="M12 1.5c.9 3.6 3.4 5.6 5.4 8 2 2.4 3.6 5 3.6 8.4A9 9 0 0 1 3 17.9c0-3 1.3-5.3 3.2-7.2.2 2 1 3.4 2.4 4.2-.4-4.6 1-9.6 3.4-13.4Z" fill="url(#vsF${k})"/><path d="M12.3 13c.6 2 2.2 3 3 4.4.8 1.4.9 2.7.4 4A4.3 4.3 0 0 1 7.6 20c0-1.7.8-2.9 1.8-3.8.2 1 .7 1.6 1.4 2-.2-2 .3-3.7 1.5-5.2Z" fill="${c3}"/></svg>`;
+    return s;
+  }
+  function puceFlamme(id, petit) {
+    const f = flammes.get(id); if (!f || !f.n) return null;
+    return el("span", { class: "vs-flamme" + (f.risque ? " risque" : "") + (petit ? " petit" : ""), title: f.risque ? "Ta flamme s'éteint à minuit" : `Flamme : ${f.n} jour${f.n > 1 ? "s" : ""}` }, flammeSVG(f.n), String(f.n), f.risque ? el("span", { class: "vs-sablier", text: "⏳" }) : null);
+  }
+  // ---------- chargement ----------
   async function monProfil() {
     if (moi) return moi;
-    const { data, error } = await sb().from("profils_publics").select("user_id, pseudo, code_ami, bio").eq("user_id", uid()).maybeSingle();
+    const { data, error } = await sb().from("profils_publics").select("user_id, pseudo, code_ami, bio, avatar, type").eq("user_id", monId()).maybeSingle();
     if (error) throw error;
     return (moi = data);
   }
   async function creerProfil(pseudo) {
     for (let i = 0; i < 5; i++) {
-      const { data, error } = await sb().from("profils_publics").insert({ user_id: uid(), pseudo, code_ami: nouveauCode() }).select().single();
+      const { data, error } = await sb().from("profils_publics").insert({ user_id: monId(), pseudo, code_ami: nouveauCode() }).select().single();
       if (!error) return (moi = data);
-      if (/pseudo|check/i.test(error.message) && !/code_ami/i.test(error.message)) throw error;
+      if (/pseudo_unique|profils_pseudo/i.test(error.message)) throw new Error("Ce pseudo est déjà pris, choisis-en un autre");
       if (!/duplicate|unique/i.test(error.message)) throw error;
     }
-    throw new Error("code");
+    throw new Error("Réessaie");
   }
   async function chargerAmis() {
-    const { data, error } = await sb().from("amis").select("a, b, statut, pa:profils_publics!amis_a_fkey(pseudo), pb:profils_publics!amis_b_fkey(pseudo)");
+    const { data, error } = await sb().from("amis").select("a, b, statut, created_at, pa:profils_publics!amis_a_fkey(pseudo, avatar, type), pb:profils_publics!amis_b_fkey(pseudo, avatar, type)");
     if (error) throw error;
-    const me = uid();
-    amis = { ok: [], recues: [], envoyees: [] };
+    const me = monId();
+    amis = { ok: [], recues: [], envoyees: [], bloques: [] };
     (data || []).forEach(l => {
-      const autre = l.a === me ? { id: l.b, pseudo: l.pb && l.pb.pseudo } : { id: l.a, pseudo: l.pa && l.pa.pseudo };
-      (l.statut === "ok" ? amis.ok : l.b === me ? amis.recues : amis.envoyees).push(autre);
+      const autre = l.a === me ? { id: l.b, ...(l.pb || {}) } : { id: l.a, ...(l.pa || {}) };
+      autre.depuis = l.created_at;
+      noterProfil(autre.id, l.a === me ? l.pb : l.pa);
+      if (l.statut === "ok") amis.ok.push(autre);
+      else if (l.statut === "bloque") (l.b === me ? amis.bloques : amis.envoyees).push(autre);
+      else (l.b === me ? amis.recues : amis.envoyees).push(autre);
     });
   }
+  async function chargerSuivis() {
+    const { data, error } = await sb().from("abonnements").select("suiveur, suivi, created_at");
+    if (error) throw error;
+    const me = monId();
+    suivis = new Set((data || []).filter(r => r.suiveur === me).map(r => r.suivi));
+    abonnesAmis = (data || []).filter(r => r.suivi === me && r.suiveur !== me);
+    const manque = [...suivis].filter(id => !profils.has(id));
+    if (manque.length) { const { data: pp } = await sb().from("profils_publics").select("user_id, pseudo, avatar, type").in("user_id", manque); (pp || []).forEach(p => noterProfil(p.user_id, p)); }
+  }
   async function chargerContenu() {
-    const depuis30 = new Date(Date.now() - 30 * 864e5).toISOString(), depuis24 = Date.now() - 864e5;
-    const { data, error } = await sb().from("posts").select("id, user_id, image, type, story, texte, legende, created_at, profils_publics!posts_user_id_fkey(pseudo), likes(count), reactions(emoji, user_id)").gte("created_at", depuis30).order("created_at", { ascending: false }).limit(120);
+    const { data, error } = await sb().from("posts").select(SEL_POST).gte("created_at", ilYa(30)).order("created_at", { ascending: false }).limit(200);
     if (error) throw error;
     recents = data || [];
+    recents.forEach(p => noterProfil(p.user_id, p.profils_publics));
     const visibles = recents.filter(p => !masques.has(p.id));
-    posts = visibles.filter(p => !p.story).slice(0, 40);
-    stories = visibles.filter(p => p.story && new Date(p.created_at).getTime() > depuis24).reverse();
-    const ids = visibles.map(p => p.id);
-    aimes = new Set(); mesReac = {};
-    visibles.forEach(p => (p.reactions || []).forEach(r => { if (r.user_id === uid()) mesReac[p.id] = r.emoji; }));
-    if (ids.length) {
-      const { data: l } = await sb().from("likes").select("post_id").eq("user_id", uid()).in("post_id", ids);
-      (l || []).forEach(x => aimes.add(x.post_id));
-      const chemins = [...new Set(visibles.map(p => p.image))].filter(c => !urls[c]);
-      for (let i = 0; i < chemins.length; i += 50) {
-        const { data: s } = await sb().storage.from("posts").createSignedUrls(chemins.slice(i, i + 50), 3600);
-        (s || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; });
-      }
-    }
+    posts = visibles.filter(p => !p.story);
+    stories = visibles.filter(p => p.story && new Date(p.created_at).getTime() > Date.now() - JOUR).reverse();
+    mesReac = {};
+    recents.forEach(p => (p.reactions || []).forEach(r => { if (r.user_id === monId()) mesReac[p.id] = r.emoji; }));
   }
-  async function chargerActivite() {
-    const mesIds = recents.filter(p => p.user_id === uid()).map(p => p.id);
-    activite = [];
-    if (mesIds.length) {
-      const [l, rc] = await Promise.all([
-        sb().from("likes").select("post_id, user_id, created_at, profils_publics(pseudo)").in("post_id", mesIds).neq("user_id", uid()).order("created_at", { ascending: false }).limit(60),
-        sb().from("reactions").select("post_id, user_id, emoji, created_at, profils_publics(pseudo)").in("post_id", mesIds).neq("user_id", uid()).order("created_at", { ascending: false }).limit(60)]);
-      if (l.error) throw l.error;
-      if (rc.error) throw rc.error;
-      (l.data || []).forEach(x => activite.push({ t: x.created_at, qui: x.profils_publics && x.profils_publics.pseudo, quoi: "a aimé ton post", ico: "coeur", post: x.post_id, id: x.user_id }));
-      (rc.data || []).forEach(x => activite.push({ t: x.created_at, qui: x.profils_publics && x.profils_publics.pseudo, quoi: `a réagi ${x.emoji} à ton post`, ico: x.emoji, post: x.post_id, id: x.user_id }));
+  async function chargerInteractions() {
+    const d120 = ilYa(120), me = monId();
+    const [pl, lk, rc, rp] = await Promise.all([
+      sb().from("posts").select("id, user_id, created_at").gte("created_at", d120).order("created_at", { ascending: false }).limit(3000),
+      sb().from("likes").select("post_id, user_id, created_at, profils_publics(pseudo, avatar, type)").gte("created_at", d120).order("created_at", { ascending: false }).limit(3000),
+      sb().from("reactions").select("post_id, user_id, emoji, created_at, profils_publics(pseudo, avatar, type)").gte("created_at", d120).order("created_at", { ascending: false }).limit(3000),
+      sb().from("reposts").select("user_id, post_id, created_at, profils_publics(pseudo, avatar, type)").gte("created_at", d120).order("created_at", { ascending: false }).limit(1000)]);
+    for (const r of [pl, lk, rc, rp]) if (r.error) throw r.error;
+    lite = { posts: pl.data || [], likes: lk.data || [], reacs: rc.data || [] };
+    reposts = rp.data || [];
+    [...lite.likes, ...lite.reacs, ...reposts].forEach(x => noterProfil(x.user_id, x.profils_publics));
+    const proprio = new Map(lite.posts.map(p => [p.id, p.user_id]));
+    recents.forEach(p => proprio.set(p.id, p.user_id));
+    aimes = new Set(lite.likes.filter(l => l.user_id === me).map(l => l.post_id));
+    mesReposts = new Set(reposts.filter(r => r.user_id === me).map(r => r.post_id));
+    const connus = new Set(recents.map(p => p.id));
+    const manquants = [...new Set(reposts.map(r => r.post_id))].filter(id => !connus.has(id) && !extra.has(id)).slice(0, 60);
+    if (manquants.length) {
+      const { data } = await sb().from("posts").select(SEL_POST).in("id", manquants);
+      (data || []).forEach(p => { extra.set(p.id, p); proprio.set(p.id, p.user_id); noterProfil(p.user_id, p.profils_publics); (p.reactions || []).forEach(r => { if (r.user_id === me) mesReac[p.id] = r.emoji; }); });
     }
+    activite = [];
+    const d30 = Date.now() - 30 * JOUR;
+    const surMoi = x => proprio.get(x.post_id) === me && x.user_id !== me && new Date(x.created_at).getTime() > d30;
+    lite.likes.filter(surMoi).forEach(x => activite.push({ t: x.created_at, id: x.user_id, quoi: "a aimé ton post", ico: "coeur", post: x.post_id }));
+    lite.reacs.filter(surMoi).forEach(x => activite.push({ t: x.created_at, id: x.user_id, quoi: `a réagi ${x.emoji} à ton post`, ico: x.emoji, post: x.post_id }));
+    reposts.filter(surMoi).forEach(x => activite.push({ t: x.created_at, id: x.user_id, quoi: "a republié ton post", ico: "repost", post: x.post_id }));
+    abonnesAmis.filter(x => new Date(x.created_at).getTime() > d30).forEach(x => activite.push({ t: x.created_at, id: x.suiveur, quoi: "a commencé à te suivre", ico: "suivi" }));
+    calculerFlammes(proprio);
     activite.sort((a, b) => new Date(b.t) - new Date(a.t));
   }
-  const vuJusqua = () => { try { return +localStorage.getItem("fil-activite-vue") || 0; } catch (e) { return 0; } };
-  const nonLus = () => activite.filter(a => new Date(a.t).getTime() > vuJusqua()).length + amis.recues.length;
-  // Flammes : nombre de jours d'affilée où toi ET ton ami avez publié (post ou story)
-  function flamme(amiId) {
-    const jours = id => new Set(recents.filter(p => p.user_id === id).map(p => isoJour(p.created_at)));
-    const a = jours(uid()), b = jours(amiId);
-    let n = 0, d = aujourdHui();
-    if (!(a.has(d) && b.has(d))) d = ajouterJours(d, -1);
-    while (a.has(d) && b.has(d) && n < 30) { n++; d = ajouterJours(d, -1); }
-    return n;
+  // Flamme avec un ami : nombre de jours d'affilée où vous avez été actifs TOUS LES DEUX
+  // (poster un post ou une story, ou aimer / réagir / republier un post de l'autre)
+  function calculerFlammes(proprio) {
+    const me = monId(), aujd = aujourdHui();
+    const jours = new Map(), ajoute = (k, iso) => { if (!jours.has(k)) jours.set(k, new Set()); jours.get(k).add(isoJour(iso)); };
+    lite.posts.forEach(p => ajoute("p:" + p.user_id, p.created_at));
+    [...lite.likes, ...lite.reacs, ...reposts].forEach(x => { const o = proprio.get(x.post_id); if (o && o !== x.user_id) ajoute(x.user_id + ">" + o, x.created_at); });
+    const serie = test => { let n = 0, d = aujd; const auj = test(d); if (!auj) d = ajouterJours(d, -1); while (test(d) && n < 999) { n++; d = ajouterJours(d, -1); } return { n, auj }; };
+    const rec = lireLS("vs-records", {}), avant = lireLS("vs-flammes", {}), jourAvant = lireLS("vs-flammes-jour", "");
+    flammes = new Map(); aCelebrer = [];
+    amis.ok.forEach(a => {
+      const moiJ = new Set([...(jours.get("p:" + me) || []), ...(jours.get(me + ">" + a.id) || [])]);
+      const luiJ = new Set([...(jours.get("p:" + a.id) || []), ...(jours.get(a.id + ">" + me) || [])]);
+      const s = serie(d => moiJ.has(d) && luiJ.has(d));
+      rec[a.id] = Math.max(rec[a.id] || 0, s.n);
+      const f = { n: s.n, auj: s.auj, moiAuj: moiJ.has(aujd), luiAuj: luiJ.has(aujd), risque: s.n > 0 && !s.auj, record: rec[a.id] };
+      flammes.set(a.id, f);
+      if (f.auj && f.n >= 2 && f.n > (avant[a.id] || 0) && jourAvant) aCelebrer.push(a.id);
+      avant[a.id] = f.n;
+    });
+    const mes = jours.get("p:" + me) || new Set();
+    maFlamme = serie(d => mes.has(d));
+    ecrireLS("vs-records", rec); ecrireLS("vs-flammes", avant); ecrireLS("vs-flammes-jour", aujd);
   }
-  const depuis = iso => { const s = (Date.now() - new Date(iso).getTime()) / 1000; return s < 3600 ? `${Math.max(1, Math.round(s / 60))} min` : s < 86400 ? `${Math.round(s / 3600)} h` : `${Math.round(s / 86400)} j`; };
-  // ---------- écran ----------
-  let observateur = null;
-  async function rendre(v) {
-    vueRacine = v;
-    v.textContent = "";
-    if (observateur) { observateur.disconnect(); observateur = null; }
-    if (!Compte.actif) { v.append(el("header", { class: "top fil-tete" }, el("h1", { text: "Le vestiaire" })), carte(null, el("p", { text: "Le vestiaire marche sur ton site Ma carrière, connecté avec ton compte Google : c'est là que tes amis voient tes posts, tes vidéos et ton compte." }), el("p", { class: "aide", text: "Ouvre ton site, puis Profil › Réglages › Mon compte." }))); return; }
-    if (!Compte.connecte) { v.append(el("header", { class: "top fil-tete" }, el("h1", { text: "Le vestiaire" })), carte(null, el("p", { text: "Connecte-toi avec Google pour avoir ton compte, voir les posts de tes amis et publier les tiens." }), bouton("Se connecter", () => ouvrirSection("reglages"), "mini"))); return; }
-    const zone = el("div", { class: "fil-zone" }, el("p", { class: "aide centre", text: "Chargement…" }));
-    v.append(zone);
-    try {
-      if (!(await monProfil())) { zone.textContent = ""; zone.append(el("header", { class: "top fil-tete" }, el("h1", { text: "Ton compte" })), cartePseudo()); return; }
-      await Promise.all([chargerContenu(), chargerAmis()]);
-      await chargerActivite();
-    } catch (e) {
-      zone.textContent = "";
-      zone.append(carte(null, el("p", { text: "Le vestiaire n'est pas encore prêt." }),
-        el("p", { class: "aide", text: /column|reactions|bio|created_at|type|story/i.test(e.message || "") ? "Il manque la dernière mise à jour du fil dans Supabase : lance le nouveau texte SQL dans le SQL Editor." : /schema cache|does not exist|relation/i.test(e.message || "") ? "Supabase ne trouve pas encore les tables (lance « notify pgrst, 'reload schema'; » dans le SQL Editor, puis réessaie)." : "Un problème est survenu." }),
-        el("p", { class: "aide fil-erreur", text: "Détail : " + (e.message || e) + (e.hint ? " · " + e.hint : "") }), bouton("Réessayer", () => rendre(v), "mini gris")));
-      return;
+  async function signer() {
+    const chemins = new Set();
+    [...recents, ...extra.values()].forEach(p => { chemins.add(p.image); if (p.reglages && p.reglages.couv) chemins.add(p.reglages.couv); });
+    profils.forEach(p => { if (p.avatar) chemins.add(p.avatar); });
+    if (moi && moi.avatar) chemins.add(moi.avatar);
+    await signerChemins([...chemins]);
+  }
+  async function signerChemins(liste) {
+    const a = liste.filter(c => c && !urls[c]);
+    for (let i = 0; i < a.length; i += 50) {
+      const { data } = await sb().storage.from("posts").createSignedUrls(a.slice(i, i + 50), 3600);
+      (data || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; });
     }
-    zone.textContent = "";
-    zone.append(el("header", { class: "top fil-tete" }, el("h1", { text: { fil: "Le vestiaire", amis: "Mes amis", activite: "Activité", profil: "Mon compte" }[onglet] || "Le vestiaire" })));
-    const nl = nonLus();
-    suivreBarre();
-    const tab = (k, nom, ico) => el("button", { class: "tt-onglet" + (onglet === k ? " on" : ""), type: "button", "aria-pressed": String(onglet === k), onclick: () => { onglet = k; if (k === "profil") profilVu = null; rendre(v); } },
-      icoTT(ico), el("span", { text: nom }), k === "activite" && nl && onglet !== "activite" ? el("span", { class: "tt-badge", text: String(nl) }) : null);
-    zone.append(el("nav", { class: "tt-barre", "aria-label": "Le vestiaire" }, tab("fil", "Pour toi", "fil"), tab("amis", "Amis", "amis"),
-      el("button", { class: "tt-plus", type: "button", "aria-label": "Créer un post ou une story", onclick: () => creer() }, icoTT("plus")),
-      tab("activite", "Activité", "activite"), tab("profil", "Profil", "profil")));
-    const contenu = el("div", { class: "tt-contenu" });
-    zone.append(contenu);
-    if (onglet === "fil") vueFil(contenu);
-    else if (onglet === "amis") remplirAmis(contenu, () => rendre(v));
-    else if (onglet === "activite") vueActivite(contenu);
-    else vueProfil(contenu, profilVu || uid());
   }
-  // icônes dessinées pour la barre du fil (style Ma carrière : pleines, arrondies)
-  const TT_ICO = {
-    fil: '<path d="M5 4.5A2.5 2.5 0 0 1 7.5 2h9A2.5 2.5 0 0 1 19 4.5v15a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19.5Z" opacity=".25"/><path d="M10 8.3v7.4a.8.8 0 0 0 1.2.7l5.6-3.7a.8.8 0 0 0 0-1.4l-5.6-3.7a.8.8 0 0 0-1.2.7Z"/>',
+  // tes amis sont suivis automatiquement une fois (tu peux ne plus les suivre ensuite)
+  async function autoSuivreAmis() {
+    for (const a of amis.ok) {
+      if (suivis.has(a.id) || autoSuivi.has(a.id)) continue;
+      autoSuivi.add(a.id); garderAuto();
+      const { error } = await sb().from("abonnements").insert({ suiveur: monId(), suivi: a.id });
+      if (!error) suivis.add(a.id);
+    }
+  }
+  async function toutCharger() {
+    await Promise.all([chargerContenu(), chargerAmis()]);
+    await chargerSuivis();
+    await chargerInteractions();
+    await autoSuivreAmis();
+    await signer();
+    chargeA = Date.now();
+  }
+  const vuJusqua = () => +lireLS("fil-activite-vue", 0) || 0;
+  const flammesEnDanger = () => [...flammes.entries()].filter(([, f]) => f.risque);
+  const nonLus = () => activite.filter(a => new Date(a.t).getTime() > vuJusqua()).length + amis.recues.length + (flammesEnDanger().length ? 1 : 0);
+  // ---------- icônes dessinées ----------
+  const ICO = {
+    maison: '<path d="M12 3.2 2.6 11a1 1 0 0 0 1.3 1.5l.9-.8V20a1.5 1.5 0 0 0 1.5 1.5H9.5V15h5v6.5h3.2A1.5 1.5 0 0 0 19.2 20v-8.3l.9.8A1 1 0 0 0 21.4 11Z"/>',
     amis: '<circle cx="9" cy="8" r="3.6"/><path d="M2.5 19.2C2.5 15.8 5.4 13.5 9 13.5s6.5 2.3 6.5 5.7c0 .7-.5 1.3-1.2 1.3H3.7c-.7 0-1.2-.6-1.2-1.3Z"/><circle cx="17" cy="9" r="2.8" opacity=".55"/><path d="M16.5 13.6c3 .1 5 2 5 4.6 0 .6-.4 1.1-1 1.1h-3.4c.1-2.3-.2-4-.6-5.7Z" opacity=".55"/>',
     activite: '<path d="M12 2.5a6.3 6.3 0 0 0-6.3 6.3v3.5L4 15.4c-.5.9.1 2 1.1 2h13.8c1 0 1.6-1.1 1.1-2l-1.7-3.1V8.8A6.3 6.3 0 0 0 12 2.5Z"/><path d="M9.2 19h5.6a2.8 2.8 0 0 1-5.6 0Z"/>',
     profil: '<circle cx="12" cy="7.8" r="4.3"/><path d="M3.8 19.6c0-4 3.7-6.8 8.2-6.8s8.2 2.8 8.2 6.8c0 .8-.6 1.4-1.4 1.4H5.2c-.8 0-1.4-.6-1.4-1.4Z"/>',
     plus: '<rect x="10.4" y="4" width="3.2" height="16" rx="1.6"/><rect x="4" y="10.4" width="16" height="3.2" rx="1.6"/>',
-    coeur: '<path d="M12 20.6 4.6 13.4A5 5 0 0 1 12 6.6a5 5 0 0 1 7.4 6.8Z"/>' };
-  function icoTT(k) { const s = el("span", { class: "tt-ico", "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">${TT_ICO[k]}</svg>`; return s; }
-  // la barre du vestiaire reste collée juste SOUS la barre bleue de l'appli, où qu'elle soit
-  let suiviPose = false;
-  function placerBarre() {
-    const nav = document.querySelector(".onglets");
-    let haut = 8;
-    if (nav && getComputedStyle(nav).display !== "none") { const r = nav.getBoundingClientRect(); if (r.bottom > 0) haut = Math.max(haut, r.bottom + 8); }
-    document.documentElement.style.setProperty("--tt-top", Math.round(haut) + "px");
+    coeur: '<path d="M12 21.2 4.4 13.8a5.2 5.2 0 0 1 7.6-7.1 5.2 5.2 0 0 1 7.6 7.1Z"/>',
+    repost: '<path d="M6.5 7.5h9.8l-2.1-2.1a1.2 1.2 0 0 1 1.7-1.7l4.2 4.2a1.2 1.2 0 0 1 0 1.7l-4.2 4.2a1.2 1.2 0 0 1-1.7-1.7l2.1-2.1H6.5A1.5 1.5 0 0 0 5 11.5V13a1.2 1.2 0 0 1-2.4 0v-1.5a4 4 0 0 1 3.9-4Z"/><path d="M17.5 16.5H7.7l2.1 2.1a1.2 1.2 0 0 1-1.7 1.7l-4.2-4.2a1.2 1.2 0 0 1 0-1.7l4.2-4.2a1.2 1.2 0 0 1 1.7 1.7l-2.1 2.1h9.8a1.5 1.5 0 0 0 1.5-1.5V11a1.2 1.2 0 0 1 2.4 0v1.5a4 4 0 0 1-3.9 4Z"/>',
+    sourire: '<circle cx="12" cy="12" r="9.5" opacity=".95"/><circle cx="8.8" cy="10" r="1.3" fill="#111"/><circle cx="15.2" cy="10" r="1.3" fill="#111"/><path d="M7.8 13.8a4.8 4.8 0 0 0 8.4 0" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>',
+    points: '<circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/>',
+    retour: '<path d="M14.8 4.6a1.4 1.4 0 0 1 0 2L9.4 12l5.4 5.4a1.4 1.4 0 1 1-2 2l-6.4-6.4a1.4 1.4 0 0 1 0-2l6.4-6.4a1.4 1.4 0 0 1 2 0Z"/>',
+    sonOff: '<path d="M4 9h3.5L12 5v14l-4.5-4H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Z"/><path d="m15.5 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    sonOn: '<path d="M4 9h3.5L12 5v14l-4.5-4H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    lecture: '<path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.4-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5Z"/>',
+    grille: '<rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/>',
+    horloge: '<path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm1.2 4.8v4.2l3 2.2a1.2 1.2 0 1 1-1.4 2l-3.5-2.6a1.2 1.2 0 0 1-.5-1V7.3a1.2 1.2 0 0 1 2.4 0Z"/>',
+    suivi: '<circle cx="10" cy="8" r="4"/><path d="M2.5 19.5c0-3.7 3.4-6.3 7.5-6.3s7.5 2.6 7.5 6.3c0 .6-.5 1-1 1h-13c-.5 0-1-.4-1-1Z"/><rect x="17.6" y="5" width="2.4" height="9" rx="1.2"/><rect x="14.3" y="8.3" width="9" height="2.4" rx="1.2"/>',
+    ok: '<path d="M9.5 16.2 5.3 12a1.3 1.3 0 0 0-1.8 1.8l5.1 5.1a1.3 1.3 0 0 0 1.8 0L20.5 8.8A1.3 1.3 0 0 0 18.7 7Z"/>' };
+  const ico = (k, cls) => svg(ICO[k], "0 0 24 24", cls);
+  // le cœur du double-tap, dessiné pour Ma carrière (avec un ballon dedans)
+  const COEUR_DESSIN = `<svg viewBox="0 0 120 112" aria-hidden="true"><defs><linearGradient id="vsCg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6f9c"/><stop offset=".55" stop-color="#ff2350"/><stop offset="1" stop-color="#ff8a2c"/></linearGradient><radialGradient id="vsCb" cx=".3" cy=".25" r=".3"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><path d="M60 105C27 81 6 63 6 37 6 18 20 6 36.5 6 47.5 6 55.5 12 60 21c4.5-9 12.5-15 23.5-15C100 6 114 18 114 37c0 26-21 44-54 68Z" fill="url(#vsCg)" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><ellipse cx="36" cy="30" rx="20" ry="14" fill="url(#vsCb)"/><g transform="translate(60 52)" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity=".92"><circle r="17"/><path d="M0-7.5 7.1-2.3 4.4 6.1h-8.8l-2.7-8.4Z" fill="#fff"/><path d="M0-7.5V-17M7.1-2.3l9-2.9M4.4 6.1l5.6 7.6M-4.4 6.1l-5.6 7.6M-7.1-2.3l-9-2.9"/></g></svg>`;
+  // ---------- écran ----------
+  function quitter() { pauserTout(); allerVue("accueil"); }
+  function pauserTout() { document.querySelectorAll(".vs video").forEach(v => { try { v.pause(); } catch (e) {} }); }
+  let gardien = null;
+  function verrouiller(v) {
+    document.body.classList.add("vs-ouvert");
+    if (gardien) return;
+    gardien = new MutationObserver(() => { if (v.hidden) { document.body.classList.remove("vs-ouvert"); pauserTout(); } else document.body.classList.add("vs-ouvert"); });
+    gardien.observe(v, { attributes: true, attributeFilter: ["hidden"] });
   }
-  function suivreBarre() {
-    placerBarre(); requestAnimationFrame(placerBarre); setTimeout(placerBarre, 400);
-    if (suiviPose) return; suiviPose = true;
-    let att = false;
-    const maj = () => { if (att) return; att = true; requestAnimationFrame(() => { att = false; placerBarre(); }); };
-    addEventListener("scroll", maj, { passive: true }); addEventListener("resize", maj);
-    const nav = document.querySelector(".onglets"); if (nav && window.ResizeObserver) new ResizeObserver(maj).observe(nav);
-    setInterval(() => { if (vueCourante === "fil") placerBarre(); }, 700);
+  function nouvellePage(titre, retourFn) {
+    const page = el("div", { class: "vs-page" });
+    page.append(el("header", { class: "vs-page-tete" },
+      el("button", { class: "vs-rond clair", type: "button", "aria-label": retourFn ? "Retour" : "Quitter le vestiaire", onclick: retourFn || quitter }, ico("retour")),
+      el("h1", { text: titre }), el("span", { class: "vs-rond-vide" })));
+    return page;
   }
-  function vueFil(zone) {
-    zone.append(barreStories());
-    if (amis.recues.length) zone.append(el("button", { class: "fil-demandes", type: "button", onclick: () => { onglet = "amis"; rendre(vueRacine); } }, `${amis.recues.length} demande${amis.recues.length > 1 ? "s" : ""} d'ami à accepter ›`));
-    if (!posts.length) {
-      zone.append(carte(null, el("h3", { text: amis.ok.length ? "Pas encore de post" : "Ajoute tes amis" }),
-        el("p", { class: "aide", text: amis.ok.length ? "Publie ton premier post : ton but en vidéo, ta carte joueur, ton terrain…" : `Ton code ami : ${moi.code_ami}. Montre-le à tes amis quand vous êtes ensemble, ou entre le leur dans « Amis ».` }),
-        el("div", { class: "rangee" }, bouton("Ajouter un ami", () => { onglet = "amis"; rendre(vueRacine); }, "mini"), bouton("＋ Créer", () => creer(), "mini gris"))));
+  async function rendre(v) {
+    vueRacine = v;
+    v.textContent = "";
+    verrouiller(v);
+    racine = el("div", { class: "vs" + (onglet === "fil" ? " sombre" : "") });
+    const main = el("div", { class: "vs-main" });
+    racine.append(main);
+    v.append(racine);
+    const messagePage = (titre, ...contenu) => { const pg = nouvellePage(titre); pg.append(...contenu); main.append(pg); };
+    if (!Compte.actif) { messagePage("Le vestiaire", carte(null, el("p", { text: "Le vestiaire marche sur ton site Ma carrière, connecté avec ton compte Google : c'est là que tes amis voient tes posts, tes vidéos et ton compte." }), el("p", { class: "aide", text: "Ouvre ton site, puis Profil › Réglages › Mon compte." }))); racine.classList.remove("sombre"); return; }
+    if (!Compte.connecte) { messagePage("Le vestiaire", carte(null, el("p", { text: "Connecte-toi avec Google pour avoir ton compte, voir les posts de tes amis et publier les tiens." }), bouton("Se connecter", () => ouvrirSection("reglages"), "mini"))); racine.classList.remove("sombre"); return; }
+    main.append(el("div", { class: "vs-chargement" }, el("span", { class: "vs-roue" }), el("p", { text: "Chargement du vestiaire…" })));
+    try {
+      if (!(await monProfil())) { main.textContent = ""; racine.classList.remove("sombre"); messagePage("Ton compte", cartePseudo()); return; }
+      await toutCharger();
+    } catch (e) {
+      main.textContent = ""; racine.classList.remove("sombre");
+      const m = e.message || String(e);
+      messagePage("Le vestiaire", carte(null, el("p", { text: "Le vestiaire n'est pas encore prêt." }),
+        el("p", { class: "aide", text: /abonnements|reposts|reglages|avatar|type|bio|created_at|column|relationship/i.test(m) ? "Il manque la dernière mise à jour dans Supabase : lance le nouveau texte SQL dans le SQL Editor." : /schema cache|does not exist|relation/i.test(m) ? "Supabase ne trouve pas encore les tables (lance « notify pgrst, 'reload schema'; » dans le SQL Editor, puis réessaie)." : "Un problème est survenu." }),
+        el("p", { class: "aide fil-erreur", text: "Détail : " + m + (e.hint ? " · " + e.hint : "") }), bouton("Réessayer", () => rendre(v), "mini gris")));
       return;
     }
-    zone.append(fluxVertical(posts));
+    dessiner();
+    if (aCelebrer.length) setTimeout(() => celebrerFlamme(aCelebrer[0]), 700);
   }
-  function fluxVertical(liste, plein) {
-    const flux = el("div", { class: "fil-flux" + (plein ? " plein" : ""), tabindex: "0", "aria-label": "Posts, fais défiler vers le haut" });
-    liste.forEach(p => flux.append(cartePost(p)));
-    flux.addEventListener("keydown", e => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); flux.scrollBy({ top: (e.key === "ArrowDown" ? 1 : -1) * flux.clientHeight, behavior: "smooth" }); } });
-    const obs = new IntersectionObserver(es => es.forEach(en => { const vid = en.target; if (en.isIntersecting && en.intersectionRatio > .6) vid.play().catch(() => {}); else vid.pause(); }), { root: flux, threshold: [0, .6, 1] });
-    requestAnimationFrame(() => flux.querySelectorAll("video").forEach(vd => obs.observe(vd)));
-    if (!plein) observateur = obs;
-    return flux;
+  function dessiner() {
+    if (!racine) return;
+    pauserTout();
+    racine.textContent = "";
+    racine.className = "vs" + (onglet === "fil" ? " sombre" : "");
+    const main = el("div", { class: "vs-main" });
+    racine.append(main, barreBas());
+    if (onglet === "fil") vueFeed(main);
+    else if (onglet === "amis") vueAmis(main);
+    else if (onglet === "activite") vueActivite(main);
+    else vueProfil(main, profilVu || monId());
   }
-  // regarder les posts d'un compte en plein écran, en commençant par celui touché
+  function aller(k, id) { onglet = k; ecrireLS("vs-onglet", k); profilVu = k === "profil" ? (id && id !== monId() ? id : null) : null; if (k === "profil") ongletProfil = "posts"; dessiner(); }
+  function barreBas() {
+    const nl = nonLus();
+    const tab = (k, nom, ic) => el("button", { class: "vs-tab" + (onglet === k ? " on" : ""), type: "button", "aria-current": onglet === k ? "page" : null, onclick: () => aller(k) },
+      ico(ic), el("span", { text: nom }), k === "activite" && nl && onglet !== "activite" ? el("span", { class: "vs-badge", text: String(Math.min(nl, 99)) }) : null);
+    return el("nav", { class: "vs-barre", "aria-label": "Le vestiaire" }, tab("fil", "Pour toi", "maison"), tab("amis", "Amis", "amis"),
+      el("button", { class: "vs-creer", type: "button", "aria-label": "Créer un post ou une story", onclick: () => creer() }, el("span", { class: "vs-creer-in" }, ico("plus"))),
+      tab("activite", "Activité", "activite"), tab("profil", "Profil", "profil"));
+  }
+  // ---------- le fil plein écran ----------
+  function tousLesPosts() { const m = new Map(); [...recents, ...extra.values()].forEach(p => { if (!p.story && !masques.has(p.id)) m.set(p.id, p); }); return m; }
+  function entreesFeed(mode) {
+    const parId = tousLesPosts(), me = monId(), sortie = [], vus = new Set();
+    if (mode === "abonnements") {
+      const liste = [];
+      parId.forEach(p => { if (suivis.has(p.user_id)) liste.push({ p, t: p.created_at }); });
+      reposts.forEach(r => { if (suivis.has(r.user_id) && parId.has(r.post_id) && parId.get(r.post_id).user_id !== r.user_id) liste.push({ p: parId.get(r.post_id), par: r.user_id, t: r.created_at }); });
+      liste.sort((a, b) => new Date(b.t) - new Date(a.t)).forEach(it => { if (!vus.has(it.p.id)) { vus.add(it.p.id); sortie.push(it); } });
+      return sortie;
+    }
+    // Pour toi : un mélange classé (nouveau, aimé, pas encore vu, tes flammes…)
+    const score = (p, t) => {
+      const ageH = (Date.now() - new Date(t).getTime()) / 36e5;
+      const f = flammes.get(p.user_id);
+      return Math.log1p(nb(p, "likes")) * 2 + (p.reactions || []).length * .8 + Math.log1p(nb(p, "reposts")) * 1.5 + 6 * Math.exp(-ageH / 36)
+        + (vusPosts.has(p.id) ? -9 : 0) + (suivis.has(p.user_id) ? 1 : 0) + (f && f.n ? Math.min(2, f.n / 5) : 0) + (p.user_id === me ? -4 : 0) + Math.random() * 1.6;
+    };
+    const cands = [];
+    parId.forEach(p => cands.push({ p, s: score(p, p.created_at) }));
+    reposts.forEach(r => { if (r.user_id !== me && parId.has(r.post_id) && parId.get(r.post_id).user_id !== r.user_id) cands.push({ p: parId.get(r.post_id), par: r.user_id, s: score(parId.get(r.post_id), r.created_at) - .5 }); });
+    cands.sort((a, b) => b.s - a.s).forEach(it => { if (!vus.has(it.p.id)) { vus.add(it.p.id); sortie.push(it); } });
+    return sortie;
+  }
+  function vueFeed(main) {
+    const items = entreesFeed(flux);
+    const haut = el("div", { class: "vs-haut" },
+      el("button", { class: "vs-rond", type: "button", "aria-label": "Quitter le vestiaire", onclick: quitter }, ico("retour")),
+      el("div", { class: "vs-onglets-flux", role: "tablist" }, [["abonnements", "Abonnements"], ["pourtoi", "Pour toi"]].map(([k, l]) =>
+        el("button", { class: "vs-of" + (flux === k ? " on" : ""), type: "button", role: "tab", "aria-selected": String(flux === k), onclick: () => { if (flux === k) { positions[k] = 0; } flux = k; ecrireLS("vs-flux", k); dessiner(); } }, l))),
+      el("button", { class: "vs-rond vs-son-global", type: "button", "aria-label": sonOn ? "Couper le son" : "Activer le son", onclick: e => basculerSon(e.currentTarget) }, ico(sonOn ? "sonOn" : "sonOff")));
+    if (!items.length) {
+      main.append(el("div", { class: "vs-flux" }, el("div", { class: "vs-post vs-vide" },
+        el("div", { class: "vs-vide-in" }, flux === "abonnements"
+          ? [el("h2", { text: "Personne à suivre pour l'instant" }), el("p", { text: "Suis tes amis (le + sur leur photo) ou le compte de ton club pour voir leurs posts ici." }), bouton("Trouver mes amis", () => aller("amis"), "vs-btn blanc")]
+          : [el("h2", { text: amis.ok.length ? "Pas encore de post" : "Ajoute tes amis" }), el("p", { text: amis.ok.length ? "Publie le premier : ton but en vidéo, ta carte joueur, ton terrain…" : "Ajoute tes amis avec leur pseudo pour voir leurs photos et vidéos." }),
+             el("div", { class: "rangee" }, bouton("Ajouter un ami", () => aller("amis"), "vs-btn blanc"), bouton("＋ Créer", () => creer(), "vs-btn"))]))), haut);
+      return;
+    }
+    const f = construireFlux(items, { cle: flux });
+    main.append(f, haut);
+  }
+  function basculerSon(btn) {
+    sonOn = !sonOn;
+    document.querySelectorAll(".vs-son-global").forEach(b => { b.textContent = ""; b.append(ico(sonOn ? "sonOn" : "sonOff")); b.setAttribute("aria-label", sonOn ? "Couper le son" : "Activer le son"); });
+    const actif = document.querySelector(".vs-post.actif video");
+    if (actif) { actif.muted = !sonOn; actif.play().catch(() => {}); }
+    toast(sonOn ? "Son activé" : "Son coupé", 1200);
+  }
+  function construireFlux(items, opts = {}) {
+    const f = el("div", { class: "vs-flux", tabindex: "0", "aria-label": "Posts : fais glisser vers le haut pour le suivant" });
+    items.forEach(it => f.append(cartePost(it)));
+    f.addEventListener("keydown", e => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); f.scrollBy({ top: (e.key === "ArrowDown" ? 1 : -1) * f.clientHeight, behavior: "smooth" }); } });
+    let minuteurVu = 0;
+    const activer = art => {
+      f.querySelectorAll(".vs-post.actif").forEach(a => { if (a !== art) { a.classList.remove("actif"); const v = a.querySelector("video"); if (v) v.pause(); } });
+      art.classList.add("actif");
+      const v = art.querySelector("video.vs-media");
+      if (v && !art.classList.contains("en-pause")) { v.muted = !sonOn; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }
+      clearTimeout(minuteurVu);
+      minuteurVu = setTimeout(() => { if (art.dataset.id && !vusPosts.has(art.dataset.id)) { vusPosts.add(art.dataset.id); garderVus(); } }, 1200);
+      if (opts.cle) positions[opts.cle] = [...f.children].indexOf(art);
+    };
+    const obsActif = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting && en.intersectionRatio > .6) activer(en.target); }), { root: f, threshold: [.6] });
+    const obsCharge = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) chargerMedia(en.target); }), { root: f, rootMargin: "150% 0px" });
+    requestAnimationFrame(() => {
+      [...f.children].forEach(a => { obsActif.observe(a); obsCharge.observe(a); });
+      if (opts.cle && positions[opts.cle]) f.scrollTop = f.clientHeight * Math.min(positions[opts.cle], f.children.length - 1);
+      if (opts.depart) f.scrollTop = f.clientHeight * opts.depart;
+    });
+    if (window.ResizeObserver) new ResizeObserver(() => f.querySelectorAll(".vs-post").forEach(recadrerPost)).observe(f);
+    return f;
+  }
+  // place une photo ou une vidéo dans son cadre (zoom + décalage gardés en fractions du cadre)
+  function cadrer(m, W, H, w, h, r) {
+    if (!w || !h || !W || !H) return;
+    const base = r && r.mode === "fill" ? Math.max(W / w, H / h) : Math.min(W / w, H / h);
+    const s = base * ((r && r.z) || 1);
+    m.style.width = w * s + "px"; m.style.height = h * s + "px";
+    m.style.transform = `translate(-50%, -50%) translate(${((r && r.x) || 0) * W}px, ${((r && r.y) || 0) * H}px)`;
+  }
+  function recadrerPost(art) {
+    const m = art.querySelector(".vs-media"); if (!m) return;
+    const w = m.videoWidth || m.naturalWidth, h = m.videoHeight || m.naturalHeight;
+    cadrer(m, art.clientWidth, art.clientHeight, w, h, art._reglages);
+    art.querySelectorAll(".vs-sticker").forEach(s => { s.style.fontSize = Math.round(art.clientWidth * .13) + "px"; });
+  }
+  function chargerMedia(art) {
+    if (art._charge || !art._p) return; art._charge = true;
+    const p = art._p, rg = p.reglages || {};
+    const couv = rg.couv && urls[rg.couv];
+    const fondSrc = p.type === "video" ? couv : urls[p.image];
+    if (fondSrc) art.querySelector(".vs-fond").style.backgroundImage = `url("${fondSrc}")`;
+    const m = art.querySelector(".vs-media");
+    if (p.type === "video") {
+      if (couv) m.poster = couv;
+      m.src = urls[p.image] || "";
+      m.addEventListener("loadedmetadata", () => { if (rg.debut) m.currentTime = rg.debut; recadrerPost(art); }, { once: true });
+    } else { m.addEventListener("load", () => recadrerPost(art), { once: true }); m.src = urls[p.image] || ""; }
+  }
+  function cartePost(it) {
+    const p = it.p, me = monId(), rg = p.reglages || {}, auteur = p.user_id;
+    const art = el("article", { class: "vs-post", "data-id": p.id, "aria-label": `Post de @${pseudoDe(auteur)}` });
+    art._p = p; art._reglages = p.type === "video" ? { z: rg.z || 1, x: rg.x || 0, y: rg.y || 0, mode: rg.mode || "fit" } : { mode: "fit" };
+    let media;
+    if (p.type === "video") {
+      media = el("video", { class: "vs-media", playsinline: "", preload: "metadata", "aria-label": p.legende || "Vidéo de foot" });
+      media.muted = true; media.playsInline = true; media.setAttribute("webkit-playsinline", "");
+      media.addEventListener("ended", () => { media.currentTime = rg.debut || 0; if (art.classList.contains("actif")) media.play().catch(() => {}); });
+    } else media = el("img", { class: "vs-media", alt: p.legende ? `Photo : ${p.legende}` : "Photo de foot", draggable: "false" });
+    const calque = el("div", { class: "vs-calque" });
+    (rg.stickers || []).forEach(s => calque.append(el("span", { class: "vs-sticker", text: s.em, style: `left:${s.x * 100}%;top:${s.y * 100}%` })));
+    if (p.texte) calque.append(el("div", { class: "story-texte", text: p.texte }));
+    // colonne de droite
+    const nbL = nb(p, "likes");
+    const coeur = el("button", { class: "vs-act vs-coeur" + (aimes.has(p.id) ? " on" : ""), type: "button", "aria-pressed": String(aimes.has(p.id)), "aria-label": "J'aime (appui long : republier)" }, ico("coeur", "vs-c-ico"), el("span", { class: "vs-n", text: String(nbL) }));
+    const nbReac = (p.reactions || []).length;
+    const reacB = el("button", { class: "vs-act", type: "button", "aria-label": "Réagir" }, mesReac[p.id] ? el("span", { class: "vs-emoji", text: mesReac[p.id] }) : ico("sourire", "vs-sourire"), el("span", { class: "vs-n", text: String(nbReac) }));
+    const repB = el("button", { class: "vs-act vs-rep" + (mesReposts.has(p.id) ? " on" : ""), type: "button", "aria-pressed": String(mesReposts.has(p.id)), "aria-label": "Republier" }, ico("repost"), el("span", { class: "vs-n", text: String(nb(p, "reposts")) }));
+    const avBtn = el("div", { class: "vs-av-bloc" }, el("button", { class: "vs-av-btn", type: "button", "aria-label": `Voir le compte de @${pseudoDe(auteur)}`, onclick: () => ouvrirProfil(auteur) }, avatarEl(auteur, 50)));
+    if (peutSuivre(auteur) && !suivis.has(auteur)) {
+      const plus = el("button", { class: "vs-suivre-plus", type: "button", "data-suivre": auteur, "aria-label": `Suivre @${pseudoDe(auteur)}`, onclick: async e => { e.stopPropagation(); const b = e.currentTarget; b.classList.add("fait"); b.textContent = ""; b.append(ico("ok")); await suivre(auteur, true); setTimeout(() => b.remove(), 900); } }, ico("plus"));
+      avBtn.append(plus);
+    }
+    const actions = el("div", { class: "vs-actions" }, avBtn, coeur, reacB, repB,
+      el("button", { class: "vs-act", type: "button", "aria-label": "Plus d'options", onclick: () => options(p, art) }, ico("points")));
+    // bas à gauche
+    const reacs = el("div", { class: "vs-reacs" });
+    const majReacs = () => { reacs.textContent = ""; const c = {}; (p.reactions || []).forEach(r => { c[r.emoji] = (c[r.emoji] || 0) + 1; }); Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(([e, n]) => reacs.append(el("span", { text: `${e} ${n}` }))); reacB.querySelector(".vs-n").textContent = String((p.reactions || []).length); };
+    majReacs();
+    const bas = el("div", { class: "vs-bas" },
+      it.par ? el("span", { class: "vs-par" }, ico("repost"), `@${pseudoDe(it.par)} a republié`) : null,
+      el("button", { class: "vs-auteur", type: "button", onclick: () => ouvrirProfil(auteur) }, nomAvecBadge(auteur), auteur !== me ? puceFlamme(auteur, true) : null),
+      p.legende ? el("p", { class: "vs-legende", text: p.legende }) : null, reacs, el("span", { class: "vs-date", text: "il y a " + depuis(p.created_at) }));
+    const prog = p.type === "video" ? el("div", { class: "vs-prog", role: "presentation" }, el("i")) : null;
+    const pauseIco = el("span", { class: "vs-pause-ico", "aria-hidden": "true" }, ico("lecture"));
+    art.append(el("div", { class: "vs-fond", "aria-hidden": "true" }), media, calque, pauseIco, bas, actions, prog);
+    // j'aime
+    const majCoeur = on => { coeur.classList.toggle("on", on); coeur.setAttribute("aria-pressed", String(on)); };
+    const aimer = async forcer => {
+      const deja = aimes.has(p.id); if (forcer && deja) return;
+      const n = +coeur.querySelector(".vs-n").textContent;
+      if (deja) { aimes.delete(p.id); majCoeur(false); coeur.querySelector(".vs-n").textContent = String(Math.max(0, n - 1)); const { error } = await sb().from("likes").delete().eq("post_id", p.id).eq("user_id", me); if (error) toast("Erreur : " + error.message); }
+      else { aimes.add(p.id); majCoeur(true); coeur.classList.remove("pop"); void coeur.offsetWidth; coeur.classList.add("pop"); coeur.querySelector(".vs-n").textContent = String(n + 1); vibrer(10); const { error } = await sb().from("likes").insert({ post_id: p.id, user_id: me }); if (error && !/duplicate/i.test(error.message)) toast("Erreur : " + error.message); }
+    };
+    // appui long sur le cœur = republier
+    let minuteurLong = 0, long = false;
+    coeur.addEventListener("pointerdown", () => { long = false; coeur.classList.add("appui"); minuteurLong = setTimeout(() => { long = true; coeur.classList.remove("appui"); vibrer(25); republier(p, repB); }, 550); });
+    const finAppui = () => { clearTimeout(minuteurLong); coeur.classList.remove("appui"); };
+    coeur.addEventListener("pointerup", finAppui); coeur.addEventListener("pointerleave", finAppui); coeur.addEventListener("pointercancel", finAppui);
+    coeur.addEventListener("contextmenu", e => e.preventDefault());
+    coeur.addEventListener("click", e => { e.stopPropagation(); if (long) { long = false; return; } aimer(false); });
+    reacB.addEventListener("click", e => { e.stopPropagation(); choisirReaction(p, () => { majReacs(); reacB.firstChild.replaceWith(mesReac[p.id] ? el("span", { class: "vs-emoji", text: mesReac[p.id] }) : ico("sourire", "vs-sourire")); }); });
+    repB.addEventListener("click", e => { e.stopPropagation(); republier(p, repB); });
+    // toucher l'écran : 1 fois = pause (vidéo), 2 fois = cœur à l'endroit touché
+    let dernierTap = 0, minuteurTap = 0;
+    art.addEventListener("click", e => {
+      if (e.target.closest("button, a, .vs-prog")) return;
+      const t = Date.now();
+      if (t - dernierTap < 320) { clearTimeout(minuteurTap); lancerCoeur(art, e.clientX, e.clientY); aimer(true); }
+      else minuteurTap = setTimeout(() => { if (p.type === "video") basculerPause(art, media); }, 330);
+      dernierTap = t;
+    });
+    if (prog) {
+      media.addEventListener("timeupdate", () => { if (media.duration) prog.firstChild.style.width = (media.currentTime / media.duration * 100) + "%"; });
+      prog.addEventListener("click", e => { e.stopPropagation(); const r = prog.getBoundingClientRect(); if (media.duration) media.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * media.duration; });
+    }
+    return art;
+  }
+  function basculerPause(art, v) {
+    if (v.paused) { art.classList.remove("en-pause"); v.muted = !sonOn; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }
+    else { v.pause(); art.classList.add("en-pause"); }
+  }
+  function lancerCoeur(art, cx, cy) {
+    const r = art.getBoundingClientRect();
+    const x = cx - r.left, y = cy - r.top, rot = Math.round(Math.random() * 36 - 18);
+    const c = el("span", { class: "vs-boum", style: `left:${x}px;top:${y}px;--r:${rot}deg` });
+    c.innerHTML = COEUR_DESSIN;
+    art.append(c);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + Math.random() * .5, d = 60 + Math.random() * 40;
+      art.append(el("span", { class: "vs-eclat" + (i % 2 ? " rond" : ""), style: `left:${x}px;top:${y}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 20}px;--d:${i * 15}ms` }));
+    }
+    setTimeout(() => art.querySelectorAll(".vs-boum, .vs-eclat").forEach(n => { if (n === c || n.classList.contains("vs-eclat")) n.remove(); }), 1100);
+  }
+  async function republier(p, repB) {
+    if (p.user_id === monId()) { toast("C'est ton post : tes amis le voient déjà"); return; }
+    const me = monId(), deja = mesReposts.has(p.id);
+    const n = repB ? +repB.querySelector(".vs-n").textContent : 0;
+    const maj = on => { if (repB) { repB.classList.toggle("on", on); repB.setAttribute("aria-pressed", String(on)); repB.querySelector(".vs-n").textContent = String(Math.max(0, n + (on ? 1 : -1))); repB.classList.remove("pop"); void repB.offsetWidth; repB.classList.add("pop"); } };
+    if (deja) {
+      mesReposts.delete(p.id); maj(false); reposts = reposts.filter(r => !(r.user_id === me && r.post_id === p.id));
+      const { error } = await sb().from("reposts").delete().eq("post_id", p.id).eq("user_id", me);
+      toast(error ? "Erreur : " + error.message : "Republication retirée", 1600);
+    } else {
+      mesReposts.add(p.id); maj(true); reposts.unshift({ user_id: me, post_id: p.id, created_at: new Date().toISOString() });
+      const { error } = await sb().from("reposts").insert({ post_id: p.id, user_id: me });
+      toast(error ? "Erreur : " + error.message : "Republié : tes amis le verront dans leur fil", 2000);
+    }
+  }
+  async function suivre(id, oui) {
+    const me = monId();
+    if (oui) { const { error } = await sb().from("abonnements").insert({ suiveur: me, suivi: id }); if (error && !/duplicate/i.test(error.message)) { toast("Erreur : " + error.message); return false; } suivis.add(id); vibrer(10); toast(`Tu suis @${pseudoDe(id)}`, 1500); }
+    else { const { error } = await sb().from("abonnements").delete().eq("suiveur", me).eq("suivi", id); if (error) { toast("Erreur : " + error.message); return false; } suivis.delete(id); toast(`Tu ne suis plus @${pseudoDe(id)}`, 1500); }
+    document.querySelectorAll(`[data-suivre="${id}"]`).forEach(b => { if (!oui) return; if (!b.classList.contains("fait")) b.remove(); });
+    return true;
+  }
+  function ouvrirProfil(id) { document.querySelectorAll(".vs-lecteur").forEach(x => x._fermer && x._fermer()); aller("profil", id); }
+  // regarder une liste de posts en plein écran (depuis un profil ou l'activité)
   function lecteurPosts(liste, i) {
-    const voile = el("div", { class: "story-lecteur fil-plein-ecran", role: "dialog", "aria-modal": "true", "aria-label": "Posts" });
-    const fermer = () => { voile.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", clavier); };
+    const voile = el("div", { class: "vs vs-lecteur sombre", role: "dialog", "aria-modal": "true", "aria-label": "Posts" });
+    const fermer = () => { voile.querySelectorAll("video").forEach(v => v.pause()); voile.remove(); document.removeEventListener("keydown", clavier); const a = document.querySelector(".vs-post.actif video"); };
+    voile._fermer = fermer;
     const clavier = e => { if (e.key === "Escape") fermer(); };
-    const flux = fluxVertical(liste, true);
-    voile.append(flux, el("button", { class: "story-fermer", type: "button", "aria-label": "Fermer", onclick: fermer }, "✕"));
-    document.body.append(voile); document.body.style.overflow = "hidden"; document.addEventListener("keydown", clavier);
-    requestAnimationFrame(() => { flux.scrollTop = flux.clientHeight * i; });
+    const f = construireFlux(liste.map(p => ({ p })), { depart: i });
+    voile.append(el("div", { class: "vs-main" }, f, el("div", { class: "vs-haut" }, el("button", { class: "vs-rond", type: "button", "aria-label": "Fermer", onclick: fermer }, ico("retour")), el("span"), el("button", { class: "vs-rond vs-son-global", type: "button", "aria-label": sonOn ? "Couper le son" : "Activer le son", onclick: e => basculerSon(e.currentTarget) }, ico(sonOn ? "sonOn" : "sonOff")))));
+    pauserTout();
+    document.body.append(voile); document.addEventListener("keydown", clavier);
   }
   // ---------- activité ----------
-  function vueActivite(zone) {
+  function vueActivite(main) {
+    const page = nouvellePage("Activité");
+    main.append(page);
     const vu = vuJusqua();
-    try { localStorage.setItem("fil-activite-vue", String(Date.now())); } catch (e) {}
-    if (amis.recues.length) zone.append(carte("Demandes d'amis", el("p", { class: "aide", text: `${amis.recues.length} joueur${amis.recues.length > 1 ? "s veulent" : " veut"} être ton ami.` }), bouton("Voir", () => { onglet = "amis"; rendre(vueRacine); }, "mini")));
-    if (!activite.length) { zone.append(carte(null, el("p", { class: "vide", text: "Rien pour l'instant. Quand tes amis aiment ou réagissent à tes posts, ça s'affiche ici." }))); return; }
-    zone.append(el("ul", { class: "liste tt-activite" }, activite.slice(0, 60).map(a => {
-      const p = recents.find(x => x.id === a.post);
+    ecrireLS("fil-activite-vue", Date.now());
+    const danger = flammesEnDanger();
+    if (danger.length) page.append(el("section", { class: "carte vs-alerte-flamme" }, flammeSVG(danger[0][1].n, "gros"),
+      el("div", {}, el("b", { text: danger.length > 1 ? `${danger.length} flammes vont s'éteindre ce soir !` : `Ta flamme avec @${pseudoDe(danger[0][0])} va s'éteindre ce soir !` }),
+        el("p", { class: "aide", text: "Pour la garder : poste quelque chose, ou aime / réagis à un de ses posts. Il ou elle doit faire pareil." })),
+      bouton("Voir", () => aller("amis"), "mini")));
+    if (amis.recues.length) page.append(carte("Demandes d'amis", el("p", { class: "aide", text: `${amis.recues.length} joueur${amis.recues.length > 1 ? "s veulent" : " veut"} être ton ami.` }), bouton("Voir", () => aller("amis"), "mini")));
+    if (!activite.length) { page.append(carte(null, el("p", { class: "vide", text: "Rien pour l'instant. Quand tes amis aiment, réagissent, republient tes posts ou te suivent, ça s'affiche ici." }))); return; }
+    const tous = tousLesPosts(); recents.forEach(p => tous.set(p.id, p));
+    page.append(el("ul", { class: "liste vs-activite" }, activite.slice(0, 80).map(a => {
+      const p = a.post && tous.get(a.post);
+      const icone = a.ico === "coeur" ? el("span", { class: "vs-act-ico coeur" }, ico("coeur")) : a.ico === "repost" ? el("span", { class: "vs-act-ico rep" }, ico("repost")) : a.ico === "suivi" ? el("span", { class: "vs-act-ico suivi" }, ico("suivi")) : el("span", { class: "vs-act-ico", text: a.ico });
+      const droite = p ? el("button", { class: "vs-mini", type: "button", "aria-label": "Voir le post", onclick: () => lecteurPosts([p], 0) }, vignette(p))
+        : a.ico === "suivi" && peutSuivre(a.id) && !suivis.has(a.id) ? bouton("Suivre en retour", async e => { if (await suivre(a.id, true)) e.target.replaceWith(el("span", { class: "puce", text: "Abonné ✓" })); }, "mini") : null;
       return el("li", { class: "item" + (new Date(a.t).getTime() > vu ? " nouveau" : "") },
-        a.ico === "coeur" ? el("span", { class: "tt-act-ico coeur" }, icoTT("coeur")) : el("span", { class: "tt-act-ico", text: a.ico }),
-        el("span", { class: "i-txt" }, el("b", { text: "@" + (a.qui || "joueur") }), el("span", { text: `${a.quoi} · ${depuis(a.t)}` })),
-        p ? el("button", { class: "tt-mini", type: "button", "aria-label": "Voir le post", onclick: () => lecteurPosts([p], 0) }, vignette(p)) : null);
+        el("button", { class: "vs-av-btn", type: "button", "aria-label": `Voir @${pseudoDe(a.id)}`, onclick: () => ouvrirProfil(a.id) }, avatarEl(a.id, 44), icone),
+        el("span", { class: "i-txt" }, nomAvecBadge(a.id, "gras"), el("span", { text: `${a.quoi} · ${depuis(a.t)}` })), droite);
     })));
   }
-  const vignette = p => p.type === "video" ? el("video", { src: (urls[p.image] || "") + "#t=0.1", muted: "", preload: "metadata", playsinline: "" }) : el("img", { src: urls[p.image] || "", alt: "", loading: "lazy" });
-  // ---------- profil (ton compte ou celui d'un ami) ----------
-  let ongletProfil = "posts";
-  async function vueProfil(zone, id) {
-    const estMoi = id === uid();
-    const ami = amis.ok.find(a => a.id === id);
-    let info = estMoi ? moi : { user_id: id, pseudo: ami && ami.pseudo };
-    zone.append(el("p", { class: "aide centre", text: "Chargement du compte…" }));
-    let liste = [];
+  function vignette(p) {
+    const rg = p.reglages || {};
+    const src = p.type === "video" ? (rg.couv && urls[rg.couv]) : urls[p.image];
+    if (src) return el("img", { src, alt: "", loading: "lazy", draggable: "false" });
+    return p.type === "video" ? el("video", { src: (urls[p.image] || "") + "#t=" + (rg.debut || .1), muted: "", preload: "metadata", playsinline: "" }) : el("span");
+  }
+  // ---------- profil ----------
+  async function vueProfil(main, id) {
+    const estMoi = id === monId();
+    const page = nouvellePage(estMoi ? "Mon compte" : "@" + pseudoDe(id), estMoi ? null : () => aller("fil"));
+    main.append(page);
+    const zone = el("div", { class: "vs-profil-zone" }, el("p", { class: "aide centre", text: "Chargement du compte…" }));
+    page.append(zone);
+    let liste = [], cpt = { abonnes: 0, abonnements: 0 };
     try {
-      const [pr, ps] = await Promise.all([
-        estMoi ? Promise.resolve({ data: moi }) : sb().from("profils_publics").select("user_id, pseudo, bio").eq("user_id", id).maybeSingle(),
-        sb().from("posts").select("id, user_id, image, type, story, texte, legende, created_at, profils_publics!posts_user_id_fkey(pseudo), likes(count), reactions(emoji, user_id)").eq("user_id", id).order("created_at", { ascending: false }).limit(90)]);
-      if (pr.error) throw pr.error;
-      if (ps.error) throw ps.error;
-      info = pr.data || info; liste = ps.data || [];
-      const chemins = [...new Set(liste.map(p => p.image))].filter(c => !urls[c]);
-      for (let k = 0; k < chemins.length; k += 50) { const { data: s2 } = await sb().storage.from("posts").createSignedUrls(chemins.slice(k, k + 50), 3600); (s2 || []).forEach(x => { if (x.signedUrl) urls[x.path] = x.signedUrl; }); }
-      liste.forEach(p => (p.reactions || []).forEach(r => { if (r.user_id === uid()) mesReac[p.id] = r.emoji; }));
+      const [pr, ps, ct] = await Promise.all([
+        estMoi ? Promise.resolve({ data: moi }) : sb().from("profils_publics").select("user_id, pseudo, bio, avatar, type").eq("user_id", id).maybeSingle(),
+        sb().from("posts").select(SEL_POST).eq("user_id", id).order("created_at", { ascending: false }).limit(90),
+        sb().rpc("compteurs", { x: id })]);
+      if (pr.error) throw pr.error; if (ps.error) throw ps.error; if (ct.error) throw ct.error;
+      if (pr.data) { if (estMoi) moi = { ...moi, ...pr.data }; else noterProfil(id, pr.data); }
+      liste = ps.data || [];
+      if (ct.data && ct.data[0]) cpt = ct.data[0];
+      liste.forEach(p => { noterProfil(p.user_id, p.profils_publics); (p.reactions || []).forEach(r => { if (r.user_id === monId()) mesReac[p.id] = r.emoji; }); });
+      const chemins = []; liste.forEach(p => { chemins.push(p.image); if (p.reglages && p.reglages.couv) chemins.push(p.reglages.couv); });
+      const pf = profilDe(id); if (pf.avatar) chemins.push(pf.avatar);
+      await signerChemins(chemins);
     } catch (e) { zone.textContent = ""; zone.append(carte(null, el("p", { text: "Impossible d'ouvrir ce compte." }), el("p", { class: "aide fil-erreur", text: "Détail : " + (e.message || e) }))); return; }
+    if (!document.body.contains(zone)) return;
     zone.textContent = "";
-    const lesPosts = liste.filter(p => !p.story), lesStories = liste.filter(p => p.story && (estMoi || Date.now() - new Date(p.created_at).getTime() < 864e5));
-    const jaime = lesPosts.reduce((s2, p) => s2 + ((p.likes && p.likes[0] && p.likes[0].count) || 0), 0);
-    const fl = estMoi ? 0 : flamme(id);
-    zone.append(el("section", { class: "tt-profil" },
-      !estMoi ? el("button", { class: "lien tt-retour", type: "button", onclick: () => { profilVu = null; onglet = "fil"; rendre(vueRacine); } }, "‹ Retour au fil") : null,
-      el("div", { class: "tt-avatar", "aria-hidden": "true", text: ((info && info.pseudo) || "?").slice(0, 1).toUpperCase() }),
-      el("h2", { class: "tt-pseudo", text: "@" + ((info && info.pseudo) || "joueur") }),
-      info && info.bio ? el("p", { class: "tt-bio", text: info.bio }) : estMoi ? el("p", { class: "tt-bio muted", text: "Ajoute une bio : ton poste, ton club, ton numéro…" }) : null,
-      el("div", { class: "tt-stats" },
-        el("div", {}, el("b", { text: String(lesPosts.length) }), el("span", { text: "Posts" })),
-        estMoi ? el("div", {}, el("b", { text: String(amis.ok.length) }), el("span", { text: "Amis" })) : el("div", {}, el("b", { text: fl ? "🔥" + fl : "–" }), el("span", { text: "Flamme" })),
-        el("div", {}, el("b", { text: String(jaime) }), el("span", { text: "J'aime" }))),
-      el("div", { class: "rangee tt-boutons" }, estMoi
-        ? [bouton("Modifier le profil", modifierProfil, "mini gris"), bouton("Mon code ami", () => { onglet = "amis"; rendre(vueRacine); }, "mini gris")]
-        : [ami ? el("span", { class: "puce", text: "Ami ✓" }) : null, bouton("Retirer", () => confirmer(`Retirer @${info.pseudo} de tes amis ?`, async () => { await retirerAmi(id); profilVu = null; onglet = "amis"; rendre(vueRacine); }), "lien danger")])));
-    const choix = el("div", { class: "tt-tabs", role: "tablist" }, [["posts", `▦ Posts`], ["stories", `◷ Stories`]].map(([k, l]) => el("button", { class: "tt-tab" + (ongletProfil === k ? " on" : ""), type: "button", role: "tab", "aria-selected": String(ongletProfil === k), onclick: () => { ongletProfil = k; rendre(vueRacine); } }, l)));
-    zone.append(choix);
-    const montrees = ongletProfil === "posts" ? lesPosts : lesStories;
-    if (!montrees.length) { zone.append(el("p", { class: "vide centre", text: ongletProfil === "posts" ? (estMoi ? "Pas encore de post. Appuie sur ＋ pour publier." : "Pas encore de post.") : (estMoi ? "Tes stories (même celles de plus de 24 h) apparaissent ici, visibles seulement par toi." : "Pas de story en ce moment.") })); return; }
-    zone.append(el("div", { class: "tt-grille" }, montrees.map((p, k) => el("button", { class: "tt-case", type: "button", "aria-label": p.legende || (p.type === "video" ? "Vidéo" : "Photo"), onclick: () => lecteurPosts(montrees, k) },
-      vignette(p), p.type === "video" ? el("span", { class: "tt-case-ico", text: "▶" }) : null,
-      el("span", { class: "tt-case-likes", text: "❤ " + ((p.likes && p.likes[0] && p.likes[0].count) || 0) })))));
+    const info = profilDe(id);
+    const lesPosts = liste.filter(p => !p.story);
+    const lesStories = liste.filter(p => p.story && (estMoi || Date.now() - new Date(p.created_at).getTime() < JOUR));
+    const storiesActives = liste.filter(p => p.story && Date.now() - new Date(p.created_at).getTime() < JOUR).reverse();
+    const tous = tousLesPosts(); liste.forEach(p => tous.set(p.id, p));
+    const lesReposts = reposts.filter(r => r.user_id === id).map(r => tous.get(r.post_id)).filter(Boolean);
+    const jaime = lesPosts.reduce((s, p) => s + nb(p, "likes"), 0);
+    const fl = flammes.get(id);
+    const avBtn = el("button", { class: "vs-av-btn grand", type: "button", "aria-label": storiesActives.length ? "Voir la story" : "Photo de profil", onclick: () => { if (storiesActives.length) lireStories(storiesActives, [storiesActives]); else if (estMoi) modifierProfil(); } }, avatarEl(id, 96, storiesActives.length > 0));
+    const stat = (n, l) => el("div", { class: "vs-stat" }, el("b", { text: String(n) }), el("span", { text: l }));
+    let boutons;
+    if (estMoi) boutons = [bouton("Modifier le profil", modifierProfil, "vs-btn gris"), bouton("Ajouter des amis", () => aller("amis"), "vs-btn gris")];
+    else {
+      boutons = [];
+      if (peutSuivre(id)) {
+        const b = el("button", { class: "vs-btn " + (suivis.has(id) ? "gris" : "rouge"), type: "button" }, suivis.has(id) ? "Abonné ✓" : "Suivre");
+        b.addEventListener("click", async () => { const oui = !suivis.has(id); if (await suivre(id, oui)) { b.textContent = oui ? "Abonné ✓" : "Suivre"; b.className = "vs-btn " + (oui ? "gris" : "rouge"); } });
+        boutons.push(b);
+      }
+      if (estAmi(id)) boutons.push(el("span", { class: "vs-puce-ami" }, ico("amis"), "Ami"));
+      boutons.push(el("button", { class: "vs-btn gris carre", type: "button", "aria-label": "Plus d'options", onclick: () => optionsCompte(id) }, ico("points")));
+    }
+    zone.append(el("section", { class: "vs-profil" }, avBtn,
+      el("h2", { class: "vs-pseudo" }, nomAvecBadge(id)),
+      estMoi && maFlamme.n ? el("p", { class: "vs-ma-flamme" }, flammeSVG(maFlamme.n), `${maFlamme.n} jour${maFlamme.n > 1 ? "s" : ""} d'affilée à poster` + (maFlamme.auj ? "" : " · poste aujourd'hui pour la garder !")) : null,
+      !estMoi && fl && fl.n ? el("p", { class: "vs-ma-flamme" }, flammeSVG(fl.n), `Votre flamme : ${fl.n} jour${fl.n > 1 ? "s" : ""}` + (fl.risque ? " · elle s'éteint ce soir !" : "")) : null,
+      el("div", { class: "vs-stats" }, stat(cpt.abonnements, "Abonnements"), stat(cpt.abonnes, "Abonnés"), stat(jaime, "J'aime")),
+      el("div", { class: "vs-boutons" }, boutons),
+      info.bio ? el("p", { class: "vs-bio", text: info.bio }) : estMoi ? el("button", { class: "lien vs-bio", type: "button", onclick: modifierProfil }, "+ Ajouter une bio (poste, club, numéro…)") : null));
+    const ONG = [["posts", "grille", "Posts"], ["reposts", "repost", "Republiés"], ["stories", "horloge", "Stories"]];
+    zone.append(el("div", { class: "vs-tabs", role: "tablist" }, ONG.map(([k, ic, l]) => el("button", { class: "vs-ptab" + (ongletProfil === k ? " on" : ""), type: "button", role: "tab", "aria-selected": String(ongletProfil === k), "aria-label": l, onclick: () => { ongletProfil = k; dessiner(); } }, ico(ic)))));
+    const montres = ongletProfil === "posts" ? lesPosts : ongletProfil === "reposts" ? lesReposts : lesStories;
+    if (!montres.length) {
+      zone.append(el("p", { class: "vide centre", text: ongletProfil === "posts" ? (estMoi ? "Pas encore de post. Appuie sur ＋ pour publier." : "Pas encore de post.") : ongletProfil === "reposts" ? (estMoi ? "Garde ton doigt appuyé sur le cœur d'un post pour le republier." : "Aucune republication.") : (estMoi ? "Tes stories (même celles de plus de 24 h) sont ici, visibles seulement par toi." : "Pas de story en ce moment.") }));
+      return;
+    }
+    zone.append(el("div", { class: "vs-grille" }, montres.map((p, k) => el("button", { class: "vs-case", type: "button", "aria-label": p.legende || (p.type === "video" ? "Vidéo" : "Photo"), onclick: () => ongletProfil === "stories" ? lireStories(montres.slice(k), [montres.slice(k)]) : lecteurPosts(montres, k) },
+      vignette(p), p.type === "video" ? el("span", { class: "vs-case-ico" }, ico("lecture")) : null,
+      el("span", { class: "vs-case-n" }, ico("coeur"), String(nb(p, "likes")))))));
     if (ongletProfil === "stories" && estMoi) zone.append(el("p", { class: "aide centre", text: "Tes amis ne voient tes stories que pendant 24 h." }));
   }
+  function optionsCompte(id) {
+    feuille("@" + pseudoDe(id), (corps, f) => {
+      if (suivis.has(id)) corps.append(bouton("Ne plus suivre", async () => { await suivre(id, false); f.fermer(); dessiner(); }, "btn btn-total lg"));
+      if (estAmi(id)) corps.append(bouton("Retirer de mes amis", () => confirmer(`Retirer @${pseudoDe(id)} de tes amis ? Vous ne verrez plus les posts l'un de l'autre.`, async () => { await retirerAmi(id); f.fermer(); await recharger(); }), "lien danger"));
+      corps.append(el("p", { class: "aide", text: "Si quelqu'un te met mal à l'aise, retire-le et parles-en à un adulte." }));
+    });
+  }
+  // ---------- modifier le profil (photo, pseudo, bio, type de compte) ----------
   function modifierProfil() {
+    let nouvellePhoto = null, retirerPhoto = false, type = moi.type || "joueur";
     feuille("Modifier le profil", (corps, f) => {
-      const ps = el("input", { class: "champ", id: "tt-pseudo", maxlength: "20", "aria-label": "Pseudo" }); ps.value = moi.pseudo;
-      const bio = el("input", { class: "champ", id: "tt-bio", maxlength: "80", placeholder: "Ex. Ailier gauche · FC La Sure · n°10", "aria-label": "Bio" }); bio.value = moi.bio || "";
-      corps.append(el("section", { class: "carte lg" }, el("label", { class: "label-mini", for: "tt-pseudo", text: "Pseudo" }), ps, el("label", { class: "label-mini", for: "tt-bio", text: "Bio (80 caractères)" }), bio,
-        el("p", { class: "aide", text: "Pas ton nom de famille, ton âge, ton adresse ni ton école." })),
-        bouton("Enregistrer", async () => {
+      const apercu = el("div", { class: "vs-av-apercu" });
+      const majApercu = () => { apercu.textContent = ""; if (nouvellePhoto) { const d = el("span", { class: "vs-av", style: "--t:110px" }, el("img", { src: URL.createObjectURL(nouvellePhoto), alt: "" })); apercu.append(d); } else if (retirerPhoto) { const s = { ...moi, avatar: null }; const old = moi; moi = s; apercu.append(avatarEl(monId(), 110)); moi = old; } else apercu.append(avatarEl(monId(), 110)); };
+      majApercu();
+      const inp = el("input", { type: "file", accept: "image/*", class: "fichier-cache", id: "vs-av-fichier", tabindex: "-1" });
+      inp.addEventListener("change", () => { const fi = inp.files[0]; inp.value = ""; if (fi) recadrerAvatar(fi, blob => { nouvellePhoto = blob; retirerPhoto = false; majApercu(); }); });
+      const ps = el("input", { class: "champ", id: "vs-pseudo", maxlength: "20", "aria-label": "Pseudo" }); ps.value = moi.pseudo;
+      const bio = el("input", { class: "champ", id: "vs-bio", maxlength: "80", placeholder: "Ex. Ailier gauche · FC La Sure · n°10", "aria-label": "Bio" }); bio.value = moi.bio || "";
+      const types = el("div", { class: "segment-lieu" }, [["joueur", "Joueur"], ["club", "Compte club"]].map(([k, l]) => el("button", { class: "chip", type: "button", "aria-pressed": String(type === k), onclick: e => { type = k; types.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); aideType.hidden = type !== "club"; } }, l)));
+      const aideType = el("p", { class: "aide vs-attention", hidden: type !== "club", text: "Compte club : réservé à l'éducateur ou au dirigeant du club. Tous ceux qui suivent le club (avec son pseudo) verront ses posts. Un joueur garde un compte Joueur." });
+      corps.append(el("section", { class: "carte lg vs-edit-photo" }, apercu, inp,
+        el("div", { class: "rangee" }, el("label", { for: "vs-av-fichier", class: "mini", role: "button", tabindex: "0" }, "Choisir une photo"), (moi.avatar || nouvellePhoto) ? bouton("Retirer", () => { nouvellePhoto = null; retirerPhoto = true; majApercu(); }, "mini gris") : null),
+        el("p", { class: "aide", text: "Une photo de toi seulement si tes parents sont d'accord. Sinon ton écusson, ton maillot ou un ballon, c'est très bien. Seuls tes amis la voient." })),
+        el("section", { class: "carte lg" }, el("label", { class: "label-mini", for: "vs-pseudo", text: "Pseudo (tes amis t'ajoutent avec)" }), ps, el("label", { class: "label-mini", for: "vs-bio", text: "Bio (80 caractères)" }), bio,
+          el("p", { class: "aide", text: "Pas ton nom de famille, ton âge, ton adresse ni ton école." })),
+        el("section", { class: "carte lg" }, el("p", { class: "label-mini", text: "Type de compte" }), types, aideType),
+        bouton("Enregistrer", async e => {
+          const btn = e.currentTarget;
           const p2 = ps.value.trim().toLowerCase();
           if (!/^[a-z0-9_.]{3,20}$/.test(p2)) { toast("Pseudo : 3 à 20 caractères, lettres sans accent, chiffres, _ ou ."); return; }
-          const { error } = await sb().from("profils_publics").update({ pseudo: p2, bio: bio.value.trim().slice(0, 80) || null }).eq("user_id", uid());
-          if (error) { toast("Erreur : " + error.message); return; }
-          moi = { ...moi, pseudo: p2, bio: bio.value.trim().slice(0, 80) || null }; f.fermer(); toast("Profil mis à jour"); rendre(vueRacine);
+          if (type === "club" && moi.type !== "club" && !window.confirm("Passer en compte club ? Tous ceux qui suivent le club verront tes posts.")) return;
+          btn.disabled = true;
+          try {
+            const maj = { pseudo: p2, bio: bio.value.trim().slice(0, 80) || null, type };
+            const ancien = moi.avatar;
+            if (nouvellePhoto) { const chemin = `${monId()}/avatar-${Date.now()}.jpg`; const up = await sb().storage.from("posts").upload(chemin, nouvellePhoto, { contentType: "image/jpeg" }); if (up.error) throw up.error; maj.avatar = chemin; urls[chemin] = URL.createObjectURL(nouvellePhoto); }
+            else if (retirerPhoto) maj.avatar = null;
+            const { error } = await sb().from("profils_publics").update(maj).eq("user_id", monId());
+            if (error) throw /pseudo_unique|profils_pseudo/i.test(error.message) ? new Error("Ce pseudo est déjà pris") : error;
+            if (ancien && ancien !== maj.avatar && "avatar" in maj) sb().storage.from("posts").remove([ancien]);
+            moi = { ...moi, ...maj }; f.fermer(); toast("Profil mis à jour"); dessiner();
+          } catch (err) { toast("Erreur : " + (err.message || err)); btn.disabled = false; }
         }, "btn btn-total lg"));
     });
+  }
+  // recadrer la photo de profil : glisser pour placer, curseur pour zoomer
+  function recadrerAvatar(fichier, fini) {
+    const img = new Image(); const url = URL.createObjectURL(fichier);
+    img.onload = () => feuille("Ajuster la photo", (corps, f) => {
+      const T = 260, r = { z: 1, x: 0, y: 0, mode: "fill" };
+      const cadre = el("div", { class: "vs-av-cadre", style: `width:${T}px;height:${T}px` });
+      const im = el("img", { class: "vs-cadre-media", src: url, alt: "Ta photo", draggable: "false" });
+      cadre.append(im, el("div", { class: "vs-av-masque", "aria-hidden": "true" }));
+      const appliquer = () => cadrer(im, T, T, img.naturalWidth, img.naturalHeight, r);
+      const zoom = el("input", { type: "range", min: "1", max: "4", step: "0.01", value: "1", "aria-label": "Zoom", class: "vs-range" });
+      zoom.addEventListener("input", () => { r.z = +zoom.value; appliquer(); });
+      geste(cadre, r, () => T, () => T, appliquer, zoom);
+      corps.append(cadre, el("label", { class: "label-mini", text: "Zoom" }), zoom, el("p", { class: "aide centre", text: "Glisse la photo avec ton doigt pour bien la placer." }),
+        bouton("Valider", () => {
+          const c = document.createElement("canvas"); c.width = c.height = 400; const g = c.getContext("2d"); const k = 400 / T;
+          const base = Math.max(T / img.naturalWidth, T / img.naturalHeight) * r.z * k;
+          const dw = img.naturalWidth * base, dh = img.naturalHeight * base;
+          g.fillStyle = "#fff"; g.fillRect(0, 0, 400, 400);
+          g.drawImage(img, 200 + r.x * 400 - dw / 2, 200 + r.y * 400 - dh / 2, dw, dh);
+          c.toBlob(b => { if (b) fini(b); f.fermer(); }, "image/jpeg", .88);
+        }, "btn btn-total lg"));
+      requestAnimationFrame(appliquer);
+    });
+    img.onerror = () => toast("Photo illisible");
+    img.src = url;
+  }
+  // glisser (1 doigt) et pincer (2 doigts) pour placer une photo ou une vidéo dans un cadre
+  function geste(cadre, r, W, H, appliquer, zoomInput) {
+    const doigts = new Map(); let d0 = 0, z0 = 1;
+    cadre.style.touchAction = "none";
+    cadre.addEventListener("pointerdown", e => { if (e.target.closest(".sticker, button, label")) return; cadre.setPointerCapture(e.pointerId); doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (doigts.size === 2) { const [a, b] = [...doigts.values()]; d0 = Math.hypot(a.x - b.x, a.y - b.y); z0 = r.z; } });
+    cadre.addEventListener("pointermove", e => {
+      if (!doigts.has(e.pointerId)) return;
+      const avant = doigts.get(e.pointerId); doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (doigts.size === 1) { r.x = Math.max(-1, Math.min(1, r.x + (e.clientX - avant.x) / W())); r.y = Math.max(-1, Math.min(1, r.y + (e.clientY - avant.y) / H())); }
+      else if (doigts.size === 2 && d0) { const [a, b] = [...doigts.values()]; r.z = Math.max(.5, Math.min(4, z0 * Math.hypot(a.x - b.x, a.y - b.y) / d0)); if (zoomInput) zoomInput.value = String(r.z); }
+      appliquer();
+    });
+    const fin = e => { doigts.delete(e.pointerId); if (doigts.size < 2) d0 = 0; };
+    cadre.addEventListener("pointerup", fin); cadre.addEventListener("pointercancel", fin);
   }
   // ---------- stories ----------
   function barreStories() {
     const parAuteur = new Map();
     stories.forEach(s => { if (!parAuteur.has(s.user_id)) parAuteur.set(s.user_id, []); parAuteur.get(s.user_id).push(s); });
-    const barre = el("div", { class: "stories", role: "list", "aria-label": "Stories de 24 heures" });
-    const miennes = parAuteur.get(uid()) || [];
+    const barre = el("div", { class: "stories vs-stories", role: "list", "aria-label": "Stories de 24 heures" });
+    const miennes = parAuteur.get(monId()) || [];
     barre.append(el("button", { class: "story-rond moi", type: "button", role: "listitem", onclick: () => miennes.length ? lireStories(miennes, [...parAuteur.values()]) : creer("story") },
-      el("span", { class: "story-cercle" + (miennes.length ? " vu" : "") }, el("span", { text: (moi.pseudo || "?").slice(0, 1).toUpperCase() }), el("span", { class: "story-plus", "aria-hidden": "true", text: "+" })),
+      el("span", { class: "vs-story-av" + (miennes.length ? " vu" : "") }, avatarEl(monId(), 62), el("span", { class: "story-plus", "aria-hidden": "true", text: "+" })),
       el("span", { class: "story-nom", text: "Ta story" })));
-    [...parAuteur.entries()].filter(([id]) => id !== uid()).forEach(([id, liste]) => {
-      const nonVue = liste.some(s => !vues.has(s.id)), fl = flamme(id);
+    [...parAuteur.entries()].filter(([id]) => id !== monId()).forEach(([id, liste]) => {
+      const nonVue = liste.some(s => !vues.has(s.id));
       barre.append(el("button", { class: "story-rond", type: "button", role: "listitem", onclick: () => lireStories(liste, [...parAuteur.values()]) },
-        el("span", { class: "story-cercle" + (nonVue ? "" : " vu") }, el("span", { text: (pseudoDe(liste[0]) || "?").slice(0, 1).toUpperCase() })),
-        el("span", { class: "story-nom", text: pseudoDe(liste[0]) + (fl ? ` 🔥${fl}` : "") })));
+        el("span", { class: "vs-story-av" + (nonVue ? " neuf" : " vu") }, avatarEl(id, 62)),
+        el("span", { class: "story-nom" }, pseudoDe(id), puceFlamme(id, true))));
     });
     return barre;
   }
   function lireStories(liste, groupes) {
-    let g = groupes.indexOf(liste), i = Math.max(0, liste.findIndex(s => !vues.has(s.id))), minuteur = 0, debut = 0, duree = 5000, pause = false;
+    let g = groupes.indexOf(liste), i = Math.max(0, liste.findIndex(s => !vues.has(s.id))), minuteur = 0, duree = 5000, pause = false;
     const voile = el("div", { class: "story-lecteur", role: "dialog", "aria-modal": "true", "aria-label": "Story" });
     const barres = el("div", { class: "story-barres" }), media = el("div", { class: "story-media" });
     const entete = el("div", { class: "story-entete" }), fermerB = el("button", { class: "story-fermer", type: "button", "aria-label": "Fermer" }, "✕");
     const actions = el("div", { class: "story-reac" });
     voile.append(barres, entete, fermerB, media, el("button", { class: "story-zone g", type: "button", "aria-label": "Story précédente" }), el("button", { class: "story-zone d", type: "button", "aria-label": "Story suivante" }), actions);
-    document.body.append(voile); document.body.style.overflow = "hidden";
-    const fermer = () => { cancelAnimationFrame(minuteur); voile.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", clavier); toutRafraichir(); };
+    pauserTout();
+    document.body.append(voile);
+    const fermer = () => { cancelAnimationFrame(minuteur); voile.remove(); document.removeEventListener("keydown", clavier); if (onglet === "amis") dessiner(); };
     const clavier = e => { if (e.key === "Escape") fermer(); if (e.key === "ArrowRight") suivant(); if (e.key === "ArrowLeft") precedent(); };
     document.addEventListener("keydown", clavier);
     fermerB.addEventListener("click", fermer);
@@ -12938,202 +13545,301 @@ const Fil = (() => {
     function montrer() {
       cancelAnimationFrame(minuteur);
       const s = liste[i]; vues.add(s.id); garderVues();
+      const rg = s.reglages || {};
       barres.textContent = ""; liste.forEach((_, k) => barres.append(el("span", { class: k < i ? "plein" : "" }, el("i"))));
-      entete.textContent = ""; entete.append(el("b", { text: "@" + pseudoDe(s) }), el("span", { text: depuis(s.created_at) }));
+      entete.textContent = ""; entete.append(avatarEl(s.user_id, 32), el("b", { text: "@" + pseudoDe(s.user_id) }), el("span", { text: depuis(s.created_at) }));
       media.textContent = "";
       if (s.type === "video") {
-        const vd = el("video", { src: urls[s.image] || "", playsinline: "", autoplay: "", "aria-label": "Vidéo de la story" }); vd.playsInline = true;
-        vd.addEventListener("loadedmetadata", () => { duree = Math.min(60000, (vd.duration || 5) * 1000); });
+        const vd = el("video", { src: urls[s.image] || "", playsinline: "", autoplay: "", "aria-label": "Vidéo de la story" }); vd.playsInline = true; vd.muted = !sonOn;
+        if (rg.couv && urls[rg.couv]) vd.poster = urls[rg.couv];
+        vd.addEventListener("loadedmetadata", () => { if (rg.debut) vd.currentTime = rg.debut; duree = Math.min(60000, ((vd.duration || 5) - (rg.debut || 0)) * 1000); });
         vd.addEventListener("ended", suivant);
-        media.append(vd); duree = 15000; vd.play().catch(() => {});
+        media.append(vd); duree = 15000; vd.play().catch(() => { vd.muted = true; vd.play().catch(() => {}); });
       } else { media.append(el("img", { src: urls[s.image] || "", alt: s.legende || "Story" })); duree = 5000; }
+      (rg.stickers || []).forEach(st => media.append(el("span", { class: "vs-sticker", text: st.em, style: `left:${st.x * 100}%;top:${st.y * 100}%;font-size:3rem` })));
       if (s.texte) media.append(el("div", { class: "story-texte", text: s.texte }));
       actions.textContent = "";
-      if (s.user_id === uid()) actions.append(bouton("Supprimer", () => confirmer("Supprimer cette story ?", async () => { await supprimerPost(s); fermer(); }), "mini gris"));
-      else { EMOJIS.forEach(em => actions.append(el("button", { class: "reac-btn" + (mesReac[s.id] === em ? " on" : ""), type: "button", "aria-label": "Réagir " + em, onclick: async ev => { ev.stopPropagation(); await reagir(s, em); actions.querySelectorAll(".reac-btn").forEach(b => b.classList.toggle("on", b.textContent === mesReac[s.id])); } }, em)));
-        actions.append(el("button", { class: "reac-btn", type: "button", "aria-label": "Signaler", onclick: async ev => { ev.stopPropagation(); await signaler(s); suivant(); } }, "⚑")); }
-      debut = performance.now(); let ecoule = 0, dernier = debut;
+      if (s.user_id === monId()) actions.append(bouton("Supprimer", () => confirmer("Supprimer cette story ?", async () => { await supprimerPost(s); fermer(); }), "mini gris"));
+      else {
+        EMOJIS.forEach(em => actions.append(el("button", { class: "reac-btn" + (mesReac[s.id] === em ? " on" : ""), type: "button", "aria-label": "Réagir " + em, onclick: async ev => { ev.stopPropagation(); await reagir(s, em); actions.querySelectorAll(".reac-btn").forEach(b => b.classList.toggle("on", b.textContent === mesReac[s.id])); } }, em)));
+        actions.append(el("button", { class: "reac-btn", type: "button", "aria-label": "Signaler", onclick: async ev => { ev.stopPropagation(); await signaler(s); suivant(); } }, "⚑"));
+      }
+      let ecoule = 0, dernier = performance.now();
       const remplir = barres.children[i].querySelector("i");
       const boucle = now => { if (!pause) ecoule += now - dernier; dernier = now; remplir.style.width = Math.min(100, ecoule / duree * 100) + "%"; if (ecoule >= duree && s.type !== "video") return suivant(); minuteur = requestAnimationFrame(boucle); };
       minuteur = requestAnimationFrame(boucle);
     }
     montrer();
   }
-  // ---------- post du fil ----------
-  function cartePost(p) {
-    const nb = (p.likes && p.likes[0] && p.likes[0].count) || 0;
-    const coeur = el("button", { class: "fil-coeur" + (aimes.has(p.id) ? " on" : ""), type: "button", "aria-pressed": String(aimes.has(p.id)), "aria-label": "J'aime" }, el("span", { class: "c-ico", text: "❤" }), el("span", { class: "c-nb", text: String(nb) }));
-    let media;
-    if (p.type === "video") {
-      media = el("video", { src: urls[p.image] || "", muted: "", loop: "", playsinline: "", preload: "metadata", "aria-label": p.legende || "Vidéo de foot" });
-      media.muted = true; media.playsInline = true;
-    } else media = el("img", { src: urls[p.image] || "", alt: p.legende ? `Photo : ${p.legende}` : "Photo de foot", loading: "lazy", draggable: "false" });
-    const boom = el("span", { class: "fil-boom", "aria-hidden": "true", text: "❤" });
-    const son = p.type === "video" ? el("button", { class: "fil-son", type: "button", "aria-label": "Activer le son" }, "🔇") : null;
-    const reacs = el("div", { class: "fil-reacs" });
-    const majReacs = () => { reacs.textContent = ""; const c = {}; (p.reactions || []).forEach(r => { c[r.emoji] = (c[r.emoji] || 0) + 1; }); Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 4).forEach(([e, n]) => reacs.append(el("span", { text: `${e} ${n}` }))); };
-    majReacs();
-    const art = el("article", { class: "fil-post" }, media, p.texte ? el("div", { class: "story-texte", text: p.texte }) : null, boom, son,
-      el("div", { class: "fil-bas" }, el("button", { class: "fil-auteur", type: "button", onclick: () => { document.querySelectorAll(".fil-plein-ecran").forEach(x => x.remove()); document.body.style.overflow = ""; profilVu = p.user_id === uid() ? null : p.user_id; onglet = "profil"; ongletProfil = "posts"; rendre(vueRacine); } }, "@" + pseudoDe(p) + (p.user_id !== uid() && flamme(p.user_id) ? `  🔥${flamme(p.user_id)}` : "")), p.legende ? el("p", { text: p.legende }) : null, reacs, el("span", { class: "fil-date", text: "il y a " + depuis(p.created_at) })),
-      el("div", { class: "fil-actions" }, coeur,
-        el("button", { class: "fil-plus reac", type: "button", "aria-label": "Réagir", onclick: () => choisirReaction(p, majReacs) }, mesReac[p.id] || "😀"),
-        el("button", { class: "fil-plus", type: "button", "aria-label": "Plus d'options", onclick: () => options(p, art) }, "•••")));
-    const aimer = async forcer => {
-      const deja = aimes.has(p.id); if (forcer && deja) return;
-      const n = +coeur.querySelector(".c-nb").textContent;
-      if (deja) { aimes.delete(p.id); coeur.classList.remove("on"); coeur.setAttribute("aria-pressed", "false"); coeur.querySelector(".c-nb").textContent = String(Math.max(0, n - 1)); await sb().from("likes").delete().eq("post_id", p.id).eq("user_id", uid()); }
-      else { aimes.add(p.id); coeur.classList.add("on"); coeur.setAttribute("aria-pressed", "true"); coeur.querySelector(".c-nb").textContent = String(n + 1); vibrer(10); await sb().from("likes").insert({ post_id: p.id, user_id: uid() }); }
-    };
-    coeur.addEventListener("click", () => aimer(false));
-    let dernier = 0;
-    media.addEventListener("click", () => { const t = Date.now(); if (t - dernier < 320) { aimer(true); boom.classList.remove("go"); void boom.offsetWidth; boom.classList.add("go"); } else if (son) setTimeout(() => { if (Date.now() - dernier >= 300) { media.muted = !media.muted; son.textContent = media.muted ? "🔇" : "🔊"; } }, 320); dernier = t; });
-    if (son) son.addEventListener("click", e => { e.stopPropagation(); media.muted = !media.muted; son.textContent = media.muted ? "🔇" : "🔊"; son.setAttribute("aria-label", media.muted ? "Activer le son" : "Couper le son"); });
-    return art;
-  }
+  // ---------- réactions, options ----------
   async function reagir(p, em) {
-    const avant = mesReac[p.id];
-    p.reactions = (p.reactions || []).filter(r => r.user_id !== uid());
-    if (avant === em) { delete mesReac[p.id]; await sb().from("reactions").delete().eq("post_id", p.id).eq("user_id", uid()); }
-    else { mesReac[p.id] = em; p.reactions.push({ emoji: em, user_id: uid() }); vibrer(8); await sb().from("reactions").upsert({ post_id: p.id, user_id: uid(), emoji: em }); }
+    const avant = mesReac[p.id], me = monId();
+    p.reactions = (p.reactions || []).filter(r => r.user_id !== me);
+    if (avant === em) { delete mesReac[p.id]; await sb().from("reactions").delete().eq("post_id", p.id).eq("user_id", me); }
+    else { mesReac[p.id] = em; p.reactions.push({ emoji: em, user_id: me }); vibrer(8); await sb().from("reactions").upsert({ post_id: p.id, user_id: me, emoji: em }); }
   }
   function choisirReaction(p, maj) {
-    feuille("Réagir", (corps, f) => corps.append(el("div", { class: "reac-choix" }, EMOJIS.map(em => el("button", { class: "reac-gros" + (mesReac[p.id] === em ? " on" : ""), type: "button", "aria-label": em, onclick: async () => { await reagir(p, em); maj(); f.fermer(); toutRafraichirLeger(); } }, em)))));
+    feuille("Réagir", (corps, f) => corps.append(el("div", { class: "reac-choix" }, EMOJIS.map(em => el("button", { class: "reac-gros" + (mesReac[p.id] === em ? " on" : ""), type: "button", "aria-label": em, onclick: async () => { await reagir(p, em); maj(); f.fermer(); } }, em)))));
   }
-  const toutRafraichirLeger = () => document.querySelectorAll(".fil-plus.reac").forEach(() => {});
-  async function supprimerPost(p) { await sb().from("posts").delete().eq("id", p.id); await sb().storage.from("posts").remove([p.image]); toast("Supprimé"); }
-  async function signaler(p) { await sb().from("signalements").insert({ post_id: p.id, user_id: uid() }); masques.add(p.id); garderMasques(); toast("Merci, c'est signalé et masqué. Parles-en aussi à un adulte si ça t'a mis mal à l'aise."); }
+  async function supprimerPost(p) { await sb().from("posts").delete().eq("id", p.id); const fichiers = [p.image]; if (p.reglages && p.reglages.couv) fichiers.push(p.reglages.couv); await sb().storage.from("posts").remove(fichiers); toast("Supprimé"); }
+  async function signaler(p) { await sb().from("signalements").insert({ post_id: p.id, user_id: monId() }); masques.add(p.id); garderMasques(); toast("Merci, c'est signalé et masqué. Parles-en aussi à un adulte si ça t'a mis mal à l'aise."); }
   function options(p, art) {
-    const mien = p.user_id === uid();
+    const mien = p.user_id === monId();
     feuille("Options", (corps, f) => {
       if (mien) corps.append(bouton("Supprimer mon post", () => confirmer("Supprimer ce post ?", async () => { await supprimerPost(p); art.remove(); f.fermer(); }), "btn btn-total lg"));
-      else corps.append(
-        bouton("Masquer ce post", () => { masques.add(p.id); garderMasques(); art.remove(); f.fermer(); toast("Post masqué"); }, "btn btn-total lg"),
-        bouton("Signaler (choquant, méchant, pas du foot…)", async () => { await signaler(p); art.remove(); f.fermer(); }, "mini gris"),
-        bouton("Retirer cet ami", () => confirmer("Retirer cet ami ? Vous ne verrez plus les posts l'un de l'autre.", async () => { await retirerAmi(p.user_id); f.fermer(); toutRafraichir(); }), "lien danger"));
+      else {
+        corps.append(bouton(mesReposts.has(p.id) ? "Retirer ma republication" : "Republier", async () => { f.fermer(); await republier(p, art.querySelector(".vs-rep")); }, "btn btn-total lg"),
+          bouton("Masquer ce post", () => { masques.add(p.id); garderMasques(); art.remove(); f.fermer(); toast("Post masqué"); }, "mini gris"),
+          bouton("Signaler (choquant, méchant, pas du foot…)", async () => { await signaler(p); art.remove(); f.fermer(); }, "mini gris"));
+        if (suivis.has(p.user_id)) corps.append(bouton(`Ne plus suivre @${pseudoDe(p.user_id)}`, async () => { await suivre(p.user_id, false); f.fermer(); }, "mini gris"));
+        if (estAmi(p.user_id)) corps.append(bouton("Retirer cet ami", () => confirmer("Retirer cet ami ? Vous ne verrez plus les posts l'un de l'autre.", async () => { await retirerAmi(p.user_id); f.fermer(); await recharger(); }), "lien danger"));
+      }
     });
+  }
+  async function recharger() { extra = new Map(); if (vueRacine) await rendre(vueRacine); }
+  function celebrerFlamme(id) {
+    const f = flammes.get(id); if (!f || !racine) return;
+    const c = el("div", { class: "vs-celebre", role: "status" }, flammeSVG(f.n, "geant"), el("b", { text: `${f.n} jours !` }), el("span", { text: `Ta flamme avec @${pseudoDe(id)} grandit` }));
+    racine.append(c); vibrer(30);
+    setTimeout(() => c.remove(), 2600);
   }
   // ---------- pseudo ----------
   function cartePseudo() {
     const inp = el("input", { class: "champ", id: "fil-pseudo", maxlength: "20", placeholder: "Ex. chahid10", "aria-label": "Pseudo" });
     inp.value = (ETAT.profil.prenom || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9_.]/g, "").slice(0, 14);
-    return carte("Choisis ton pseudo", el("p", { class: "aide", text: "C'est ce que tes amis verront. Pas ton nom de famille, pas ton âge, pas ton adresse." }), inp,
+    return carte("Choisis ton pseudo", el("p", { class: "aide", text: "C'est avec lui que tes amis t'ajoutent. Pas ton nom de famille, pas ton âge, pas ton adresse." }), inp,
       bouton("C'est parti", async () => {
         const ps = inp.value.trim().toLowerCase();
         if (!/^[a-z0-9_.]{3,20}$/.test(ps)) { toast("3 à 20 caractères : lettres sans accent, chiffres, _ ou ."); return; }
-        try { await creerProfil(ps); toutRafraichir(); } catch (e) { toast("Impossible : " + (e.message || e)); }
+        try { await creerProfil(ps); await rendre(vueRacine); } catch (e) { toast(e.message || String(e)); }
       }, "mini"));
   }
   // ---------- amis ----------
-  async function retirerAmi(id) { const me = uid(); await sb().from("amis").delete().or(`and(a.eq.${me},b.eq.${id}),and(a.eq.${id},b.eq.${me})`); }
-  function ouvrirAmis() { feuille("Mes amis", (corps, f) => remplirAmis(corps, () => f.refaire())); }
-  async function remplirAmis(corps, refaire) {
-    const f = { refaire };
-    {
-      if (!moi) { corps.append(el("p", { class: "aide", text: "Choisis d'abord ton pseudo dans le fil." })); return; }
-      corps.append(el("section", { class: "carte lg code-ami" }, el("p", { class: "label-mini", text: "Mon code ami" }), el("b", { class: "code-gros", text: moi.code_ami }),
-        el("p", { class: "aide", text: "Montre-le à tes amis quand vous êtes ensemble (au foot, à l'école). Ne le publie pas sur internet." })));
-      const inp = el("input", { class: "champ", id: "fil-code", maxlength: "6", placeholder: "Code de ton ami", "aria-label": "Code de ton ami", autocapitalize: "characters" });
-      corps.append(el("section", { class: "carte lg" }, el("h3", { text: "Ajouter un ami" }), inp, bouton("Envoyer la demande", async () => {
-        const c = inp.value.trim().toUpperCase();
-        if (!/^[A-Z0-9]{6}$/.test(c)) { toast("Le code a 6 caractères"); return; }
-        const { data, error } = await sb().rpc("trouver_par_code", { c });
-        if (error) { toast("Erreur : " + error.message); return; }
-        if (!data || !data.length) { toast("Aucun joueur avec ce code"); return; }
-        const { error: e2 } = await sb().from("amis").insert({ a: uid(), b: data[0].user_id, statut: "attente" });
-        if (e2) toast(/duplicate|unique/i.test(e2.message) ? "Vous êtes déjà amis ou une demande existe" : "Erreur : " + e2.message);
-        else { toast(`Demande envoyée à @${data[0].pseudo}`); f.refaire(); }
-      }, "mini")));
-      try { await chargerAmis(); } catch (e) { corps.append(el("p", { class: "aide", text: "Erreur : " + (e.message || e) })); return; }
-      if (amis.recues.length) corps.append(carte("Demandes reçues", el("ul", { class: "liste" }, amis.recues.map(a => el("li", { class: "item" }, el("span", { class: "i-txt" }, el("b", { text: "@" + (a.pseudo || "joueur") }), el("span", { text: "veut être ton ami" })),
-        bouton("Accepter", async () => { await sb().from("amis").update({ statut: "ok" }).eq("a", a.id).eq("b", uid()); toast("Vous êtes amis !"); f.refaire(); toutRafraichir(); }, "mini"),
-        bouton("Refuser", async () => { await retirerAmi(a.id); f.refaire(); }, "mini gris"))))));
-      corps.append(carte(`Mes amis (${amis.ok.length})`, amis.ok.length ? el("ul", { class: "liste" }, amis.ok.map(a => { const fl = flamme(a.id); return el("li", { class: "item" }, el("span", { class: "i-txt" }, el("b", { text: "@" + (a.pseudo || "joueur") }), el("span", { text: fl ? `🔥 ${fl} jour${fl > 1 ? "s" : ""} d'affilée à poster tous les deux` : "Postez le même jour pour lancer une flamme" })),
-        bouton("Voir", () => { if (document.querySelector(".feuille")) fermerHaut(); profilVu = a.id; onglet = "profil"; ongletProfil = "posts"; if (vueCourante === "fil" && vueRacine) rendre(vueRacine); else allerVue("fil"); }, "mini gris"),
-        bouton("Retirer", () => confirmer(`Retirer @${a.pseudo} de tes amis ?`, async () => { await retirerAmi(a.id); f.refaire(); toutRafraichir(); }), "lien danger")); })) : el("p", { class: "vide", text: "Pas encore d'amis : échange vos codes." })));
-      if (amis.envoyees.length) corps.append(el("p", { class: "aide", text: `En attente : ${amis.envoyees.map(a => "@" + (a.pseudo || "joueur")).join(", ")}` }));
-    }
+  async function retirerAmi(id) { const me = monId(); await sb().from("amis").delete().or(`and(a.eq.${me},b.eq.${id}),and(a.eq.${id},b.eq.${me})`); await sb().from("abonnements").delete().eq("suiveur", me).eq("suivi", id); suivis.delete(id); }
+  function vueAmis(main) {
+    const page = nouvellePage("Amis");
+    main.append(page);
+    page.append(barreStories());
+    // flammes
+    const avecFlamme = amis.ok.map(a => ({ a, f: flammes.get(a.id) || { n: 0 } })).sort((x, y) => y.f.n - x.f.n);
+    if (amis.ok.length) page.append(el("section", { class: "carte lg vs-flammes" }, el("h3", {}, flammeSVG(Math.max(1, avecFlamme[0].f.n)), " Mes flammes"),
+      el("p", { class: "aide", text: "Une flamme grandit chaque jour où vous êtes actifs tous les deux : poster, ou aimer / réagir / republier un post de l'autre. Un jour raté et elle s'éteint !" }),
+      el("ul", { class: "liste" }, avecFlamme.map(({ a, f }) => {
+        const etat = !f.n ? (f.moiAuj && !f.luiAuj ? "Tu as fait ta part aujourd'hui, à son tour !" : !f.moiAuj && f.luiAuj ? "À toi de jouer aujourd'hui pour l'allumer" : "Éteinte : soyez actifs tous les deux aujourd'hui")
+          : f.auj ? "Allumée aujourd'hui ✓" : f.moiAuj ? "Tu as fait ta part, il faut que @" + pseudoDe(a.id) + " le fasse avant minuit" : "⏳ S'éteint à minuit : poste ou like un de ses posts";
+        return el("li", { class: "item vs-flamme-ligne" + (f.risque ? " risque" : "") },
+          el("span", { class: "vs-flamme-grosse" }, flammeSVG(f.n), el("b", { text: String(f.n) })),
+          el("span", { class: "i-txt" }, nomAvecBadge(a.id, "gras"), el("span", { text: etat }), f.record ? el("span", { class: "vs-record", text: `Record : ${f.record} jour${f.record > 1 ? "s" : ""}` }) : null),
+          el("button", { class: "vs-av-btn", type: "button", "aria-label": `Voir @${pseudoDe(a.id)}`, onclick: () => ouvrirProfil(a.id) }, avatarEl(a.id, 40)));
+      }))));
+    // ajouter par pseudo
+    const inp = el("input", { class: "champ", id: "vs-cherche", maxlength: "21", placeholder: "@pseudo exact de ton ami", "aria-label": "Pseudo de ton ami", autocapitalize: "none", autocomplete: "off", spellcheck: "false" });
+    const resultat = el("div", { class: "vs-resultat" });
+    const chercher = async () => {
+      const ps = inp.value.trim().replace(/^@/, "").toLowerCase();
+      resultat.textContent = "";
+      if (!/^[a-z0-9_.]{3,20}$/.test(ps)) { toast("Écris le pseudo exact (3 à 20 caractères)"); return; }
+      if (ps === moi.pseudo) { toast("C'est ton pseudo 🙂"); return; }
+      const { data, error } = await sb().rpc("trouver_par_pseudo", { p: ps });
+      if (error) { toast("Erreur : " + error.message); return; }
+      if (!data || !data.length) { resultat.append(el("p", { class: "aide", text: `Personne avec le pseudo @${ps}. Vérifie l'orthographe exacte.` })); return; }
+      const r = data[0]; noterProfil(r.user_id, { pseudo: r.pseudo, type: r.type });
+      const deja = estAmi(r.user_id) ? "ami" : amis.envoyees.some(a => a.id === r.user_id) ? "envoyee" : amis.recues.some(a => a.id === r.user_id) ? "recue" : null;
+      let action;
+      if (r.type === "club") action = suivis.has(r.user_id) ? el("span", { class: "puce", text: "Abonné ✓" }) : bouton("Suivre le club", async e => { if (await suivre(r.user_id, true)) { e.target.replaceWith(el("span", { class: "puce", text: "Abonné ✓" })); await recharger(); } }, "mini");
+      else if (deja === "ami") action = el("span", { class: "puce", text: "Déjà ami ✓" });
+      else if (deja === "envoyee") action = el("span", { class: "puce", text: "Demande envoyée" });
+      else if (deja === "recue") action = bouton("Accepter", () => accepter(r.user_id), "mini");
+      else action = bouton("Ajouter", async e => {
+        const { error: e2 } = await sb().from("amis").insert({ a: monId(), b: r.user_id, statut: "attente" });
+        if (e2) toast(/duplicate|unique/i.test(e2.message) ? "Une demande existe déjà" : /Trop de demandes/i.test(e2.message) ? "Trop de demandes aujourd'hui, réessaie demain" : "Erreur : " + e2.message);
+        else { toast(`Demande envoyée à @${r.pseudo}`); e.target.replaceWith(el("span", { class: "puce", text: "Demande envoyée" })); amis.envoyees.push({ id: r.user_id, pseudo: r.pseudo }); }
+      }, "mini");
+      resultat.append(el("div", { class: "item" }, avatarEl(r.user_id, 44), el("span", { class: "i-txt" }, nomAvecBadge(r.user_id, "gras"), el("span", { text: r.type === "club" ? "Compte club" : "Joueur" })), action));
+    };
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") chercher(); });
+    page.append(el("section", { class: "carte lg" }, el("h3", { text: "Ajouter un ami ou suivre un club" }), el("div", { class: "vs-cherche" }, inp, bouton("Chercher", chercher, "mini")), resultat,
+      el("p", { class: "aide", text: "Écris le pseudo exact. Ajoute seulement des gens que tu connais en vrai : ta demande doit être acceptée." })));
+    if (amis.recues.length) page.append(carte("Demandes reçues", el("p", { class: "aide", text: "Tu ne connais pas cette personne en vrai ? Refuse ou bloque." }), el("ul", { class: "liste" }, amis.recues.map(a => el("li", { class: "item vs-demande" }, avatarEl(a.id, 44), el("span", { class: "i-txt" }, nomAvecBadge(a.id, "gras"), el("span", { text: "veut être ton ami" })),
+      el("div", { class: "vs-choix" }, bouton("Accepter", () => accepter(a.id), "mini"), bouton("Refuser", async () => { await retirerAmi(a.id); await recharger(); }, "mini gris"), bouton("Bloquer", () => confirmer(`Bloquer @${pseudoDe(a.id)} ? Il ou elle ne pourra plus te redemander.`, async () => { await sb().from("amis").update({ statut: "bloque" }).eq("a", a.id).eq("b", monId()); toast("Bloqué"); await recharger(); }), "lien danger")))))));
+    page.append(carte(`Mes amis (${amis.ok.length})`, amis.ok.length ? el("ul", { class: "liste" }, amis.ok.map(a => {
+      const b = el("button", { class: "vs-btn petit " + (suivis.has(a.id) ? "gris" : "rouge"), type: "button" }, suivis.has(a.id) ? "Abonné ✓" : "Suivre");
+      b.addEventListener("click", async () => { const oui = !suivis.has(a.id); if (await suivre(a.id, oui)) { b.textContent = oui ? "Abonné ✓" : "Suivre"; b.className = "vs-btn petit " + (oui ? "gris" : "rouge"); } });
+      return el("li", { class: "item" }, el("button", { class: "vs-av-btn", type: "button", "aria-label": `Voir @${pseudoDe(a.id)}`, onclick: () => ouvrirProfil(a.id) }, avatarEl(a.id, 44)),
+        el("button", { class: "i-txt lien-nu", type: "button", onclick: () => ouvrirProfil(a.id) }, nomAvecBadge(a.id, "gras"), puceFlamme(a.id, true) || el("span", { class: "aide", text: "Pas encore de flamme" })), b);
+    })) : el("p", { class: "vide", text: "Pas encore d'amis : ajoute-les avec leur pseudo." })));
+    const clubs = [...suivis].filter(id => estClub(id));
+    if (clubs.length) page.append(carte("Clubs suivis", el("ul", { class: "liste" }, clubs.map(id => el("li", { class: "item" }, avatarEl(id, 44), el("button", { class: "i-txt lien-nu", type: "button", onclick: () => ouvrirProfil(id) }, nomAvecBadge(id, "gras")), bouton("Ne plus suivre", async () => { await suivre(id, false); dessiner(); }, "mini gris"))))));
+    if (amis.envoyees.length) page.append(el("p", { class: "aide", text: `En attente : ${amis.envoyees.map(a => "@" + (a.pseudo || "joueur")).join(", ")}` }));
+    if (amis.bloques.length) page.append(carte("Bloqués", el("ul", { class: "liste" }, amis.bloques.map(a => el("li", { class: "item" }, el("span", { class: "i-txt" }, el("b", { text: "@" + (a.pseudo || "joueur") })), bouton("Débloquer", async () => { await sb().from("amis").delete().eq("a", a.id).eq("b", monId()); await recharger(); }, "mini gris"))))));
   }
-  // ---------- créer : appareil photo, texte, autocollants ----------
+  async function accepter(id) {
+    const { error } = await sb().from("amis").update({ statut: "ok" }).eq("a", id).eq("b", monId());
+    if (error) { toast("Erreur : " + error.message); return; }
+    await sb().from("abonnements").insert({ suiveur: monId(), suivi: id });
+    autoSuivi.add(id); garderAuto();
+    toast("Vous êtes amis !"); await recharger();
+  }
+  // ---------- créer : photo/vidéo ajustable, texte, autocollants ----------
   function creer(mode = "post") {
     if (!Compte.connecte || !moi) { toast("Connecte-toi et choisis ton pseudo d'abord"); return; }
-    let fichier = null, type = "photo", stickers = [], texte = "";
+    let fichier = null, type = "photo", stickers = [], texte = "", media = null, nat = { w: 0, h: 0 }, duree = 0;
+    const r = { z: 1, x: 0, y: 0, mode: "fill" }, temps = { debut: 0, couv: 0 };
     feuille("Créer", (corps, f) => {
       const chips = el("div", { class: "segment-lieu" }, [["post", "Post dans le fil"], ["story", "Story 24 h"]].map(([k, l]) => el("button", { class: "chip", type: "button", "aria-pressed": String(mode === k), onclick: e => { mode = k; chips.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); } }, l)));
       const input = el("input", { type: "file", accept: "image/*,video/*", class: "fichier-cache", id: "fil-media", tabindex: "-1" });
-      const scene = el("div", { class: "creer-scene" }, el("label", { for: "fil-media", class: "fil-choisir", role: "button", tabindex: "0" }, "📸 Prendre ou choisir une photo / vidéo"));
+      const cadre = el("div", { class: "vs-cadre" }, el("label", { for: "fil-media", class: "fil-choisir", role: "button", tabindex: "0" }, "📸 Prendre ou choisir une photo / vidéo"));
+      const fond = el("div", { class: "vs-cadre-fond", "aria-hidden": "true" });
       const calque = el("div", { class: "creer-calque" });
       const texteDiv = el("div", { class: "story-texte", hidden: true });
-      const outils = el("div", { class: "creer-outils", hidden: true });
-      const champTexte = el("input", { class: "champ", id: "fil-texte", maxlength: "80", placeholder: "Texte sur la photo (ex. GOLAZO !)", "aria-label": "Texte sur la photo" });
+      const W = () => cadre.clientWidth, H = () => cadre.clientHeight;
+      const appliquer = () => {
+        if (media) cadrer(media, W(), H(), nat.w, nat.h, r);
+        calque.querySelectorAll(".sticker").forEach(s => { s.style.fontSize = Math.round(W() * .13) + "px"; });
+        texteDiv.style.fontSize = Math.round(W() * .062) + "px";
+      };
+      // outils d'ajustement
+      const zoom = el("input", { type: "range", min: "0.5", max: "4", step: "0.01", value: "1", class: "vs-range", "aria-label": "Zoom" });
+      zoom.addEventListener("input", () => { r.z = +zoom.value; appliquer(); });
+      const modes = el("div", { class: "segment-lieu" }, [["fill", "Remplir l'écran"], ["fit", "En entier"]].map(([k, l]) => el("button", { class: "chip", type: "button", "aria-pressed": String(r.mode === k), onclick: e => { r.mode = k; r.z = 1; r.x = 0; r.y = 0; zoom.value = "1"; modes.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); appliquer(); } }, l)));
+      const ajuster = el("section", { class: "carte vs-outils", hidden: true }, el("p", { class: "label-mini", text: "Ajuster (glisse avec le doigt, pince pour zoomer)" }), modes, el("label", { class: "label-mini", text: "Zoom" }), zoom,
+        bouton("Recentrer", () => { r.z = 1; r.x = 0; r.y = 0; zoom.value = "1"; appliquer(); }, "mini gris"));
+      const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+      const debutR = el("input", { type: "range", min: "0", max: "1", step: "0.1", value: "0", class: "vs-range", "aria-label": "La vidéo commence à" });
+      const couvR = el("input", { type: "range", min: "0", max: "1", step: "0.1", value: "0", class: "vs-range", "aria-label": "Image de couverture" });
+      const debutL = el("span", { class: "vs-temps", text: "0:00" }), couvL = el("span", { class: "vs-temps", text: "0:00" });
+      const montrerA = t => { if (media && media.tagName === "VIDEO") { media.pause(); media.currentTime = t; } };
+      debutR.addEventListener("input", () => { temps.debut = +debutR.value; debutL.textContent = fmtT(temps.debut); montrerA(temps.debut); });
+      couvR.addEventListener("input", () => { temps.couv = +couvR.value; couvL.textContent = fmtT(temps.couv); montrerA(temps.couv); });
+      const outilsVideo = el("section", { class: "carte vs-outils", hidden: true },
+        el("div", { class: "vs-ligne-t" }, el("label", { class: "label-mini", text: "La vidéo commence à" }), debutL), debutR,
+        el("div", { class: "vs-ligne-t" }, el("label", { class: "label-mini", text: "Image de couverture (ce qu'on voit avant)" }), couvL), couvR,
+        bouton("▶ Aperçu depuis le début choisi", () => { if (media) { media.currentTime = temps.debut; media.muted = false; media.play().catch(() => { media.muted = true; media.play(); }); } }, "mini gris"));
+      const champTexte = el("input", { class: "champ", id: "fil-texte", maxlength: "80", placeholder: "Texte sur l'écran (ex. GOLAZO !)", "aria-label": "Texte sur l'écran" });
       champTexte.addEventListener("input", () => { texte = champTexte.value; texteDiv.textContent = texte; texteDiv.hidden = !texte; });
       const ajouterSticker = em => {
         const s = { em, x: .3 + Math.random() * .4, y: .25 + Math.random() * .4 }; stickers.push(s);
-        const d = el("span", { class: "sticker", text: em, style: `left:${s.x * 100}%;top:${s.y * 100}%` });
-        d.addEventListener("pointerdown", e => { e.preventDefault(); d.setPointerCapture(e.pointerId); const r = scene.getBoundingClientRect();
-          const bouge = ev => { s.x = Math.min(.95, Math.max(.05, (ev.clientX - r.left) / r.width)); s.y = Math.min(.95, Math.max(.05, (ev.clientY - r.top) / r.height)); d.style.left = s.x * 100 + "%"; d.style.top = s.y * 100 + "%"; };
+        const d = el("span", { class: "sticker", text: em, style: `left:${s.x * 100}%;top:${s.y * 100}%;font-size:${Math.round(W() * .13)}px` });
+        d.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); d.setPointerCapture(e.pointerId); const rc = cadre.getBoundingClientRect();
+          const bouge = ev => { s.x = Math.min(.95, Math.max(.05, (ev.clientX - rc.left) / rc.width)); s.y = Math.min(.95, Math.max(.05, (ev.clientY - rc.top) / rc.height)); d.style.left = s.x * 100 + "%"; d.style.top = s.y * 100 + "%"; };
           const fin = () => { d.removeEventListener("pointermove", bouge); d.removeEventListener("pointerup", fin); };
           d.addEventListener("pointermove", bouge); d.addEventListener("pointerup", fin); });
         d.addEventListener("dblclick", () => { stickers = stickers.filter(x => x !== s); d.remove(); });
         calque.append(d);
       };
-      outils.append(champTexte, el("p", { class: "label-mini", text: "Autocollants (fais-les glisser, double-tap pour enlever)" }), el("div", { class: "stickers-choix" }, STICKERS.map(em => el("button", { class: "reac-btn", type: "button", "aria-label": "Autocollant " + em, onclick: () => ajouterSticker(em) }, em))));
+      const decor = el("section", { class: "carte vs-outils", hidden: true }, champTexte, el("p", { class: "label-mini", text: "Autocollants (fais-les glisser, double-tap pour enlever)" }), el("div", { class: "stickers-choix" }, STICKERS.map(em => el("button", { class: "reac-btn", type: "button", "aria-label": "Autocollant " + em, onclick: () => ajouterSticker(em) }, em))));
+      geste(cadre, r, W, H, appliquer, zoom);
       input.addEventListener("change", () => {
         fichier = input.files[0] || null; if (!fichier) return;
         type = /^video\//.test(fichier.type) ? "video" : "photo";
-        scene.textContent = "";
+        cadre.textContent = ""; r.z = 1; r.x = 0; r.y = 0; zoom.value = "1";
         const url = URL.createObjectURL(fichier);
-        if (type === "video") { const vd = el("video", { src: url, muted: "", loop: "", autoplay: "", playsinline: "" }); vd.muted = true; vd.playsInline = true; scene.append(vd); vd.addEventListener("loadedmetadata", () => { if (vd.duration > 60) toast("Vidéo trop longue : 60 secondes maximum"); }); }
-        else scene.append(el("img", { src: url, alt: "Aperçu" }));
-        scene.append(calque, texteDiv, el("label", { for: "fil-media", class: "creer-changer", role: "button", tabindex: "0" }, "Changer"));
-        outils.hidden = false;
-        outils.querySelector(".label-mini").hidden = type === "video"; outils.querySelector(".stickers-choix").hidden = type === "video";
+        if (type === "video") {
+          media = el("video", { class: "vs-cadre-media", src: url, muted: "", playsinline: "", preload: "auto" }); media.muted = true; media.playsInline = true;
+          fond.style.backgroundImage = ""; fond.classList.add("video");
+          media.addEventListener("loadedmetadata", () => {
+            nat = { w: media.videoWidth, h: media.videoHeight }; duree = media.duration || 0;
+            if (duree > 61) toast("Vidéo trop longue : 60 secondes maximum");
+            [debutR, couvR].forEach(x => { x.max = String(Math.max(.1, Math.floor(duree * 10) / 10 - .1)); x.value = "0"; });
+            temps.debut = 0; temps.couv = Math.min(1, duree / 2); couvR.value = String(temps.couv); couvL.textContent = fmtT(temps.couv); debutL.textContent = "0:00";
+            media.currentTime = temps.couv; appliquer();
+          });
+        } else {
+          media = el("img", { class: "vs-cadre-media", src: url, alt: "Aperçu", draggable: "false" });
+          fond.classList.remove("video"); fond.style.backgroundImage = `url("${url}")`;
+          media.addEventListener("load", () => { nat = { w: media.naturalWidth, h: media.naturalHeight }; appliquer(); });
+        }
+        cadre.append(fond, media, calque, texteDiv, el("label", { for: "fil-media", class: "creer-changer", role: "button", tabindex: "0" }, "Changer"));
+        ajuster.hidden = false; decor.hidden = false; outilsVideo.hidden = type !== "video";
       });
       const leg = el("input", { class: "champ", id: "fil-legende", maxlength: "120", placeholder: "Légende (facultatif)", "aria-label": "Légende" });
-      corps.append(chips, input, scene, outils, leg,
-        el("p", { class: "aide", text: "Seuls tes amis verront ton post. Pas de photo ou vidéo d'une autre personne sans son accord, ni ton adresse ou ton école. Vidéos : 60 s maximum." }),
-        bouton("Publier", async () => {
-          if (!fichier) { toast("Choisis une photo ou une vidéo"); return; }
+      corps.append(chips, input, cadre, ajuster, outilsVideo, decor, leg,
+        el("p", { class: "aide", text: "Seuls tes amis (et les abonnés si tu es un club) verront ton post. Pas de photo ou vidéo d'une autre personne sans son accord, ni ton adresse ou ton école. Vidéos : 60 s maximum." }),
+        bouton("Publier", async e => {
+          if (!fichier || !media) { toast("Choisis une photo ou une vidéo"); return; }
+          const btn = e.currentTarget; btn.disabled = true;
           try {
-            let blob = fichier, ext = "jpg", ct = "image/jpeg";
+            const base = `${monId()}/${Date.now()}`;
+            let chemin, reglages = null, texteEnvoye = null;
+            const st = stickers.map(s => ({ em: s.em, x: Math.round(s.x * 1000) / 1000, y: Math.round(s.y * 1000) / 1000 }));
             if (type === "video") {
-              if (fichier.size > 45 * 1024 * 1024) { toast("Vidéo trop lourde (45 Mo maximum)"); return; }
-              const d = await dureeVideo(fichier); if (d > 61) { toast("Vidéo trop longue : 60 secondes maximum"); return; }
-              ext = (fichier.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4"; ct = fichier.type || "video/mp4";
-            } else blob = await composer(fichier, stickers, texte);
-            toast("Envoi…");
-            const chemin = `${uid()}/${Date.now()}.${ext}`;
-            const up = await sb().storage.from("posts").upload(chemin, blob, { contentType: ct });
-            if (up.error) throw up.error;
-            const { error } = await sb().from("posts").insert({ user_id: uid(), image: chemin, type, story: mode === "story", texte: type === "video" ? (texte.trim().slice(0, 80) || null) : null, legende: leg.value.trim().slice(0, 120) || null });
+              if (fichier.size > 45 * 1024 * 1024) throw new Error("Vidéo trop lourde (45 Mo maximum)");
+              if (duree > 61) throw new Error("Vidéo trop longue : 60 secondes maximum");
+              toast("Préparation de la couverture…", 0);
+              const couvBlob = await capturerImage(media, temps.couv, r, W(), H());
+              const ext = (fichier.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+              chemin = `${base}.${ext}`;
+              toast("Envoi de la vidéo…", 0);
+              const up = await sb().storage.from("posts").upload(chemin, fichier, { contentType: fichier.type || "video/mp4" }); if (up.error) throw up.error;
+              let couv = null;
+              if (couvBlob) { couv = `${base}-couv.jpg`; const u2 = await sb().storage.from("posts").upload(couv, couvBlob, { contentType: "image/jpeg" }); if (u2.error) couv = null; }
+              reglages = { debut: Math.round(temps.debut * 10) / 10, couv, z: Math.round(r.z * 100) / 100, x: Math.round(r.x * 1000) / 1000, y: Math.round(r.y * 1000) / 1000, mode: r.mode, stickers: st };
+              texteEnvoye = texte.trim().slice(0, 80) || null;
+            } else {
+              toast("Envoi…", 0);
+              const blob = await composerPhoto(media, r, W(), H(), stickers, texte);
+              chemin = `${base}.jpg`;
+              const up = await sb().storage.from("posts").upload(chemin, blob, { contentType: "image/jpeg" }); if (up.error) throw up.error;
+            }
+            const { error } = await sb().from("posts").insert({ user_id: monId(), image: chemin, type, story: mode === "story", texte: texteEnvoye, legende: leg.value.trim().slice(0, 120) || null, reglages });
             if (error) throw error;
-            f.fermer(); toast(mode === "story" ? "Story publiée pour 24 h ✅" : "Post publié ✅"); toutRafraichir();
-          } catch (e) { toast("Impossible de publier : " + (e.message || e)); }
+            f.fermer(); toast(mode === "story" ? "Story publiée pour 24 h ✅" : "Post publié ✅"); await recharger();
+          } catch (err) { toast("Impossible de publier : " + (err.message || err)); btn.disabled = false; }
         }, "btn btn-total lg"));
     });
   }
-  function dureeVideo(f) { return new Promise(res => { const v = document.createElement("video"); v.preload = "metadata"; v.onloadedmetadata = () => { res(v.duration || 0); URL.revokeObjectURL(v.src); }; v.onerror = () => res(0); v.src = URL.createObjectURL(f); }); }
-  // la photo finale avec le texte et les autocollants dessinés dessus
-  function composer(fichier, stickers, texte) {
+  // flou de fond (sans ctx.filter, qui manque sur iPhone) : on dessine tout petit puis on agrandit
+  function fondFlou(g, src, w, h, W, H) {
+    const p = document.createElement("canvas"); p.width = 27; p.height = 48; const pg = p.getContext("2d");
+    const s = Math.max(27 / w, 48 / h); pg.drawImage(src, (27 - w * s) / 2, (48 - h * s) / 2, w * s, h * s);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(p, 0, 0, W, H);
+    g.fillStyle = "rgba(0,0,0,.28)"; g.fillRect(0, 0, W, H);
+  }
+  function dessinerCadre(g, src, w, h, r, Wc, Hc, OW, OH) {
+    const k = OW / Wc;
+    const base = (r.mode === "fill" ? Math.max(Wc / w, Hc / h) : Math.min(Wc / w, Hc / h)) * r.z * k;
+    const dw = w * base, dh = h * base;
+    g.drawImage(src, OW / 2 + r.x * OW - dw / 2, OH / 2 + r.y * OH - dh / 2, dw, dh);
+  }
+  // la photo finale 1080×1920 avec le cadrage, le texte et les autocollants
+  function composerPhoto(img, r, Wc, Hc, stickers, texte) {
     return new Promise((res, rej) => {
-      const img = new Image();
-      img.onload = () => {
-        const k = Math.min(1, 1280 / Math.max(img.width, img.height)), W = Math.round(img.width * k), H = Math.round(img.height * k);
-        const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
-        g.drawImage(img, 0, 0, W, H);
-        const taille = Math.round(Math.min(W, H) * .12);
-        g.textAlign = "center"; g.textBaseline = "middle";
-        stickers.forEach(s => { g.font = `${taille}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.fillText(s.em, s.x * W, s.y * H); });
-        if (texte) {
-          g.font = `900 ${Math.round(taille * .7)}px -apple-system, system-ui, sans-serif`;
-          const tw = g.measureText(texte).width, ph = taille * .95;
-          g.fillStyle = "rgba(0,0,0,.55)"; const x = W / 2, y = H * .5;
-          g.beginPath(); g.roundRect(x - tw / 2 - taille * .35, y - ph / 2, tw + taille * .7, ph, ph / 2); g.fill();
-          g.fillStyle = "#fff"; g.fillText(texte, x, y + 2);
-        }
-        c.toBlob(b => (b ? res(b) : rej(new Error("image"))), "image/jpeg", .86); URL.revokeObjectURL(img.src);
+      const OW = 1080, OH = 1920, c = document.createElement("canvas"); c.width = OW; c.height = OH; const g = c.getContext("2d");
+      const w = img.naturalWidth, h = img.naturalHeight;
+      fondFlou(g, img, w, h, OW, OH);
+      dessinerCadre(g, img, w, h, r, Wc, Hc, OW, OH);
+      const taille = Math.round(OW * .13);
+      g.textAlign = "center"; g.textBaseline = "middle";
+      stickers.forEach(s => { g.font = `${taille}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.fillText(s.em, s.x * OW, s.y * OH); });
+      if (texte) {
+        const t = Math.round(OW * .062);
+        g.font = `900 ${t}px -apple-system, system-ui, sans-serif`;
+        const tw = g.measureText(texte).width, ph = t * 1.6;
+        g.fillStyle = "rgba(0,0,0,.55)"; const x = OW / 2, y = OH * .5;
+        g.beginPath(); if (g.roundRect) g.roundRect(x - tw / 2 - t * .6, y - ph / 2, tw + t * 1.2, ph, ph / 2); else g.rect(x - tw / 2 - t * .6, y - ph / 2, tw + t * 1.2, ph); g.fill();
+        g.fillStyle = "#fff"; g.fillText(texte, x, y + 2);
+      }
+      c.toBlob(b => (b ? res(b) : rej(new Error("image"))), "image/jpeg", .86);
+    });
+  }
+  // l'image de couverture d'une vidéo, au moment choisi
+  function capturerImage(video, t, r, Wc, Hc) {
+    return new Promise(res => {
+      let fini = false;
+      const go = () => {
+        if (fini) return; fini = true;
+        try {
+          const OW = 540, OH = 960, c = document.createElement("canvas"); c.width = OW; c.height = OH; const g = c.getContext("2d");
+          const w = video.videoWidth, h = video.videoHeight; if (!w || !h) return res(null);
+          fondFlou(g, video, w, h, OW, OH); dessinerCadre(g, video, w, h, r, Wc, Hc, OW, OH);
+          c.toBlob(b => res(b), "image/jpeg", .8);
+        } catch (e) { res(null); }
       };
-      img.onerror = () => rej(new Error("image illisible"));
-      img.src = URL.createObjectURL(fichier);
+      video.pause();
+      if (Math.abs(video.currentTime - t) < .05 && video.readyState >= 2) return go();
+      video.addEventListener("seeked", go, { once: true });
+      setTimeout(go, 2500);
+      video.currentTime = t;
     });
   }
   return { rendre };
